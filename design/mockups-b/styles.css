@@ -1,0 +1,494 @@
+/* Beatoff, version B: Ending Credits */
+:root {
+  --night: #0e1430;       /* ground */
+  --night-up: #141c40;    /* raised night */
+  --rig: #263066;         /* hairlines */
+  --credit: #f2eee4;      /* lit text */
+  --credit-dim: #aab1d8;  /* resting names */
+  --role: #7d8bc4;        /* role column */
+  --sunset: #ff8f5a;      /* the one thin band */
+
+  --title: "Dela Gothic One", "Zen Kaku Gothic New", sans-serif;
+  --text: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", sans-serif;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  color-scheme: dark;
+  scrollbar-color: var(--rig) var(--night);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--credit);
+  font-family: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  caret-color: var(--sunset);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--sunset); color: var(--night); }
+
+a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+
+:focus-visible {
+  outline: 2px solid var(--sunset);
+  outline-offset: 4px;
+}
+
+/* ---------- The episode: sticky key frame + rolling credits ---------- */
+.episode {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+}
+
+.frame {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--night);
+}
+
+.frame-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* scrim so the title card reads over the still */
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: auto 30% 0 0;
+  -webkit-mask-image: linear-gradient(to right, #000 72%, transparent);
+  mask-image: linear-gradient(to right, #000 72%, transparent);
+  height: 44%;
+  background: linear-gradient(to top, rgba(14, 20, 48, 0.97) 22%, rgba(14, 20, 48, 0));
+  pointer-events: none;
+}
+
+.brand {
+  position: absolute;
+  z-index: 2;
+  top: 28px;
+  left: clamp(20px, 3.4vw, 48px);
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  font-family: var(--title);
+  font-size: 1.625rem;
+  line-height: 1;
+  color: var(--credit);
+}
+
+.brand-byline {
+  font-size: 0.875rem;
+  color: var(--credit-dim);
+}
+
+.title-card {
+  position: absolute;
+  z-index: 2;
+  left: clamp(20px, 3.4vw, 48px);
+  right: 34%;
+  bottom: clamp(28px, 5vh, 56px);
+}
+
+.title-card h1,
+.title-card .tc-title {
+  margin: 0;
+  max-width: 16ch;
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: clamp(2.125rem, 3.3vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: 0.005em;
+  text-wrap: balance;
+}
+
+.tc-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin: 18px 0 0;
+  color: var(--credit-dim);
+}
+
+/* the thin sunset band: marks what is lit or live */
+.band {
+  flex: none;
+  align-self: center;
+  display: inline-block;
+  width: 28px;
+  height: 2px;
+  background: var(--sunset);
+  vertical-align: middle;
+}
+
+.tc-actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* the title card retitles itself for the lit credit */
+.tc-default, .tc-now { transition: opacity 400ms var(--ease-out); }
+.tc-now {
+  position: absolute;
+  inset: auto 0 0 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.title-card.is-now .tc-default { opacity: 0; visibility: hidden; }
+.title-card.is-now .tc-now { opacity: 1; visibility: visible; }
+.tc-now-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  color: var(--credit-dim);
+}
+
+/* stage light: switches on once when the page opens */
+.beam { opacity: 1; }
+.lamp-lit { fill: var(--credit); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .opening .beam { animation: beam-on 1600ms var(--ease-out) 450ms both; }
+  .opening .lamp-lit { animation: lamp-on 1600ms var(--ease-out) 450ms both; }
+  .opening .title-card { animation: card-in 1100ms var(--ease-out) 1100ms both; }
+
+  @keyframes beam-on {
+    0%   { opacity: 0; }
+    8%   { opacity: 0.9; }
+    12%  { opacity: 0.15; }
+    20%  { opacity: 1; }
+    100% { opacity: 1; }
+  }
+  @keyframes lamp-on {
+    0%   { fill: #263066; }
+    8%   { fill: #f2eee4; }
+    12%  { fill: #263066; }
+    20%  { fill: #f2eee4; }
+  }
+  @keyframes card-in {
+    from { opacity: 0; filter: blur(6px); }
+    to   { opacity: 1; filter: blur(0); }
+  }
+}
+
+/* ---------- Credits column ---------- */
+.credits {
+  position: relative;
+  padding: 0 clamp(20px, 3.4vw, 56px) 0;
+  border-left: 1px solid var(--rig);
+}
+
+.credits-nav {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 24px;
+  min-height: 84px;
+  font-size: 0.9375rem;
+}
+
+.credits-nav a { color: var(--credit-dim); text-decoration: none; }
+.credits-nav a:hover { color: var(--credit); }
+.credits-nav a[aria-current="page"] { color: var(--credit); }
+.credits-nav a.btn { color: var(--credit); }
+.credits-nav a.btn:hover { color: var(--night); }
+
+.roll {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* a credit block: one strict axis, role right-aligned | name left-aligned */
+.block {
+  padding: clamp(48px, 9vh, 88px) 0;
+  text-align: center;
+}
+
+.block + .block { border-top: 1px solid var(--rig); }
+
+.block-head {
+  margin: 0 0 26px;
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.2;
+  color: var(--credit);
+  text-wrap: balance;
+}
+
+.credit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 28px;
+  margin: 0;
+  text-align: left;
+}
+
+.credit > div { display: contents; }
+
+.credit dt {
+  grid-column: 1;
+  padding: 5px 0;
+  text-align: right;
+  font-size: 0.9375rem;
+  color: var(--role);
+  transition: color 300ms var(--ease-out);
+}
+
+.credit dd {
+  grid-column: 2;
+  margin: 0;
+  padding: 5px 0;
+  color: var(--credit-dim);
+  transition: color 300ms var(--ease-out);
+}
+
+.credit .song {
+  font-family: var(--title);
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.credit .num { font-variant-numeric: tabular-nums; }
+
+.credit .big {
+  font-family: var(--title);
+  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.credit .gap dt, .credit .gap dd { padding-top: 22px; }
+.countdown .cd-days {
+  display: block;
+  font-family: var(--title);
+  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  line-height: 1.15;
+}
+.countdown .cd-rest {
+  display: block;
+  margin-top: 4px;
+  color: var(--role);
+  font-variant-numeric: tabular-nums;
+}
+.block.is-lit .countdown .cd-rest, .countdown .cd-rest { color: var(--role); }
+
+.phone-only { display: none; }
+.now-strip { display: none; }
+.credit-spaced { margin-top: 34px; }
+
+.roll-head {
+  margin: 0;
+  padding: clamp(48px, 9vh, 88px) 0 0;
+  border-top: 1px solid var(--rig);
+  text-align: center;
+}
+
+.player .team { display: block; margin-bottom: 10px; color: var(--credit-dim); }
+
+/* lit line: the credit at the reading line */
+.block.is-lit .credit dt { color: #c3cbef; }
+.block.is-lit .credit dd { color: var(--credit); }
+.block .band { visibility: hidden; }
+.block.is-lit .band { visibility: visible; }
+
+.block-rank {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 18px;
+  color: var(--role);
+  font-size: 0.9375rem;
+}
+.block.is-lit .block-rank { color: var(--credit); }
+
+.quote {
+  max-width: 40ch;
+  margin: 22px auto 0;
+  color: var(--credit-dim);
+  text-wrap: pretty;
+}
+.quote cite {
+  display: block;
+  margin-top: 4px;
+  font-style: normal;
+  font-size: 0.875rem;
+  color: var(--role);
+}
+.block.is-lit .quote { color: var(--credit); }
+
+/* ---------- Buttons: flat swaps, no shadow ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px;
+  border: 1px solid var(--credit);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--credit);
+  font: 500 1rem/1 var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms, color 160ms, border-color 160ms;
+}
+.btn:hover { background: var(--credit); color: var(--night); }
+
+.btn-primary { background: var(--credit); color: var(--night); }
+.btn-primary:hover { background: transparent; border-color: var(--credit); color: var(--credit); }
+
+.btn-small { padding: 9px 16px; font-size: 0.9375rem; }
+
+.btn svg { width: 14px; height: 14px; flex: none; }
+
+.block-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+/* ---------- Player in the frame (mockup stand-in for the YouTube embed) ---------- */
+.player {
+  position: absolute;
+  z-index: 3;
+  left: clamp(20px, 3.4vw, 48px);
+  right: clamp(20px, 3.4vw, 48px);
+  top: 50%;
+  transform: translateY(-58%);
+  aspect-ratio: 16 / 9;
+  display: none;
+  place-items: center;
+  border: 1px solid var(--rig);
+  background: #070a1a;
+  color: var(--credit-dim);
+  text-align: center;
+  font-size: 0.9375rem;
+}
+.player.is-open { display: grid; }
+.player p { margin: 0; padding: 0 24px; }
+.player .song { font-family: var(--title); color: var(--credit); font-size: 1.25rem; display: block; margin-bottom: 6px; }
+.player-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+/* ---------- End card ---------- */
+.end-card {
+  padding: clamp(72px, 14vh, 140px) 0 clamp(56px, 10vh, 96px);
+  text-align: center;
+  border-top: 1px solid var(--rig);
+}
+.end-card .next {
+  margin: 16px 0 0;
+  color: var(--credit-dim);
+}
+.end-card .next-title {
+  margin: 0 auto;
+  max-width: 18ch;
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.end-card .block-actions { margin-top: 30px; }
+
+.colophon {
+  padding: 28px 0 40px;
+  border-top: 1px solid var(--rig);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 28px;
+  font-size: 0.875rem;
+  color: var(--role);
+}
+.colophon span:first-child { text-align: right; }
+
+/* ---------- Phones: the still sits on top, credits roll below ---------- */
+@media (max-width: 880px) {
+  .episode { grid-template-columns: 1fr; }
+  .frame { position: relative; height: auto; overflow: visible; }
+  .frame::after { display: none; }
+  .frame-art { position: relative; height: 54svh; min-height: 360px; overflow: hidden; }
+  .frame-art::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 24%;
+    background: linear-gradient(to top, var(--night), rgba(14, 20, 48, 0));
+  }
+  .frame-art .banner { display: none; }
+  .frame-art::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto 0;
+    height: 120px;
+    background: linear-gradient(to bottom, var(--night) 35%, rgba(14, 20, 48, 0));
+    pointer-events: none;
+  }
+  .brand { flex-direction: column; align-items: flex-start; gap: 2px; top: 18px; }
+  .title-card { position: relative; inset: auto; padding: 8px 16px 12px; }
+  .title-card.is-now .tc-default { opacity: 1; visibility: visible; }
+  .tc-now { display: none; }
+  .phone-only { display: flex; }
+
+  .now-strip {
+    position: fixed;
+    z-index: 10;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--night);
+    border-bottom: 1px solid var(--rig);
+    transform: translateY(-100%);
+    visibility: hidden;
+    transition: transform 280ms var(--ease-out), visibility 280ms;
+  }
+  .now-strip.is-on { transform: none; visibility: visible; }
+  .ns-text { flex: 1; min-width: 0; }
+  .ns-title, .ns-meta {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ns-title { font-family: var(--title); font-size: 1rem; line-height: 1.3; }
+  .ns-meta { font-size: 0.8125rem; color: var(--credit-dim); }
+  .credits { border-left: 0; padding: 0 16px; }
+  .brand { left: 16px; }
+  .credits-nav { min-height: 64px; gap: 20px; }
+  .credits-nav .nav-edition { display: none; }
+  .credit { column-gap: 18px; }
+  .credit dt { font-size: 0.875rem; }
+  .credit .big { font-size: 1.5rem; }
+  .player { top: auto; bottom: 16px; transform: none; }
+  .colophon { grid-template-columns: 1fr; text-align: center; }
+  .colophon span:first-child { text-align: center; }
+}

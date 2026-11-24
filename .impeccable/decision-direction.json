@@ -1,0 +1,130 @@
+{
+  "title": "Choose the visual world for Beatoff (version B)",
+  "question": "Concert night stays pinned. The roll assigned Ending Credits for this second version. Keep it, take an alternate, or re-roll.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Ending Credits",
+      "kicker": "THE ROLL",
+      "lineage": "TV anime ending sequences after the night's last song",
+      "thesis": "Every edition ends like an anime episode: the ED plays and every team and member gets their credit line.",
+      "palette": ["#0e1430", "#f2eee4", "#ff8f5a", "#7d8bc4"],
+      "materials": ["still night-stage key frame", "centered credit columns, role left and name right"],
+      "viewport": "A still key frame of the night stage with the edition's title card; the credits column starts rolling up beside it, and the main action sits under the title card.",
+      "risk": "A credits roll can feel slow; the ranking has to stay scannable, not only animated.",
+      "raised": [
+        { "from": "challenger-plankton", "raise": "Only the credit being played is lit; every other line rests dim until it's reached." },
+        { "from": "challenger-ascii", "raise": "One strict credit grid (role left, name right, on a centered axis) carries every page, results and archive alike." },
+        { "from": "challenger-cloud", "raise": "Color stays in thin bands; the text field stays achromatic." },
+        { "from": "challenger-pushpin", "raise": "State changes are flat color swaps with no shadow." }
+      ]
+    },
+    {
+      "id": "model-pick",
+      "label": "Penlight Sea",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "anisong live crowds waving penlights in member colors",
+      "thesis": "Each team gets its own penlight color, and the crowd lights up in it when their entry plays.",
+      "palette": ["#140f26", "#f4eefa", "#ff5fa2", "#4fd1ff", "#ffd24a"],
+      "materials": ["penlight glow in team colors", "dark arena crowd"],
+      "viewport": "A dark arena with the edition theme overhead and a crowd of penlights in every team's color below it.",
+      "risk": "Familiar: most concert-night designs land near glowing colors on dark."
+    },
+    {
+      "id": "challenger-jpdense",
+      "label": "Japanese High-Density Web",
+      "verdict": "competitive",
+      "lineage": "Japanese portal and shop sites with packed ruled modules",
+      "thesis": "Every team gets its own ruled module, packed into one dense, scannable mosaic.",
+      "palette": ["#ffffff", "#141414", "#d7262e", "#c9ccd1"],
+      "materials": ["hairline-ruled modules", "small red header tabs"],
+      "viewport": "A packed module grid: the current edition's tab, the countdown, entry boxes and archive rails, all visible at once.",
+      "case": "An anime-literate audience knows this grammar, and it gives every team equal space. It would have to be moved to a dark ground to keep concert night.",
+      "risk": "Density can overwhelm casual voters on phones.",
+      "hero": "https://impeccable.style/worlds/cards/japanese-high-density-web-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/japanese-high-density-web.webp"
+    },
+    {
+      "id": "challenger-sixpack",
+      "label": "Night Instrument Panel",
+      "verdict": "competitive",
+      "lineage": "night-flight six-pack instrument gauges",
+      "thesis": "Each entry's rubric is a cluster of luminous dials, readable at a glance.",
+      "palette": ["#0f1210", "#f4f4ee", "#7cf2a0", "#ffb000"],
+      "materials": ["round gauge faces", "damped needles"],
+      "viewport": "The current edition as a panel of gauges: countdown, entries in, voters, and phase.",
+      "case": "Rubric scores read very clearly as dials, but the community doesn't identify with cockpits.",
+      "risk": "Reads as an instrument novelty rather than a music event.",
+      "hero": "https://impeccable.style/worlds/cards/signals-instruments-night-flight-six-pack-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/signals-instruments-night-flight-six-pack.webp"
+    },
+    {
+      "id": "challenger-plankton",
+      "label": "Bioluminescent Wake",
+      "verdict": "declined",
+      "lineage": "night sea lit by plankton",
+      "thesis": "Light marks only what is active; darkness reclaims everything at rest.",
+      "palette": ["#02060c", "#2fa8ff", "#8fe9ff"],
+      "materials": ["black water", "living light trails"],
+      "viewport": "A dark field where the pointer leaves glowing trails.",
+      "case": "Members don't identify with ocean light, and it says nothing about entries or scores.",
+      "risk": "Pure atmosphere with no structure for the content.",
+      "kept": "Only the active thing is lit.",
+      "hero": "https://impeccable.style/worlds/cards/reefs-bioluminescent-nocturnal-plankton-wake-stars-hero.webp"
+    },
+    {
+      "id": "challenger-cloud",
+      "label": "Iridescent Cloud Edge",
+      "verdict": "declined",
+      "lineage": "diffraction bands on a cloud edge",
+      "thesis": "Color lives only in a narrow band at the edge.",
+      "palette": ["#f7f7f5", "#5b6270", "#9fe3c9", "#e7a6c6"],
+      "materials": ["white cloud field", "pastel hairline bands"],
+      "viewport": "A white field with a thin spectral fringe.",
+      "case": "Daylight and pastel go against the pinned concert night.",
+      "risk": "Too quiet for an event reveal.",
+      "kept": "Color held to thin bands while the text stays achromatic.",
+      "hero": "https://impeccable.style/worlds/cards/clouds-storms-auroras-iridescent-cloud-edge-hero.webp"
+    },
+    {
+      "id": "challenger-pushpin",
+      "label": "Push Pin Poster",
+      "verdict": "declined",
+      "lineage": "Push Pin Studios psychedelic-nouveau posters",
+      "thesis": "Flat candy color around one emblematic silhouette.",
+      "palette": ["#f3ead8", "#ff6fa5", "#2bb3a8", "#f2a93b"],
+      "materials": ["flat fills", "nouveau contour lettering"],
+      "viewport": "A cream poster with one black silhouette and candy ribbons.",
+      "case": "Cream poster stock and a vintage register go against concert night and the community's anisong identity.",
+      "risk": "Reads like retro illustration, not a music community.",
+      "kept": "Flat, shadowless state changes.",
+      "hero": "https://impeccable.style/worlds/cards/brand-identity-canon-push-pin-poster-hero.webp"
+    },
+    {
+      "id": "challenger-ascii",
+      "label": "ASCII Live Render",
+      "verdict": "declined",
+      "lineage": "typewriter-glyph scene rendering",
+      "thesis": "One strict monospace grid is the entire composition.",
+      "palette": ["#050505", "#ffb347"],
+      "materials": ["phosphor glyphs", "luminance ramp"],
+      "viewport": "A glyph-rendered stage scene.",
+      "case": "A hacker aesthetic the community doesn't share, and hard to read for scores.",
+      "risk": "Novelty over clarity.",
+      "kept": "One strict grid carries every page.",
+      "hero": "https://impeccable.style/worlds/cards/medium-native-ascii-live-scene-render-hero.webp"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code" },
+  "canon": true,
+  "canonCard": {
+    "label": "The category standard",
+    "thesis": "A music contest platform: a thumbnail grid of entries and a leaderboard table, executed cleanly.",
+    "palette": ["#ffffff", "#121212", "#ff3b5c"],
+    "materials": ["thumbnail grid", "leaderboard table"],
+    "viewport": "A hero with the current theme and a CTA, then a grid of video cards.",
+    "risk": "Indistinguishable from any contest site by design."
+  },
+  "steer": true
+}

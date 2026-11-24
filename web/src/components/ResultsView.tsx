@@ -1,0 +1,217 @@
+import Link from "next/link";
+import type { Criterion } from "@/db/schema";
+import type { PublicComment, ResultRow } from "@/lib/data";
+import { formatDate } from "@/lib/format";
+import { ordinal } from "@/lib/results";
+import { formatRoles } from "@/lib/roles";
+import { score } from "@/lib/format";
+import { Avatar, AvatarStack } from "./Avatar";
+import { Video } from "./Video";
+
+type Award = { id: string; label: string; entryId: string; score: number | null; criterionId?: string | null };
+
+export function ResultsView({
+  edition,
+  criteria,
+  ranked,
+  awards,
+  comments,
+  voterCount,
+  preview = false,
+}: {
+  edition: { number: number; theme: string; resultsPublishedAt: Date | null };
+  criteria: Criterion[];
+  ranked: ResultRow[];
+  awards: Award[];
+  comments: PublicComment[];
+  voterCount: number | null;
+  preview?: boolean;
+}) {
+  const winners = ranked.filter((r) => r.placement === 1);
+  const support = ranked.filter((r) => r.placement === 2 || r.placement === 3);
+  const tier2 = ranked.filter((r) => r.placement >= 4 && r.placement <= 8);
+  const tier3 = ranked.filter((r) => r.placement > 8);
+  // Lights come up from the bottom of the bill to the headliner.
+  const order = new Map([...ranked].reverse().map((r, i) => [r.id, i]));
+  const byId = new Map(ranked.map((r) => [r.id, r]));
+  const cols = `56px minmax(0, 1fr) repeat(${criteria.length}, 84px) 96px 28px`;
+  const criterionOrder = new Map(criteria.map((c, i) => [c.id, i]));
+  const sortedAwards = [...awards].sort(
+    (a, b) => (criterionOrder.get(a.criterionId ?? "") ?? 99) - (criterionOrder.get(b.criterionId ?? "") ?? 99),
+  );
+
+  const facts = [
+    `${ranked.length} ${ranked.length === 1 ? "entry" : "entries"}`,
+    voterCount !== null ? `${voterCount} ${voterCount === 1 ? "voter" : "voters"}` : null,
+  ].filter(Boolean);
+
+  return (
+    <main className="wrap">
+      <section className="results-head" aria-labelledby="results-title">
+        <p className="results-kicker">Beatoff #{edition.number} results</p>
+        <h1 className="results-title" id="results-title">
+          {edition.theme}
+        </h1>
+        <p className="results-facts">
+          {facts.join(" and ")}.{" "}
+          {preview
+            ? "Preview: only organizers can see this until results are published."
+            : edition.resultsPublishedAt && `Results published ${formatDate(edition.resultsPublishedAt)}.`}
+        </p>
+      </section>
+
+      {ranked.length === 0 ? (
+        <p className="empty">
+          <b>No results.</b>This edition has no ranked entries.
+        </p>
+      ) : (
+        <section className="lineup reveal" aria-label="Final ranking">
+          <ol className="lineup-tier headliner">
+            {winners.map((w) => (
+              <li key={w.id} className="lineup-act" style={{ "--i": order.get(w.id) } as React.CSSProperties}>
+                <span className="act-place">{winners.length > 1 ? "Joint winner" : "Winner"}</span>
+                <span className="act-team">{w.teamName}</span>
+                <span className="act-track">“{w.title}”</span>
+                {w.overall !== null && <span className="act-score">{score(w.overall)} overall</span>}
+                <AvatarStack team={w.teamName} members={w.members} />
+              </li>
+            ))}
+          </ol>
+
+          {support.length > 0 && (
+            <ol className="lineup-tier support">
+              {support.map((r) => (
+                <li key={r.id} className="lineup-act" style={{ "--i": order.get(r.id) } as React.CSSProperties}>
+                  <span className="act-team">{r.teamName}</span>
+                  <span className="act-meta">
+                    {ordinal(r.placement)} with “{r.title}”{r.overall !== null && `, ${score(r.overall)}`}
+                  </span>
+                  <AvatarStack team={r.teamName} members={r.members} />
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {[tier2, tier3].map(
+            (tier, t) =>
+              tier.length > 0 && (
+                <ol key={t} className={`lineup-tier undercard ${t === 0 ? "tier-2" : "tier-3"}`}>
+                  {tier.map((r) => (
+                    <li key={r.id} className="lineup-act" style={{ "--i": order.get(r.id) } as React.CSSProperties}>
+                      <small>{ordinal(r.placement)}</small>
+                      {r.teamName}
+                    </li>
+                  ))}
+                </ol>
+              ),
+          )}
+
+          <p className="lineup-foot">Thank you to every team that played this edition.</p>
+        </section>
+      )}
+
+      {awards.length > 0 && (
+        <section className="section" aria-labelledby="awards-title">
+          <div className="section-head">
+            <h2 className="section-title" id="awards-title">
+              Best in each category
+            </h2>
+          </div>
+          <div className="awards">
+            {sortedAwards.map((a) => {
+              const entry = byId.get(a.entryId);
+              return (
+                <div className="award" key={a.id}>
+                  <h3>{a.label}</h3>
+                  <p className="award-team">{entry?.teamName}</p>
+                  <p className="award-score">
+                    “{entry?.title}”{a.score !== null && <> scored <b>{score(a.score)}</b></>}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {ranked.length > 0 && (
+        <section className="section" aria-labelledby="board-title">
+          <div className="section-head">
+            <h2 className="section-title" id="board-title">
+              Every entry
+            </h2>
+            {criteria.length > 0 && <span className="section-link">Scores are averages from 0 to 5</span>}
+          </div>
+
+          <div className="scoreboard-head" aria-hidden="true" style={{ gridTemplateColumns: cols }}>
+            <span>Place</span>
+            <span>Entry</span>
+            {criteria.map((c) => (
+              <span key={c.id}>{c.name}</span>
+            ))}
+            <span>Overall</span>
+            <span />
+          </div>
+
+          <div className="scoreboard">
+            {ranked.map((r) => {
+              const entryComments = comments.filter((c) => c.entryId === r.id);
+              return (
+                <details key={r.id} className={`score-row${r.placement <= 3 ? " podium" : ""}`} open={r.placement === 1}>
+                  <summary style={{ gridTemplateColumns: cols }}>
+                    <span className="sr-place">{r.placement}</span>
+                    <span className="sr-entry">
+                      <AvatarStack team={r.teamName} members={r.members} />
+                      <span>
+                        <span className="sr-title">{r.title}</span>
+                        <span className="sr-team">{r.teamName}</span>
+                      </span>
+                    </span>
+                    {criteria.map((c) => (
+                      <span key={c.id} className="sr-num">
+                        {score(r.criterionScores[c.id])}
+                      </span>
+                    ))}
+                    <span className="sr-overall">{score(r.overall)}</span>
+                    <span className="sr-toggle" aria-hidden="true" />
+                  </summary>
+                  <div className="sr-body">
+                    <Video id={r.youtubeId} title={r.title} embeddable={r.embeddable} />
+                    <div>
+                      <ul className="sr-team-list">
+                        {r.members.map((m) => (
+                          <li key={m.membershipId}>
+                            <Avatar person={m} />
+                            <span className="sr-member">
+                              <Link href={`/people/${m.personId}`}>{m.displayName}</Link>
+                              {m.roles.length > 0 && <span> ({formatRoles(m.roles).toLowerCase()})</span>}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      {r.notes && <p className="sr-notes">{r.notes}</p>}
+                      {entryComments.length > 0 && (
+                        <>
+                          <h3 className="comments-title">Comments from voters</h3>
+                          {entryComments.map((c, i) => (
+                            <blockquote className="comment" key={i}>
+                              <p>{c.body}</p>
+                              <cite>{c.author ?? "Anonymous"}</cite>
+                            </blockquote>
+                          ))}
+                        </>
+                      )}
+                      <p className="small">
+                        <Link href={`/entries/${r.id}`}>Open the entry page</Link>
+                      </p>
+                    </div>
+                  </div>
+                </details>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}

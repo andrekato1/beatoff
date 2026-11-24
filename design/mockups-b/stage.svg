@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1000" preserveAspectRatio="xMidYMax slice" role="img" aria-label="An empty live-house stage after the show: an amp stack, a white guitar on its stand under one spotlight, a mic stand and a taped setlist.">
+  <defs>
+    <pattern id="grille" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#10183a"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#18214a" stroke-width="3"/>
+    </pattern>
+    <pattern id="wall" width="60" height="30" patternUnits="userSpaceOnUse">
+      <rect width="60" height="30" fill="#111a3d"/>
+      <path d="M0 29.5 H60 M30 0 V15 M0 15 H60 M0 0 V15" stroke="#0f1736" stroke-width="1" fill="none"/>
+    </pattern>
+  </defs>
+
+  <!-- back wall -->
+  <rect width="900" height="1000" fill="#0e1430"/>
+  <rect y="110" width="900" height="590" fill="url(#wall)"/>
+
+  <!-- backdrop banner with the event name -->
+  <g class="banner">
+  <rect x="300" y="170" width="400" height="150" fill="#131c42"/>
+  <rect x="300" y="170" width="400" height="6" fill="#1b2556"/>
+  <text x="500" y="270" text-anchor="middle" font-family="Dela Gothic One, sans-serif" font-size="64" fill="#1c2759" letter-spacing="2">BEATOFF</text>
+  </g>
+
+  <!-- lighting truss -->
+  <rect x="0" y="64" width="900" height="8" fill="#222c5c"/>
+  <rect x="0" y="98" width="900" height="8" fill="#222c5c"/>
+  <path d="M0 72 L30 98 L60 72 L90 98 L120 72 L150 98 L180 72 L210 98 L240 72 L270 98 L300 72 L330 98 L360 72 L390 98 L420 72 L450 98 L480 72 L510 98 L540 72 L570 98 L600 72 L630 98 L660 72 L690 98 L720 72 L750 98 L780 72 L810 98 L840 72 L870 98 L900 72" stroke="#1b2452" stroke-width="3" fill="none"/>
+
+  <!-- par cans (one lit) -->
+  <g fill="#0a0f24" stroke="#2a3570" stroke-width="2">
+    <rect x="150" y="106" width="8" height="14"/><rect x="132" y="118" width="44" height="58" rx="6"/>
+    <rect x="336" y="106" width="8" height="14"/><rect x="318" y="118" width="44" height="58" rx="6"/>
+    <rect x="816" y="106" width="8" height="14"/><rect x="798" y="118" width="44" height="58" rx="6"/>
+  </g>
+  <rect x="132" y="170" width="44" height="6" fill="#263066"/>
+  <rect x="318" y="170" width="44" height="6" fill="#263066"/>
+  <rect x="798" y="170" width="44" height="6" fill="#263066"/>
+
+  <g transform="translate(110 0) rotate(-10 572 146)">
+    <rect x="568" y="106" width="8" height="14" fill="#0a0f24"/>
+    <rect x="550" y="118" width="44" height="58" rx="6" fill="#0a0f24" stroke="#2a3570" stroke-width="2"/>
+    <rect class="lamp-lit" x="550" y="170" width="44" height="7" fill="#f2eee4"/>
+  </g>
+
+  <!-- the beam and its pool -->
+  <g class="beam" transform="translate(110 0)">
+    <polygon points="556,180 596,172 712,860 362,860" fill="#f2eee4" opacity="0.06"/>
+    <polygon points="566,180 590,176 650,860 430,860" fill="#f2eee4" opacity="0.05"/>
+    <ellipse cx="540" cy="858" rx="200" ry="40" fill="#f2eee4" opacity="0.09"/>
+    <g fill="#f2eee4">
+      <circle cx="560" cy="300" r="1.6" opacity="0.5"/><circle cx="590" cy="380" r="1.2" opacity="0.4"/>
+      <circle cx="530" cy="440" r="1.5" opacity="0.45"/><circle cx="610" cy="520" r="1.3" opacity="0.35"/>
+      <circle cx="500" cy="590" r="1.6" opacity="0.4"/><circle cx="575" cy="640" r="1.1" opacity="0.4"/>
+      <circle cx="640" cy="700" r="1.4" opacity="0.3"/><circle cx="470" cy="720" r="1.2" opacity="0.35"/>
+    </g>
+  </g>
+
+  <!-- stage floor -->
+  <rect y="700" width="900" height="300" fill="#161f48"/>
+  <path d="M0 735 H900 M0 778 H900 M0 830 H900 M0 892 H900 M0 962 H900" stroke="#1c2654" stroke-width="2"/>
+  <rect y="700" width="900" height="3" fill="#222c5c"/>
+
+  <!-- amp stack -->
+  <g>
+    <rect x="58" y="318" width="244" height="64" rx="4" fill="#0a0f24" stroke="#2a3570" stroke-width="2"/>
+    <rect x="76" y="334" width="96" height="14" fill="#1a2350"/>
+    <g fill="#8d9ad0">
+      <circle cx="196" cy="350" r="6"/><circle cx="218" cy="350" r="6"/><circle cx="240" cy="350" r="6"/><circle cx="262" cy="350" r="6"/>
+    </g>
+    <circle cx="284" cy="350" r="4" fill="#ff8f5a"/>
+    <rect x="52" y="384" width="256" height="222" rx="4" fill="#0a0f24" stroke="#2a3570" stroke-width="2"/>
+    <rect x="68" y="400" width="224" height="190" fill="url(#grille)"/>
+    <rect x="52" y="608" width="256" height="222" rx="4" fill="#0a0f24" stroke="#2a3570" stroke-width="2"/>
+    <rect x="68" y="624" width="224" height="190" fill="url(#grille)"/>
+  </g>
+
+  <!-- cable from guitar to amp -->
+  <path d="M684 806 C 670 884, 520 906, 440 866 S 320 840, 300 800" stroke="#070b1c" stroke-width="6" fill="none" stroke-linecap="round"/>
+
+  <!-- guitar stand -->
+  <g transform="translate(110 0)" stroke="#2f3a6e" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M488 872 L520 720 L556 872"/>
+    <path d="M520 720 L520 560"/>
+    <path d="M506 560 H534"/>
+  </g>
+
+  <!-- the guitar in the light -->
+  <g transform="translate(634 760) rotate(-4)">
+    <rect x="-9" y="-330" width="18" height="290" fill="#d9cfbf"/>
+    <g stroke="#b8ad9b" stroke-width="1.5">
+      <line x1="-9" y1="-300" x2="9" y2="-300"/><line x1="-9" y1="-270" x2="9" y2="-270"/>
+      <line x1="-9" y1="-242" x2="9" y2="-242"/><line x1="-9" y1="-216" x2="9" y2="-216"/>
+      <line x1="-9" y1="-192" x2="9" y2="-192"/><line x1="-9" y1="-170" x2="9" y2="-170"/>
+      <line x1="-9" y1="-150" x2="9" y2="-150"/><line x1="-9" y1="-132" x2="9" y2="-132"/>
+    </g>
+    <path d="M-10 -330 L-14 -392 C -14 -404, 16 -408, 18 -394 L 12 -330 Z" fill="#d9cfbf"/>
+    <g fill="#8d9ad0"><circle cx="-18" cy="-382" r="4"/><circle cx="-18" cy="-366" r="4"/><circle cx="-17" cy="-350" r="4"/></g>
+    <path d="M-18 -58 C -26 -96, -50 -130, -60 -98 C -66 -74, -70 -40, -60 -6 C -90 30, -84 96, -28 102 C 4 106, 36 104, 58 96 C 92 80, 88 34, 64 8 C 80 -14, 76 -44, 52 -60 C 52 -80, 44 -92, 34 -76 C 20 -58, 0 -56, -18 -58 Z" fill="#f2eee4"/>
+    <path d="M-28 -48 C -44 -36, -48 -12, -38 6 C -52 30, -46 66, -16 70 C 6 72, 20 62, 18 42 L 36 18 C 46 2, 42 -26, 28 -44 C 12 -52, -12 -54, -28 -48 Z" fill="#d9cfbf"/>
+    <rect x="-15" y="-36" width="30" height="8" rx="3" fill="#1a2350"/>
+    <rect x="-15" y="-10" width="30" height="8" rx="3" fill="#1a2350"/>
+    <rect x="-15" y="16" width="30" height="8" rx="3" fill="#1a2350"/>
+    <rect x="-22" y="50" width="44" height="12" rx="2" fill="#8d9ad0"/>
+    <g fill="#8d9ad0"><circle cx="44" cy="44" r="5"/><circle cx="52" cy="64" r="5"/></g>
+    <path d="M-2 -330 V 56 M2 -330 V 56" stroke="#8d9ad0" stroke-width="0.8" opacity="0.7"/>
+  </g>
+
+  <!-- mic stand -->
+  <g transform="translate(64 0)">
+  <g stroke="#2f3a6e" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M736 880 L736 560"/>
+    <path d="M736 600 L676 520"/>
+    <path d="M736 880 L696 904 M736 880 L776 904 M736 880 L736 912"/>
+  </g>
+  <rect x="652" y="500" width="34" height="16" rx="8" transform="rotate(-53 669 508)" fill="#2f3a6e"/>
+  <path d="M676 520 C 700 600, 760 640, 760 760 S 720 880, 790 900" stroke="#070b1c" stroke-width="4" fill="none"/>
+  </g>
+
+  <!-- monitor wedge -->
+  <polygon points="410,1000 446,924 666,924 702,1000" fill="#0a0f24" stroke="#2a3570" stroke-width="2"/>
+  <polygon points="460,990 482,940 630,940 652,990" fill="url(#grille)"/>
+
+  <!-- taped setlist -->
+  <g transform="translate(712 934) rotate(-7)">
+    <rect width="104" height="64" fill="#f2eee4"/>
+    <g stroke="#0e1430" stroke-width="3" stroke-linecap="round">
+      <line x1="12" y1="15" x2="70" y2="15"/><line x1="12" y1="27" x2="84" y2="27"/>
+      <line x1="12" y1="39" x2="58" y2="39"/><line x1="12" y1="51" x2="76" y2="51"/>
+    </g>
+    <rect x="-8" y="-6" width="28" height="12" fill="#8d9ad0" opacity="0.8" transform="rotate(-30 6 0)"/>
+    <rect x="86" y="54" width="28" height="12" fill="#8d9ad0" opacity="0.8" transform="rotate(-30 100 60)"/>
+  </g>
+</svg>

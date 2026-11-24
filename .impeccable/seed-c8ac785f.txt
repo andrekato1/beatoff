@@ -1,0 +1,4 @@
+Verbatim first line of stdout from `impeccable concept-seed --scope direction --mode experience`, run in E:\Beatoff on 2026-11-23:
+DIRECTION CONCEPT SEED (key: c8ac785f; mode: experience; source: api; approved pool: c3b204a1eed6; 306/564 human-approved; rerun with --scope direction --mode experience --from c8ac785f --candidate-count 7 to reproduce this roll against this catalog revision)
+ASSIGNED INDEX: 6
+Chosen by the user: assigned ("Ending Credits"). Telemetry ping `--kind assigned --from c8ac785f --scope direction --mode experience` returned: choice recorded

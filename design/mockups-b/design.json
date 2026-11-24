@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-24T00:10:46+00:00",
+  "title": "Design System: Beatoff (candidate version B, Ending Credits)",
+  "extensions": {
+    "colorMeta": {
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "#0e1430",
+        "tonalRamp": [
+          "#0e142f",
+          "#1b275e",
+          "#293b8d",
+          "#374ebc",
+          "#5f73d0",
+          "#8e9cde",
+          "#bcc5ec",
+          "#ebeef9"
+        ]
+      },
+      "rig": {
+        "role": "neutral",
+        "displayName": "Rig",
+        "canonical": "#263066",
+        "tonalRamp": [
+          "#11152d",
+          "#212a59",
+          "#313e85",
+          "#4253b1",
+          "#6877c7",
+          "#949fd7",
+          "#c0c7e8",
+          "#eceef8"
+        ]
+      },
+      "credit": {
+        "role": "neutral",
+        "displayName": "Credits White",
+        "canonical": "#f2eee4",
+        "tonalRamp": [
+          "#292314",
+          "#524628",
+          "#7b693b",
+          "#a48c4f",
+          "#bca773",
+          "#cfc19c",
+          "#e3dac5",
+          "#f7f4ee"
+        ]
+      },
+      "credit-dim": {
+        "role": "neutral",
+        "displayName": "Resting Names",
+        "canonical": "#aab1d8",
+        "tonalRamp": [
+          "#13172a",
+          "#262d53",
+          "#39447d",
+          "#4c5aa6",
+          "#717dbe",
+          "#9ba3d1",
+          "#c4c9e4",
+          "#eeeff7"
+        ]
+      },
+      "role": {
+        "role": "neutral",
+        "displayName": "Role Column",
+        "canonical": "#7d8bc4",
+        "tonalRamp": [
+          "#13182a",
+          "#262f54",
+          "#39467d",
+          "#4c5ea7",
+          "#7180be",
+          "#9aa5d1",
+          "#c4cae4",
+          "#edeff7"
+        ]
+      },
+      "role-lit": {
+        "role": "neutral",
+        "displayName": "Lit Role",
+        "canonical": "#c3cbef",
+        "tonalRamp": [
+          "#0d1330",
+          "#1a2660",
+          "#263a90",
+          "#334dc0",
+          "#5c71d3",
+          "#8b9be0",
+          "#bbc4ed",
+          "#ebeefa"
+        ],
+        "note": "Hard-coded in styles.css (.block.is-lit .credit dt), not a custom property."
+      },
+      "sunset": {
+        "role": "primary",
+        "displayName": "Sunset Band",
+        "canonical": "#ff8f5a",
+        "tonalRamp": [
+          "#3d1400",
+          "#7a2700",
+          "#b63b00",
+          "#f34e00",
+          "#ff7330",
+          "#ff9c6d",
+          "#ffc5a9",
+          "#ffeee5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Title card in the key frame: the theme, or the lit entry's 「song」."
+      },
+      "headline-lg": {
+        "displayName": "Headline Lg",
+        "purpose": "Next-episode title on the end card."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Credit block heads."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Overall score and countdown days; tabular."
+      },
+      "song": {
+        "displayName": "Song",
+        "purpose": "Song titles in the credit grid and player, always in 「 」."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Names in the credit grid, quotes, meta lines."
+      },
+      "role": {
+        "displayName": "Role",
+        "purpose": "Role column, nav links, rank lines."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Button text (500)."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Brand byline, cite lines, colophon."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The only easing; all transitions and the opening sequence."
+      },
+      {
+        "name": "swap",
+        "value": "160ms",
+        "purpose": "Button background, color and border inversion."
+      },
+      {
+        "name": "strip",
+        "value": "280ms",
+        "purpose": "Mobile now-strip slide."
+      },
+      {
+        "name": "light",
+        "value": "300ms",
+        "purpose": "Credit role and name color when a block lights."
+      },
+      {
+        "name": "retitle",
+        "value": "400ms",
+        "purpose": "Title card cross-fade to the now-playing card."
+      },
+      {
+        "name": "card-in",
+        "value": "1100ms, 1100ms delay",
+        "purpose": "Title card blur-in (6px to 0) on open."
+      },
+      {
+        "name": "stage-light",
+        "value": "1600ms, 450ms delay",
+        "purpose": "Spotlight flicker-on on open. All motion is gated behind prefers-reduced-motion: no-preference."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "880px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action; flat inversion to credits white on hover.",
+      "html": "<button class=\"ds-btn\" type=\"button\">Read the rules</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border:1px solid var(--credit,#f2eee4);border-radius:2px;background:transparent;color:var(--credit,#f2eee4);font:500 1rem/1 'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;text-decoration:none;cursor:pointer;transition:background-color 160ms,color 160ms,border-color 160ms;}.ds-btn:hover{background:var(--credit,#f2eee4);color:var(--night,#0e1430);}.ds-btn:focus-visible{outline:2px solid var(--sunset,#ff8f5a);outline-offset:4px;}.ds-btn svg{width:14px;height:14px;flex:none;}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "One per block (Submit your entry, Go to the next edition). Inverts to outline on hover.",
+      "html": "<button class=\"ds-btn ds-btn-primary\" type=\"button\">Submit your entry</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border:1px solid var(--credit,#f2eee4);border-radius:2px;background:transparent;color:var(--credit,#f2eee4);font:500 1rem/1 'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;text-decoration:none;cursor:pointer;transition:background-color 160ms,color 160ms,border-color 160ms;}.ds-btn:hover{background:var(--credit,#f2eee4);color:var(--night,#0e1430);}.ds-btn:focus-visible{outline:2px solid var(--sunset,#ff8f5a);outline-offset:4px;}.ds-btn svg{width:14px;height:14px;flex:none;}.ds-btn-primary{background:var(--credit,#f2eee4);color:var(--night,#0e1430);}.ds-btn-primary:hover{background:transparent;border-color:var(--credit,#f2eee4);color:var(--credit,#f2eee4);}"
+    },
+    {
+      "name": "Small Play Button",
+      "kind": "button",
+      "refersTo": "button-small",
+      "description": "Play, Watch the credits, Sign in, Close; the play variant carries an inline 14px triangle.",
+      "html": "<button class=\"ds-btn ds-btn-small\" type=\"button\"><svg viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M3 1.5v11l9-5.5z\" fill=\"currentColor\"/></svg>Play 「Platform 9, 00:47」</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border:1px solid var(--credit,#f2eee4);border-radius:2px;background:transparent;color:var(--credit,#f2eee4);font:500 1rem/1 'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;text-decoration:none;cursor:pointer;transition:background-color 160ms,color 160ms,border-color 160ms;}.ds-btn:hover{background:var(--credit,#f2eee4);color:var(--night,#0e1430);}.ds-btn:focus-visible{outline:2px solid var(--sunset,#ff8f5a);outline-offset:4px;}.ds-btn svg{width:14px;height:14px;flex:none;}.ds-btn-small{padding:9px 16px;font-size:0.9375rem;}"
+    },
+    {
+      "name": "Credits Nav",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Right-aligned links in the credit column header; resting-names at rest, credits white on hover and current page.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Beatoff #4</a><a href=\"#\" aria-current=\"page\">Archive</a><a class=\"ds-btn ds-btn-small\" href=\"#\">Sign in with Discord</a></nav>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border:1px solid var(--credit,#f2eee4);border-radius:2px;background:transparent;color:var(--credit,#f2eee4);font:500 1rem/1 'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;text-decoration:none;cursor:pointer;transition:background-color 160ms,color 160ms,border-color 160ms;}.ds-btn:hover{background:var(--credit,#f2eee4);color:var(--night,#0e1430);}.ds-btn:focus-visible{outline:2px solid var(--sunset,#ff8f5a);outline-offset:4px;}.ds-btn svg{width:14px;height:14px;flex:none;}.ds-btn-small{padding:9px 16px;font-size:0.9375rem;}.ds-nav{display:flex;justify-content:flex-end;align-items:center;gap:24px;min-height:84px;padding:0 24px;font-family:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;font-size:0.9375rem;background:var(--night,#0e1430);}.ds-nav a{color:var(--credit-dim,#aab1d8);text-decoration:none;}.ds-nav a:hover,.ds-nav a[aria-current=page]{color:var(--credit,#f2eee4);}.ds-nav a.ds-btn{color:var(--credit,#f2eee4);}.ds-nav a.ds-btn:hover{color:var(--night,#0e1430);}.ds-nav a:focus-visible{outline:2px solid var(--sunset,#ff8f5a);outline-offset:4px;}"
+    },
+    {
+      "name": "Credit Grid",
+      "kind": "custom",
+      "refersTo": "credit-role",
+      "description": "The One Axis: role right-aligned, name left-aligned, 1fr | 1fr with a 28px gap.",
+      "html": "<dl class=\"ds-credit\"><div><dt>Ending theme</dt><dd class=\"ds-song\">「Platform 9, 00:47」</dd></div><div><dt>Performed by</dt><dd>Velvet Capo</dd></div><div class=\"ds-gap\"><dt>Guitar, arrangement</dt><dd>Kaede</dd></div><div><dt>Overall</dt><dd class=\"ds-big\">4.62</dd></div></dl>",
+      "css": ".ds-credit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;margin:0;padding:24px;text-align:left;font-family:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;font-size:1.0625rem;line-height:1.6;background:var(--night,#0e1430);}.ds-credit>div{display:contents;}.ds-credit dt{grid-column:1;padding:5px 0;text-align:right;font-size:0.9375rem;color:var(--role,#7d8bc4);transition:color 300ms cubic-bezier(0.16,1,0.3,1);}.ds-credit dd{grid-column:2;margin:0;padding:5px 0;color:var(--credit-dim,#aab1d8);transition:color 300ms cubic-bezier(0.16,1,0.3,1);}.ds-credit .ds-song{font-family:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;font-size:1.25rem;line-height:1.35;}.ds-credit .ds-big{font-family:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;font-size:2.25rem;line-height:1.15;font-variant-numeric:tabular-nums;}.ds-credit .ds-gap dt,.ds-credit .ds-gap dd{padding-top:22px;}"
+    },
+    {
+      "name": "Lit Credit Block",
+      "kind": "custom",
+      "refersTo": "credit-name-lit",
+      "description": "The block at the reading line: credits-white names, lit-role roles, visible sunset band. In the build this is scroll-driven; the demo lights on hover.",
+      "html": "<article class=\"ds-block\"><dl class=\"ds-credit\"><div><dt><span class=\"ds-band\"></span> Place</dt><dd>1st</dd></div><div><dt>Song</dt><dd class=\"ds-song\">「Platform 9, 00:47」</dd></div><div><dt>Performed by</dt><dd>Velvet Capo</dd></div></dl></article>",
+      "css": ".ds-credit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;margin:0;padding:24px;text-align:left;font-family:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;font-size:1.0625rem;line-height:1.6;background:var(--night,#0e1430);}.ds-credit>div{display:contents;}.ds-credit dt{grid-column:1;padding:5px 0;text-align:right;font-size:0.9375rem;color:var(--role,#7d8bc4);transition:color 300ms cubic-bezier(0.16,1,0.3,1);}.ds-credit dd{grid-column:2;margin:0;padding:5px 0;color:var(--credit-dim,#aab1d8);transition:color 300ms cubic-bezier(0.16,1,0.3,1);}.ds-credit .ds-song{font-family:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;font-size:1.25rem;line-height:1.35;}.ds-credit .ds-big{font-family:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;font-size:2.25rem;line-height:1.15;font-variant-numeric:tabular-nums;}.ds-credit .ds-gap dt,.ds-credit .ds-gap dd{padding-top:22px;}.ds-band{display:inline-block;width:28px;height:2px;background:var(--sunset,#ff8f5a);vertical-align:middle;}.ds-block{padding:24px 0;background:var(--night,#0e1430);}.ds-block .ds-band{visibility:hidden;}.ds-block:hover .ds-band{visibility:visible;}.ds-block:hover dt{color:#c3cbef;}.ds-block:hover dd{color:var(--credit,#f2eee4);}"
+    },
+    {
+      "name": "Title Card",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Display title over the key frame scrim; meta line led by the sunset band.",
+      "html": "<div class=\"ds-tc\"><h1>A song for the last train home</h1><p><span class=\"ds-band\"></span>Beatoff #3 results. 17 teams, 46 voters.</p></div>",
+      "css": ".ds-band{display:inline-block;width:28px;height:2px;background:var(--sunset,#ff8f5a);vertical-align:middle;}.ds-tc{padding:48px 32px 40px;background:linear-gradient(to top,rgba(14,20,48,0.97) 22%,rgba(14,20,48,0.6)),#263066;color:var(--credit,#f2eee4);}.ds-tc h1{margin:0;max-width:16ch;font:400 clamp(2.125rem,3.3vw,3.5rem)/1.1 'Dela Gothic One','Zen Kaku Gothic New',sans-serif;letter-spacing:0.005em;text-wrap:balance;}.ds-tc p{display:flex;align-items:center;gap:14px;margin:18px 0 0;font-family:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;color:var(--credit-dim,#aab1d8);}"
+    },
+    {
+      "name": "Now-Strip",
+      "kind": "custom",
+      "refersTo": "now-strip",
+      "description": "Phone-only fixed bar carrying the lit entry and its Play button.",
+      "html": "<div class=\"ds-strip\"><span class=\"ds-band\"></span><span class=\"ds-ns\"><span class=\"ds-nt\">「Platform 9, 00:47」</span><span class=\"ds-nm\">Velvet Capo, 1st place, 4.62 overall.</span></span><button class=\"ds-btn ds-btn-small\" type=\"button\"><svg viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M3 1.5v11l9-5.5z\" fill=\"currentColor\"/></svg>Play</button></div>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border:1px solid var(--credit,#f2eee4);border-radius:2px;background:transparent;color:var(--credit,#f2eee4);font:500 1rem/1 'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;text-decoration:none;cursor:pointer;transition:background-color 160ms,color 160ms,border-color 160ms;}.ds-btn:hover{background:var(--credit,#f2eee4);color:var(--night,#0e1430);}.ds-btn:focus-visible{outline:2px solid var(--sunset,#ff8f5a);outline-offset:4px;}.ds-btn svg{width:14px;height:14px;flex:none;}.ds-btn-small{padding:9px 16px;font-size:0.9375rem;}.ds-band{display:inline-block;width:28px;height:2px;background:var(--sunset,#ff8f5a);vertical-align:middle;}.ds-strip{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--night,#0e1430);border-bottom:1px solid var(--rig,#263066);color:var(--credit,#f2eee4);}.ds-ns{flex:1;min-width:0;}.ds-nt,.ds-nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.ds-nt{font:400 1rem/1.3 'Dela Gothic One','Zen Kaku Gothic New',sans-serif;}.ds-nm{font-size:0.8125rem;font-family:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;color:var(--credit-dim,#aab1d8);}"
+    },
+    {
+      "name": "End Card",
+      "kind": "card",
+      "refersTo": "",
+      "description": "Next-episode preview: headline-large title, closing line, one primary button.",
+      "html": "<section class=\"ds-end\"><h2>The opening theme for an anime that doesn’t exist</h2><p>Next time on Beatoff. Submissions close on 14 December.</p><a class=\"ds-btn ds-btn-primary\" href=\"#\">Go to Beatoff #4</a></section>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border:1px solid var(--credit,#f2eee4);border-radius:2px;background:transparent;color:var(--credit,#f2eee4);font:500 1rem/1 'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;text-decoration:none;cursor:pointer;transition:background-color 160ms,color 160ms,border-color 160ms;}.ds-btn:hover{background:var(--credit,#f2eee4);color:var(--night,#0e1430);}.ds-btn:focus-visible{outline:2px solid var(--sunset,#ff8f5a);outline-offset:4px;}.ds-btn svg{width:14px;height:14px;flex:none;}.ds-btn-primary{background:var(--credit,#f2eee4);color:var(--night,#0e1430);}.ds-btn-primary:hover{background:transparent;border-color:var(--credit,#f2eee4);color:var(--credit,#f2eee4);}.ds-end{padding:72px 24px 56px;text-align:center;border-top:1px solid var(--rig,#263066);background:var(--night,#0e1430);color:var(--credit,#f2eee4);}.ds-end h2{margin:0 auto;max-width:18ch;font:400 clamp(1.75rem,3vw,2.5rem)/1.15 'Dela Gothic One','Zen Kaku Gothic New',sans-serif;text-wrap:balance;}.ds-end p{margin:16px 0 30px;font-family:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;color:var(--credit-dim,#aab1d8);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Ending Credits",
+    "overview": "Every edition ends like an anime episode. The ED plays, and every team and member gets the same credit line. The system refuses the leaderboard table and the festival lineup's shrinking-by-rank: a first-place team and a seventeenth-place team occupy the same credit grid, at the same size, and each takes the light in turn.\n\nThe page is an episode in two parts. On wide screens a sticky key frame (a flat SVG still of an empty live-house stage after the show, one spotlight lit) holds the left 11/20 of the viewport, carrying the title card; the right 9/20 is the credit column, which scrolls like a credit roll. The ground is night-sky indigo, text is warm credits white, roles are dusk blue, and the only warm color is one thin sunset band that marks what is lit or live. States are flat color swaps with no shadow.\n\nDensity is low and rhythmic: generous vertical air between credit blocks, tight 5px rows inside them, and everything hung on one centered axis.",
+    "keyCharacteristics": [
+      "Sticky key frame beside a scrolling credit column; the frame retitles itself to \"now playing\" for the lit entry.",
+      "One centered credit axis: role right-aligned on the left, name left-aligned on the right.",
+      "Only the credit at the reading line is lit (sunset band, full white); the rest rest dim.",
+      "Song titles always sit in 「 」 brackets.",
+      "Color only in thin bands; flat, shadowless state swaps."
+    ],
+    "rules": [
+      {
+        "name": "The One Thin Band Rule",
+        "body": "Sunset appears only as a thin mark or a state cue (band, focus ring, caret, selection). If sunset fills an area larger than a 2px line, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rig Is Wire Rule",
+        "body": "Rig draws lines; it never colors text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Bracket Rule",
+        "body": "A song title is always set in 「 」 brackets, wherever it appears: credit grid, title card, player, play buttons, now-strip.",
+        "section": "typography"
+      },
+      {
+        "name": "The Title Card Rule",
+        "body": "Dela Gothic One is used for titles, songs, scores and the brand mark only; it never sets running text or roles.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Scores, counts and countdowns use tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Axis Rule",
+        "body": "Every credit, on every page, sits on one centered axis: role right-aligned in the left half, name left-aligned in the right half (`1fr | 1fr`, 28px gap). The colophon follows the same axis. No tables, no cards, no rank-scaled sizes.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Swap Rule",
+        "body": "States change color, never elevation. No `box-shadow`, no drop shadows, no lifts on hover or focus. Scrims and the stage beam are illustration, not elevation, and remain allowed.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** set every credit on the One Axis: role right in role color, name left in resting-names color, 1fr | 1fr with a 28px gap.",
+      "**Do** light only the block at the reading line: credits-white names, lit-role roles, visible 28x2px sunset band.",
+      "**Do** wrap every song title in 「 」.",
+      "**Do** change state by flat color swap: buttons invert credits white and night at 160ms.",
+      "**Do** separate blocks and columns with 1px rig hairlines.",
+      "**Do** gate every animation and smooth scroll behind `prefers-reduced-motion: no-preference`."
+    ],
+    "donts": [
+      "**Don't** use sunset as a fill, surface, or text color; it is a thin band or a state cue only.",
+      "**Don't** use `box-shadow` or drop shadows on any state.",
+      "**Don't** set text in rig; it is a hairline color.",
+      "**Don't** scale credits by rank. First and last place share the same grid and type sizes; there is no leaderboard table.",
+      "**Don't** set running text or roles in Dela Gothic One."
+    ]
+  }
+}

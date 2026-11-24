@@ -1,0 +1,15 @@
+# Secrets and local settings
+.env*
+!.env.example
+.claude/settings.local.json
+
+# Dependencies and builds (the web app has its own .gitignore too)
+node_modules/
+.next/
+
+# Local development database
+web/.data/
+
+# Impeccable screenshots and temporary decision-page files
+.impeccable/review/
+.impeccable/questions/

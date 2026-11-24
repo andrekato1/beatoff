@@ -1,0 +1,83 @@
+# Beatoff web app
+
+The site for Beatoff, the JLR Discord community's music-making event. The rules it implements are in [../docs/SPEC.md](../docs/SPEC.md).
+
+## Run it locally
+
+You don't need any accounts. Without a `DATABASE_URL`, the app uses a built-in local database (PGlite) stored in `.data/`.
+
+```powershell
+cd web
+npm install
+copy .env.example .env.local
+npm run db:seed
+npm run dev
+```
+
+Then open http://localhost:3000. While `DEV_LOGIN=true`, the sign-in page lists the sample users, so you can try every role:
+
+| Sample user | Role | What it's for |
+|---|---|---|
+| Sam (owner) | owner | Organizer area, including managing organizers |
+| Mio | organizer | Organizer area without owner tools |
+| Kaede, Ruu, Hiro… | members | Submitting, joining teams, voting |
+| Newcomer | not in the server | Checking that non-members can't vote |
+
+The seed creates:
+- **Beatoff #1**, a typed-in archive edition.
+- **Beatoff #3**, with results computed from real ballots.
+- **Beatoff #4**, with voting open. Kaede plays guitar on two of its teams, so the conflict check has something to flag.
+
+Run `npm run db:seed` again at any time to start over. It refuses to run when `DATABASE_URL` is set.
+
+## Checks
+
+```powershell
+npm test
+```
+
+The tests cover the rules: phases, scoring, ties, awards, ballot completeness, team conflicts and YouTube links.
+
+```powershell
+npm run typecheck
+```
+
+```powershell
+npm run lint
+```
+
+## Going live
+
+The whole setup fits in free tiers. The only cost is the domain.
+
+1. **Discord app.** Go to https://discord.com/developers/applications and choose **New Application**.
+   - Under **OAuth2**, copy the Client ID and Client Secret.
+   - Add the redirect `https://<your-domain>/auth/callback`. For local testing with real Discord, also add `http://localhost:3000/auth/callback`.
+2. **JLR server ID.** In Discord, turn on Developer Mode (User Settings → Advanced). Then right-click the server and choose **Copy Server ID**.
+3. **Your owner ID.** Right-click your own name and choose **Copy User ID**.
+4. **Database.** Create a free project at https://neon.com and copy its connection string.
+5. **Hosting.** Import the repository at https://vercel.com, set the **Root Directory** to `web`, and add these environment variables:
+
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | Neon connection string |
+   | `APP_URL` | `https://<your-domain>` |
+   | `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` | From step 1 |
+   | `DISCORD_GUILD_ID` | The JLR server ID |
+   | `OWNER_DISCORD_IDS` | Your Discord user ID (comma-separate several) |
+
+   Leave `DEV_LOGIN` unset in production. It's ignored there anyway.
+6. **Migrations.** Run them against Neon once, then again after any schema change. In PowerShell:
+
+   ```powershell
+   $env:DATABASE_URL = "<neon connection string>"; npm run db:migrate
+   ```
+
+## How it's built
+
+- **Framework:** Next.js 16 (App Router, server actions), rendered per request. Cache Components is deliberately left off; see `next.config.ts`.
+- **Database:** Drizzle ORM on Postgres. That's Neon in production and PGlite locally. The schema is in `src/db/schema.ts`, and migrations are in `drizzle/`. Change the schema, then run `npm run db:generate`.
+- **Sign-in:** Discord OAuth written by hand in `src/app/auth/*`, with database sessions in an httpOnly cookie. It asks for `identify`, plus `guilds.members.read` when `DISCORD_GUILD_ID` is set. Server membership is checked at each sign-in.
+- **Rules:** pure functions in `src/lib/phase.ts`, `results.ts` and `conflicts.ts`, with tests in `rules.test.ts`.
+- **Organizer actions:** everything is in `src/app/organize/actions.ts`, and every change is written to the audit log.
+- **Look:** version A of the mockups (`../design/mockups`), ported into `src/app/globals.css`. App-specific styles are in `app.css`.

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beatoff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="stage">
+  <header class="site-header wrap">
+    <a class="brand" href="home.html">
+      <span class="brand-mark">Beatoff</span>
+      <span class="brand-byline">a JLR community event</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a class="nav-link" href="#" aria-current="page">Beatoff #4</a>
+      <a class="nav-link" href="#past">Archive</a>
+      <a class="btn btn-discord" href="#">Sign in with Discord</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="theme">
+      <p class="hero-edition">Beatoff #4 <span class="live-dot">Submissions open</span></p>
+      <h1 class="hero-theme" id="theme">The opening theme for an anime that doesn’t exist</h1>
+      <p class="hero-brief">Invent the show, then write its opening. Up to 90 seconds, any genre, any lineup. Post it on YouTube and send us the link before the deadline.</p>
+
+      <div class="countdown" role="timer" aria-live="off">
+        <p class="countdown-label">Submissions close on Sunday 14 December at 23:59 UTC</p>
+        <span class="countdown-unit"><b data-cd="d">20</b><span>days</span></span>
+        <span class="countdown-unit"><b data-cd="h">06</b><span>hours</span></span>
+        <span class="countdown-unit"><b data-cd="m">41</b><span>minutes</span></span>
+      </div>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#">Submit your entry</a>
+        <a class="btn btn-ghost" href="#">Read the rules</a>
+      </div>
+      <p class="hero-note">11 teams have submitted so far. Entries go public when voting opens.</p>
+    </section>
+  </main>
+</div>
+
+<section class="wrap" aria-label="Beatoff #4 schedule">
+  <ol class="timeline">
+    <li class="done"><h3>Announced</h3><p>2 November</p></li>
+    <li class="now"><h3>Submissions</h3><p>Until 14 December</p></li>
+    <li class="later"><h3>Review</h3><p>15–17 December</p></li>
+    <li class="later"><h3>Voting</h3><p>18–28 December</p></li>
+    <li class="later"><h3>Results</h3><p>Revealed after voting</p></li>
+  </ol>
+</section>
+
+<section class="section wrap" id="past" aria-labelledby="past-title">
+  <div class="section-head">
+    <h2 class="section-title" id="past-title">Past editions</h2>
+    <a class="section-link" href="#">See the full archive</a>
+  </div>
+
+  <ul class="editions">
+    <li>
+      <a class="edition-row" href="results.html">
+        <div class="thumb" style="--art: linear-gradient(135deg, #7a3b4f 0%, #2a1836 60%, #160e1f 100%)"><span class="thumb-play"></span></div>
+        <div>
+          <p class="edition-meta">Beatoff #3, June 2026. 17 entries</p>
+          <p class="edition-theme">A song for the last train home</p>
+          <p class="edition-winner">Won by <b>Velvet Capo</b> with “Platform 9, 00:47”</p>
+        </div>
+        <span class="edition-cta">See results</span>
+      </a>
+    </li>
+    <li>
+      <a class="edition-row" href="#">
+        <div class="thumb" style="--art: linear-gradient(160deg, #2f4a7a 0%, #241832 55%, #160e1f 100%)"><span class="thumb-play"></span></div>
+        <div>
+          <p class="edition-meta">Beatoff #2, November 2025. 14 entries</p>
+          <p class="edition-theme">An opening, in a genre it was never meant for</p>
+          <p class="edition-winner">Won by <b>Fretless in Akihabara</b> with “Gurenge, but bossa nova”</p>
+        </div>
+        <span class="edition-cta">See results</span>
+      </a>
+    </li>
+    <li>
+      <a class="edition-row" href="#">
+        <div class="thumb" style="--art: linear-gradient(120deg, #8a5a1f 0%, #3a2a4d 60%, #170f20 100%)"><span class="thumb-play"></span></div>
+        <div>
+          <p class="edition-meta">Beatoff #1, April 2025. 9 entries</p>
+          <p class="edition-theme">Free theme</p>
+          <p class="edition-winner">Won by <b>Los Capotrastes</b> with “Nuestra primera vez”</p>
+        </div>
+        <span class="edition-cta">See results</span>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<footer class="site-footer wrap">
+  <span>Beatoff is run by the JoseLuRu Discord community.</span>
+  <span>Mockup with sample content</span>
+</footer>
+
+<script>
+  // Demo countdown to 14 Dec 2026 23:59 UTC
+  (function () {
+    var end = Date.UTC(2026, 11, 14, 23, 59);
+    var els = {
+      d: document.querySelector('[data-cd="d"]'),
+      h: document.querySelector('[data-cd="h"]'),
+      m: document.querySelector('[data-cd="m"]')
+    };
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function tick() {
+      var s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+      els.d.textContent = Math.floor(s / 86400);
+      els.h.textContent = pad(Math.floor(s % 86400 / 3600));
+      els.m.textContent = pad(Math.floor(s % 3600 / 60));
+    }
+    tick();
+    setInterval(tick, 15000);
+  })();
+</script>
+</body>
+</html>
