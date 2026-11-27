@@ -42,7 +42,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 
 ## Facts
 
-- [fact-deploy-status.md](fact-deploy-status.md): v1 is built but not deployed; only the GitHub repo exists so far
+- [fact-deploy-status.md](fact-deploy-status.md): Production is live at beatoff-ten.vercel.app (Vercel, Neon, Discord app); previews aren't configured
 
 ## Decisions
 
@@ -67,18 +67,19 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [plan-v1-scope.md](plan-v1-scope.md): v1 (built): the full loop for one edition
 - [plan-next-polish.md](plan-next-polish.md): Next: results reveal, branding, Discord webhook, OG images
 - [plan-not-planned.md](plan-not-planned.md): Not planned: file uploads, other languages, blind voting
-- [plan-needed-from-owner.md](plan-needed-from-owner.md): Still needed from the owner: guild ID, Discord app, past data, domain
+- [plan-needed-from-owner.md](plan-needed-from-owner.md): Still needed from the owner: data from past editions and a domain name
 
 ## Gotchas
 
 - [gotcha-vercel-hobby-collaborator-deploys.md](gotcha-vercel-hobby-collaborator-deploys.md): Untested: whether Vercel Hobby deploys teammates' commits from our private repo
+- [gotcha-app-url-trailing-slash.md](gotcha-app-url-trailing-slash.md): APP_URL must have no trailing slash, or Discord rejects the sign-in redirect
 
 ## Known gaps
 
 - [gap-main-rules-not-enforced.md](gap-main-rules-not-enforced.md): GitHub doesn't enforce the rules on main; main-watch only flags afterwards
 - [gap-merge-before-ci-finishes.md](gap-merge-before-ci-finishes.md): Nothing stops merging a PR while its CI is still running
 - [gap-guards-only-bind-claude.md](gap-guards-only-bind-claude.md): The hook and deny rules only bind Claude Code, and can be sidestepped
-- [gap-nothing-deployed.md](gap-nothing-deployed.md): Nothing is deployed yet, so nothing has run outside tests
+- [gap-previews-not-configured.md](gap-previews-not-configured.md): Vercel previews have no database or sign-in, so PRs can't be tried there yet
 - [gap-no-browser-tests.md](gap-no-browser-tests.md): Coverage is 100% but unit tests only; nothing runs in a real browser
 - [gap-tests-mock-own-modules.md](gap-tests-mock-own-modules.md): A few tests mock the app's own modules, which can drift
 - [gap-unscored-entries-tie.md](gap-unscored-entries-tie.md): Unscored entries share a placement with each other
@@ -90,3 +91,4 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 
 - [mistake-plan-limit-from-forums.md](mistake-plan-limit-from-forums.md): Stated a Vercel plan limit as fact from forum threads
 - [mistake-removed-feature-docs.md](mistake-removed-feature-docs.md): Removed docs/ and its feature pages without asking, when OpenSpec came in
+- [mistake-commit-without-branch-check.md](mistake-commit-without-branch-check.md): Tried to commit without checking the branch; the checkout had been switched to main

@@ -29,43 +29,46 @@
     "collaborators": []
   },
   "vercel": {
-    "status": "pending",
-    "team": null,
-    "project": null,
+    "status": "live",
+    "team": "personal Hobby account",
+    "project": "beatoff",
     "rootDirectory": "web",
     "framework": "nextjs",
     "productionBranch": "main",
-    "previewDeployments": "every pull request",
+    "previewDeployments": "every pull request; previews have no environment variables yet, so pages that read the database fail there",
     "collaboratorDeploys": "untested: Vercel's docs say Hobby's owner-only rule doesn't apply to collaborators on a personal account's private repo, but community threads report blocks. See .claude/memories/gotcha-vercel-hobby-collaborator-deploys.md.",
-    "domains": [],
+    "domains": ["beatoff-ten.vercel.app"],
     "environmentVariables": {
-      "DATABASE_URL": { "production": false, "preview": false },
-      "APP_URL": { "production": false, "preview": false },
-      "DISCORD_CLIENT_ID": { "production": false, "preview": false },
-      "DISCORD_CLIENT_SECRET": { "production": false, "preview": false },
-      "DISCORD_GUILD_ID": { "production": false, "preview": false },
-      "OWNER_DISCORD_IDS": { "production": false, "preview": false }
-    }
+      "DATABASE_URL": { "production": true, "preview": false, "note": "Neon pooled connection string; marked Sensitive" },
+      "APP_URL": { "production": true, "preview": false },
+      "DISCORD_CLIENT_ID": { "production": true, "preview": false },
+      "DISCORD_CLIENT_SECRET": { "production": true, "preview": false, "note": "marked Sensitive" },
+      "DISCORD_GUILD_ID": { "production": true, "preview": false },
+      "OWNER_DISCORD_IDS": { "production": true, "preview": false }
+    },
+    "productionUrl": "https://beatoff-ten.vercel.app",
+    "nodeVersion": "24.x"
   },
   "neon": {
-    "status": "pending",
-    "project": null,
-    "region": null,
+    "status": "live",
+    "project": "Beatoff",
+    "region": "unconfirmed: aws-us-east-1 was suggested at setup",
     "branches": {
-      "production": null
+      "production": "production"
     },
     "plan": "free",
-    "lastMigration": null
+    "lastMigration": "0001_member_order (applied 2026-11-27 with npm run db:migrate)",
+    "projectId": "nameless-butterfly-52476405"
   },
   "discord": {
-    "status": "pending",
-    "applicationName": null,
-    "applicationId": null,
+    "status": "live",
+    "applicationName": "unconfirmed: Beatoff was suggested at setup",
+    "applicationId": "1575958147439403199",
     "oauthScopes": ["identify", "guilds.members.read"],
-    "redirectUris": [],
+    "redirectUris": ["https://beatoff-ten.vercel.app/auth/callback"],
     "guild": {
       "name": "JLR",
-      "id": null
+      "id": "1105908327914938388"
     }
   },
   "domain": {

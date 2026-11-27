@@ -50,7 +50,7 @@ People sign in with their Discord account, and that's the only way in. Each sign
 - `web/src/lib/auth.test.ts` covers sessions, the guards, owner IDs, the development login and when Discord counts as configured.
 - Each route has a `route.test.ts` next to it. The callback tests fake Discord's endpoints with a stubbed `fetch` and use the in-memory PGlite database.
 - `web/src/app/signin/page.test.tsx` covers the page.
-- **Not covered:** a real round trip to Discord. Nothing is deployed yet, so sign-in hasn't run against the real Discord API.
+- **Not covered by tests:** a real round trip to Discord. Sign-in was checked by hand on production on 2026-11-27.
 
 ## Decisions and gotchas
 - **Written by hand, not with Auth.js:** Auth.js support for Next 16 was still in beta. See `.claude/memories/decision-hand-written-discord-oauth.md`.

@@ -67,23 +67,26 @@ The whole setup fits in free tiers. The only cost is the domain.
    - Add the redirect `https://<your-domain>/auth/callback`. For local testing with real Discord, also add `http://localhost:3000/auth/callback`.
 2. **JLR server ID.** In Discord, turn on Developer Mode (User Settings → Advanced). Then right-click the server and choose **Copy Server ID**.
 3. **Your owner ID.** Right-click your own name and choose **Copy User ID**.
-4. **Database.** Create a free project at https://neon.com and copy its connection string.
-5. **Hosting.** Import the repository at https://vercel.com, set the **Root Directory** to `web`, and add these environment variables:
+4. **Database.** Create a free project at https://neon.com. Copy its **pooled** connection string for Vercel, and its **direct** one (pooling off) for migrations.
+5. **Hosting.** Import the repository at https://vercel.com, set the **Root Directory** to `web`, and set the Node.js version to 24.x to match CI. Then, under Settings → Environment Variables, add the variables below. Tick **Production only**, so previews never use the production database, and mark the secrets **Sensitive**. Redeploy afterwards so they take effect.
 
    | Variable | Value |
    |---|---|
-   | `DATABASE_URL` | Neon connection string |
-   | `APP_URL` | `https://<your-domain>` |
+   | `DATABASE_URL` | Neon pooled connection string |
+   | `APP_URL` | `https://<your-domain>`, with **no trailing slash**: Discord rejects `//auth/callback` |
    | `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` | From step 1 |
    | `DISCORD_GUILD_ID` | The JLR server ID. Required: without it, Discord sign-in stays off in production. |
    | `OWNER_DISCORD_IDS` | Your Discord user ID (comma-separate several) |
 
    Leave `DEV_LOGIN` unset in production. It's ignored there anyway.
-6. **Migrations.** Run them against Neon once, then again after any schema change. In PowerShell:
+6. **Migrations.** Run them against Neon once, then again after any schema change. In PowerShell, from `web/`, with the direct connection string:
 
    ```powershell
-   $env:DATABASE_URL = "<neon connection string>"; npm run db:migrate
+   $env:DATABASE_URL = "<neon direct connection string>"; npm run db:migrate
    ```
+
+   Then clear it with `Remove-Item Env:DATABASE_URL`, or close the terminal. Until then, everything run there, `npm run dev` and `db:seed` included, uses the production database.
+7. **Check sign-in.** If Discord refuses the sign-in, look at the redirect the site sends: `curl.exe -s -o NUL -w "%{redirect_url}" https://<your-domain>/auth/discord`. Its `redirect_uri` must match the Discord app's redirect exactly.
 
 ## How it's built
 
