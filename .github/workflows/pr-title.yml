@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   # PRs are squash-merged, so the PR title becomes the commit message on main.
-  # It must start with a tag from .github/commit-tags.txt, like "[FIX] Summary". Required by the main ruleset.
+  # It must start with a tag from .github/commit-tags.txt, like "[FIX] Summary". main-watch checks merged PRs passed this job, by name: rename it in REQUIRED_CHECKS in .github/scripts/main-watch.mjs too if you change it.
   pr-title:
     name: pr-title
     runs-on: ubuntu-latest

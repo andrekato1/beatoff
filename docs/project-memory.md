@@ -28,6 +28,7 @@ This is the team's shared memory. Claude Code's own memory lives on each person'
 - 2026-11-23 (andrekato1): Neon instead of Supabase: Supabase's free projects pause after 7 days of low activity, which would take the archive offline between editions. Neon sleeps but wakes on the next request.
 - 2026-11-23 (andrekato1): Discord OAuth is written by hand (`web/src/app/auth/*`), because Auth.js support for Next 16 was still in beta.
 - 2026-11-23 (andrekato1): Voting isn't blind. Team names show on the ballot, as in past editions.
+- 2026-11-27 (andrekato1): The GitHub repo is private, on GitHub Free. GitHub only enforces rulesets on private repos from Pro up, so the rules on `main` (PRs only, 1 approval, green CI, no force-push) hold by agreement. The Claude hook blocks Claude, and the main-watch workflow opens an issue for any push to `main` that skipped them. See [infra/README.md](../infra/README.md#setting-up-github).
 - 2026-11-26 (andrekato1): Every change goes through OpenSpec (`/opsx:propose`, `/opsx:apply`, `/opsx:archive`), one change per PR. The CLI is installed globally on each machine, pinned to v2.2.0 when set up.
 
 ## Roadmap
@@ -42,3 +43,5 @@ This is the team's shared memory. Claude Code's own memory lives on each person'
 <!-- Example: - 2026-12-01 (name): Email is sent through <service> from <sender address>. The API key is in Vercel as `EMAIL_API_KEY`. -->
 
 ## Gotchas
+
+- 2026-11-27 (andrekato1): Not yet tested: whether Vercel Hobby deploys teammates' commits from our private repo. Vercel's Git docs say the rule that the commit author must own the Hobby account "only applies to" GitHub organizations and "does not apply to collaborators on personal Git accounts", and our repo is under a personal account. But community threads report teammates' commits being blocked on Hobby with private repos. Test it with one teammate's PR once Vercel is connected, then replace this bullet with the answer. If teammates' commits are blocked: their branches get no preview, and a squash-merged PR keeps its author, so their merged PRs wouldn't reach production either. The options then are Vercel Pro ($20/month, over budget), the owner merging every PR as the commit author (unofficial, works around a limit Vercel sets on purpose), or another host.
