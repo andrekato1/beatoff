@@ -724,6 +724,7 @@ describe("renamePerson", () => {
 
   it("changes nothing for a credit that doesn't exist", async () => {
     await organizer();
+    // Current behaviour: no error, though nothing was renamed.
     expect((await go(() => renamePerson("gone", form({ name: "x" })))).params.ok).toBe("Name saved.");
     expect(await lastAudit()).toMatchObject({ before: {}, after: { name: "x" } });
   });
@@ -759,6 +760,7 @@ describe("setSiteRole", () => {
 
   it("changes nothing for a user that doesn't exist", async () => {
     await organizer("owner");
+    // Current behaviour: no error, and the message names an undefined user.
     expect((await go(() => setSiteRole("gone", form({ role: "member" })))).params.ok).toBe(
       "undefined is now a member.",
     );

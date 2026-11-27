@@ -42,7 +42,7 @@ describe("VotePage", () => {
 
   it("says when voting opens during review", async () => {
     await voter();
-    const e = await makeEdition("review", { number: 7, theme: "Rain", votingOpenAt: new Date("2030-01-02T18:00:00Z") });
+    const e = await makeEdition("review", { number: 7, theme: "Rain", votingOpenAt: new Date("2099-01-02T18:00:00Z") });
     const { getByRole, body } = await votePage(e.slug);
     expect(getByRole("heading", { level: 1 }).textContent).toBe("Vote: Rain");
     expect(getByRole("link", { name: "Beatoff #7" }).getAttribute("href")).toBe(`/editions/${e.slug}`);
@@ -74,7 +74,7 @@ describe("VotePage", () => {
 
   it("shows the ballot, filled in from what the voter saved", async () => {
     const u = await voter();
-    const e = await makeEdition("voting", { votingCloseAt: new Date("2030-01-09T12:00:00Z") });
+    const e = await makeEdition("voting", { votingCloseAt: new Date("2099-01-09T12:00:00Z") });
     const c = await makeCriterion(e.id, { name: "Mix" });
     const a = await makeEntry(e.id, { title: "Song A", teamName: "Team A" });
     await addMember(a.id, (await makePerson({ displayName: "Kaede" })).id);

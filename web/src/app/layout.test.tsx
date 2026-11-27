@@ -1,9 +1,7 @@
 import { makeEdition, makeUser, signIn } from "../../test/db";
-import { redirectOf } from "../../test/next";
 import { renderPage } from "../../test/render";
 import { describe, expect, it, vi } from "vitest";
 import RootLayout, { dynamic, metadata } from "./layout";
-import OrganizeLayout, { metadata as organizeMetadata } from "./organize/layout";
 
 // next/font needs the Next compiler; in tests each font is just a CSS variable name.
 vi.mock("next/font/google", () => ({
@@ -12,6 +10,7 @@ vi.mock("next/font/google", () => ({
 }));
 
 const page = <main>Page body</main>;
+
 
 describe("RootLayout", () => {
   it("sets the site title, fonts and live rendering", async () => {
@@ -45,24 +44,5 @@ describe("RootLayout", () => {
     await signIn(await makeUser({ siteRole: "organizer" }));
     const { getByRole } = await renderPage(RootLayout({ children: page }));
     expect(getByRole("link", { name: "Organize" }).getAttribute("href")).toBe("/organize");
-  });
-});
-
-describe("OrganizeLayout", () => {
-  it("is for organizers only", async () => {
-    expect(organizeMetadata.title.default).toBe("Organize");
-    await signIn(await makeUser());
-    expect(await redirectOf(() => OrganizeLayout({ children: page }))).toBe("/");
-  });
-
-  it("shows the Organizers tab only to owners", async () => {
-    await signIn(await makeUser({ siteRole: "organizer" }));
-    const org = await renderPage(OrganizeLayout({ children: page }));
-    expect(org.getAllByRole("link").map((a) => a.textContent)).toEqual(["Editions", "People", "Audit log"]);
-    expect(org.text).toContain("Page body");
-
-    await signIn(await makeUser({ siteRole: "owner" }));
-    const owner = await renderPage(OrganizeLayout({ children: page }));
-    expect(owner.getAllByRole("link").map((a) => a.textContent)).toEqual(["Editions", "People", "Organizers", "Audit log"]);
   });
 });

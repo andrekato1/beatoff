@@ -64,11 +64,11 @@ describe("EditionAdminPage", () => {
 
   it("lets owners delete, and fills in the schedule", async () => {
     await signIn(await makeUser({ siteRole: "owner" }));
-    const e = await makeEdition("submissions", { number: 9, submissionsCloseAt: new Date("2030-01-02T18:30:00Z") });
+    const e = await makeEdition("submissions", { number: 9, submissionsCloseAt: new Date("2099-01-02T18:30:00Z") });
     const { body, getByRole } = await adminPage(e.id);
     expect(body.querySelector(".hero-edition .tag")!.className).toBe("tag tag-live");
     expect(getByRole("link", { name: "View public page" }).getAttribute("href")).toBe(`/editions/${e.slug}`);
-    expect((body.querySelector("#submissionsCloseAt") as HTMLInputElement).value).toBe("2030-01-02T18:30");
+    expect((body.querySelector("#submissionsCloseAt") as HTMLInputElement).value).toBe("2099-01-02T18:30");
     const checked = [...body.querySelectorAll<HTMLInputElement>('input[name="exemptRoles"]')].filter((i) => i.checked);
     expect(checked.map((i) => i.value)).toEqual(["drums", "vocals"]);
     expect(section(body, "conflicts")!.textContent).toContain("outside the exempt roles (vocals, drums)");

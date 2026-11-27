@@ -51,7 +51,7 @@ describe("SubmitPage", () => {
 
   it("offers the entry form while submissions are open", async () => {
     await signIn(await makeUser());
-    const e = await makeEdition("submissions", { number: 7, theme: "Rain", submissionsCloseAt: new Date("2030-01-02T18:00:00Z") });
+    const e = await makeEdition("submissions", { number: 7, theme: "Rain", submissionsCloseAt: new Date("2099-01-02T18:00:00Z") });
     const { getByRole, body, text } = await submitPage(e.slug, { error: "Add the song title." });
     expect(getByRole("link", { name: "Beatoff #7" }).getAttribute("href")).toBe(`/editions/${e.slug}`);
     expect(getByRole("heading", { level: 1 }).textContent).toBe("Submit your entry");
@@ -67,7 +67,7 @@ describe("SubmitPage", () => {
 
   it("says when submissions aren't open yet, or are over", async () => {
     await signIn(await makeUser());
-    const soon = await makeEdition("announced", { submissionsOpenAt: new Date("2030-01-01T09:00:00Z") });
+    const soon = await makeEdition("announced", { submissionsOpenAt: new Date("2099-01-01T09:00:00Z") });
     const a = await submitPage(soon.slug);
     expect(a.body.querySelector(".page-lede")!.textContent).toBe(`Theme: ${soon.theme}. Submissions are closed.`);
     expect(a.text).toContain("Submissions aren’t open.They open on 1 January, 09:00 UTC.");

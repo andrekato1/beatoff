@@ -54,5 +54,7 @@ describe("createDb", () => {
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
-  }, 30_000);
+    // Opening and migrating an on-disk database takes about 2s alone, far longer when every test file
+    // starts at once on a busy machine.
+  }, 120_000);
 });
