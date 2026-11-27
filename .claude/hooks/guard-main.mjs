@@ -1,8 +1,10 @@
-// PreToolUse hook for Bash and PowerShell. It enforces two git rules from CLAUDE.md:
+// PreToolUse hook for Bash and PowerShell. It enforces three git rules from CLAUDE.md:
 //   1. No commits on `main` and no pushes to it.
 //   2. Commit messages start with a tag listed in .github/commit-tags.txt, like "[FIX] Summary".
+//   3. No `git commit --amend` once the commit is on GitHub: published history isn't rewritten.
 // Reads the hook payload on stdin. To block, it prints a "deny" decision; otherwise it prints nothing.
 // It fails open: if anything goes wrong (not a git repo, odd input), the command is allowed.
+// Tests: node --test ".claude/hooks/*.test.mjs"
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -64,11 +66,40 @@ function extractHeredocs(command) {
 const WORD = /(?:[^\s"']|"(?:[^"\\]|\\.)*"|'[^']*')+/g;
 const unquote = (t) => t.replace(/"((?:[^"\\]|\\.)*)"|'([^']*)'/g, (_m, dq, sq) => dq ?? sq);
 
+/**
+ * Splits a command line into simple commands at &&, ||, ;, &, | and newlines, but only outside quotes,
+ * so a multi-line -m "..." message stays in one piece.
+ */
+function splitSegments(command) {
+  const segments = [];
+  let current = "";
+  let quote = null;
+  for (let i = 0; i < command.length; i++) {
+    const c = command[i];
+    if (quote) {
+      current += c;
+      if (c === "\\" && quote === '"' && i + 1 < command.length) current += command[++i];
+      else if (c === quote) quote = null;
+    } else if (c === '"' || c === "'") {
+      quote = c;
+      current += c;
+    } else if (c === "\n" || c === ";" || c === "&" || c === "|") {
+      if ((c === "&" || c === "|") && command[i + 1] === c) i++;
+      segments.push(current);
+      current = "";
+    } else {
+      current += c;
+    }
+  }
+  segments.push(current);
+  return segments;
+}
+
 /** Splits a shell command into git invocations: { dir, sub, args, heredoc } for each `git <sub> ...`. */
 function gitCalls(command, cwd) {
   const { stripped, bodies } = extractHeredocs(command);
   const calls = [];
-  for (const segment of stripped.split(/&&|\|\||[;&|\n]/)) {
+  for (const segment of splitSegments(stripped)) {
     const tokens = (segment.trim().match(WORD) ?? []).map(unquote);
     const gitAt = tokens.findIndex((t) => /(^|[\\/])git(\.exe)?$/i.test(t));
     if (gitAt === -1) continue;
@@ -92,8 +123,15 @@ function gitCalls(command, cwd) {
   return calls;
 }
 
-/** The commit message's first line, if the command gives one we can read (-m, --message, or -F - with a heredoc). */
-function commitSubject(args, heredoc) {
+/** The commit message's first line, if the command gives one we can read: -m, --message, or -F with a heredoc or a file. */
+function commitSubject(args, heredoc, dir) {
+  const fromFile = (file) => {
+    try {
+      return firstLine(fs.readFileSync(path.resolve(dir, file), "utf8").replace(/\r/g, ""));
+    } catch {
+      return null; // can't read it: don't guess
+    }
+  };
   const firstLine = (text) => text.split("\n").find((l) => l.trim()) ?? "";
   const fromValue = (value) => {
     // A heredoc or here-string, directly or through "$(cat <<'EOF' ...)": check its first line.
@@ -107,12 +145,11 @@ function commitSubject(args, heredoc) {
     if (a.startsWith("--message=")) return fromValue(a.slice("--message=".length));
     if (a === "--message" || /^-[a-zA-Z]*m$/.test(a)) return fromValue(args[i + 1] ?? "");
     if (/^-m./.test(a)) return fromValue(a.slice(2));
-    if ((a === "-F" || a === "--file") && args[i + 1] === "-" && heredoc != null) {
-      return heredoc.split("\n").find((l) => l.trim()) ?? "";
-    }
-    if (a === "--file=-" && heredoc != null) return heredoc.split("\n").find((l) => l.trim()) ?? "";
+    const file = a === "-F" || a === "--file" ? args[i + 1] : a.startsWith("--file=") ? a.slice("--file=".length) : null;
+    if (file === "-") return heredoc != null ? firstLine(heredoc) : null;
+    if (file) return fromFile(file);
   }
-  return null; // --no-edit, -C <commit>, a message file, or the editor: nothing to check
+  return null; // --no-edit, -C <commit> or the editor: nothing to check
 }
 
 function targetsProtected(ref) {
@@ -135,7 +172,10 @@ function check(command, cwd) {
       if (branch === PROTECTED) {
         return `You're on \`${PROTECTED}\`. Commits never go on \`${PROTECTED}\` in this repo. Create a branch first: git switch -c <github-username>/<topic>.`;
       }
-      const subject = commitSubject(args, heredoc);
+      if (args.includes("--amend") && git(dir, "branch", "-r", "--contains", "HEAD")) {
+        return "This commit is already on GitHub, so amending it would rewrite published history. Make a new commit with the fix instead.";
+      }
+      const subject = commitSubject(args, heredoc, dir);
       const tags = allowedTags(dir);
       if (subject != null && tags) {
         const m = subject.trim().match(/^\[([A-Z]+)\] \S/);

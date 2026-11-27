@@ -60,6 +60,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [decision-private-repo-github-free.md](decision-private-repo-github-free.md): The repo is private on GitHub Free, so the rules on main hold by agreement
 - [decision-openspec-workflow.md](decision-openspec-workflow.md): Every behaviour change goes through OpenSpec; CLI pinned to v2.2.0
 - [decision-memory-in-repo.md](decision-memory-in-repo.md): Claude's memory is one file per entry in .claude/memories, never per-machine
+- [decision-commit-tag-meanings.md](decision-commit-tag-meanings.md): DOCS covers docs and the dev harness; INFRA is only for the infrastructure the app runs on
 
 ## Plans
 
@@ -76,14 +77,16 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 
 - [gap-main-rules-not-enforced.md](gap-main-rules-not-enforced.md): GitHub doesn't enforce the rules on main; main-watch only flags afterwards
 - [gap-merge-before-ci-finishes.md](gap-merge-before-ci-finishes.md): Nothing stops merging a PR while its CI is still running
-- [gap-commit-hook-multiline-messages.md](gap-commit-hook-multiline-messages.md): The commit hook rejects multi-line -m messages
 - [gap-guards-only-bind-claude.md](gap-guards-only-bind-claude.md): The hook and deny rules only bind Claude Code, and can be sidestepped
 - [gap-nothing-deployed.md](gap-nothing-deployed.md): Nothing is deployed yet, so nothing has run outside tests
 - [gap-no-browser-tests.md](gap-no-browser-tests.md): Coverage is 100% but unit tests only; nothing runs in a real browser
 - [gap-tests-mock-own-modules.md](gap-tests-mock-own-modules.md): A few tests mock the app's own modules, which can drift
 - [gap-unscored-entries-tie.md](gap-unscored-entries-tie.md): Unscored entries share a placement with each other
 - [gap-esbuild-scripts-and-font-warning.md](gap-esbuild-scripts-and-font-warning.md): esbuild's install scripts don't run, and the build warns about a font
+- [gap-feature-docs-not-written.md](gap-feature-docs-not-written.md): No feature pages in docs/ are written yet; only the index and template exist
+- [gap-db-tests-time-out-under-load.md](gap-db-tests-time-out-under-load.md): Database tests time out when the machine is busy; the suite passes with fewer workers
 
 ## Claude's mistakes
 
 - [mistake-plan-limit-from-forums.md](mistake-plan-limit-from-forums.md): Stated a Vercel plan limit as fact from forum threads
+- [mistake-removed-feature-docs.md](mistake-removed-feature-docs.md): Removed docs/ and its feature pages without asking, when OpenSpec came in
