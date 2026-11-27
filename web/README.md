@@ -95,4 +95,4 @@ The whole setup fits in free tiers. The only cost is the domain.
 - **Sign-in:** Discord OAuth written by hand in `src/app/auth/*`, with database sessions in an httpOnly cookie. It asks for `identify`, plus `guilds.members.read` when `DISCORD_GUILD_ID` is set. Server membership is checked at each sign-in.
 - **Rules:** pure functions in `src/lib/phase.ts`, `results.ts` and `conflicts.ts`, with tests in `rules.test.ts`.
 - **Organizer actions:** everything is in `src/app/organize/actions.ts`, and every change is written to the audit log.
-- **Look:** version A of the mockups (`../design/mockups`), ported into `src/app/globals.css`. App-specific styles are in `app.css`.
+- **Look:** a placeholder ported from version A of the mockups (`../design/mockups`) into `src/app/globals.css`, with app-specific styles in `app.css`. It isn't the final design: the frontend revamp may replace it entirely.

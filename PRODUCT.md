@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Next.js (TypeScript) on Vercel Hobby, Neon Postgres with Drizzle, and Discord OAuth written by hand. How the product behaves is specified in openspec/specs/. Design mockups are plain static HTML/CSS in design/.
+Next.js (TypeScript) on Vercel Hobby, Neon Postgres with Drizzle, and Discord OAuth written by hand. How the product behaves is specified in openspec/specs/. Design mockups are plain static HTML/CSS in design/. They illustrate the features and aren't the final design.
 
 ## Users
 
@@ -43,9 +43,10 @@ It belongs to one specific community. The entries are this server's own teams an
 
 ## Brand Commitments
 
-- The name is **Beatoff**, presented as the logo, with "a JLR community event" as a byline.
+- The name is **Beatoff**. So far it has been presented as the logo, with "a JLR community event" as a byline.
 - "JLR" and "Beatoff" are strong, recognized names in the community.
 - There are no existing logos, colors or brand assets.
+- **The visual identity isn't settled.** The app's current look, "concert night" (mockup A, in design/mockups/), is a placeholder made to show the team the features. The frontend revamp is free to replace all of it: colors, type, layout, components, imagery and how the name is presented. Nothing from the mockup sessions is pinned. The product principles below still apply.
 
 ## Evidence on Hand
 
