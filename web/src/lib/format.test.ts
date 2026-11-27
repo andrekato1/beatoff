@@ -60,6 +60,19 @@ describe("datetime-local in UTC", () => {
     expect(fromInputUtc("2026-11-26T09:05")?.toISOString()).toBe("2026-11-26T09:05:00.000Z");
     expect(fromInputUtc("2026-11-26T10:00")?.toISOString()).toBe("2026-11-26T10:00:00.000Z");
     expect(fromInputUtc("2026-11-26T10:00:00")?.toISOString()).toBe("2026-11-26T10:00:00.000Z");
+    expect(fromInputUtc(" 2026-11-26T09:05 ")?.toISOString()).toBe("2026-11-26T09:05:00.000Z");
+  });
+  it("keeps seconds and milliseconds when the browser sends them", () => {
+    expect(fromInputUtc("2026-11-26T10:00:30")?.toISOString()).toBe("2026-11-26T10:00:30.000Z");
+    expect(fromInputUtc("2026-11-26T10:00:30.5")?.toISOString()).toBe("2026-11-26T10:00:30.500Z");
+  });
+  it("rejects free text and impossible dates instead of guessing", () => {
+    expect(fromInputUtc("tomorrow")).toBeNull();
+    expect(fromInputUtc("2026-11-26")).toBeNull();
+    expect(fromInputUtc("2026-11-26 10:00")).toBeNull();
+    expect(fromInputUtc("2026-02-30T10:00")).toBeNull();
+    expect(fromInputUtc("2026-11-26T24:00")).toBeNull();
+    expect(fromInputUtc("2026-11-26T10:00:60")).toBeNull();
   });
   it("round-trips", () => {
     const x = d("2026-12-18T18:30:00Z");

@@ -8,7 +8,8 @@ export async function GET(req: NextRequest) {
   }
   const state = randomToken(16);
   const next = safeNext(req.nextUrl.searchParams.get("next"));
-  const appUrl = process.env.APP_URL ?? req.nextUrl.origin;
+  // An unset or empty APP_URL falls back to the address the request came in on.
+  const appUrl = process.env.APP_URL || req.nextUrl.origin;
 
   const scopes = ["identify"];
   if (process.env.DISCORD_GUILD_ID) scopes.push("guilds.members.read");

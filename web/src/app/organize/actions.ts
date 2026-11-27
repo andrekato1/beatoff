@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -179,27 +179,38 @@ export async function removeCriterion(editionId: string, criterionId: string) {
 
 /* ---------------- entries ---------------- */
 
+/** The entry if it belongs to this edition; otherwise redirects back to the section with an error. */
+async function findEntry(editionId: string, entryId: string, section = "entries") {
+  const db = await getDb();
+  const [entry] = await db
+    .select()
+    .from(schema.entries)
+    .where(and(eq(schema.entries.id, entryId), eq(schema.entries.editionId, editionId)));
+  if (!entry) go(editionPage(editionId, section), "error", "That entry no longer exists.");
+  return entry!;
+}
+
 export async function setEntryStatus(editionId: string, entryId: string, fd: FormData) {
   const user = await requireOrganizer();
   const status = z.enum(["active", "hidden", "disqualified"]).safeParse(fd.get("status"));
   if (!status.success) go(editionPage(editionId, "entries"), "error", "Unknown status.");
   const db = await getDb();
-  const [before] = await db.select().from(schema.entries).where(eq(schema.entries.id, entryId));
+  const before = await findEntry(editionId, entryId);
   await db
     .update(schema.entries)
     .set({ status: status.data!, updatedAt: new Date() })
-    .where(and(eq(schema.entries.id, entryId), eq(schema.entries.editionId, editionId)));
-  await audit(user.id, "entry.status", "entry", entryId, { status: before?.status }, { status: status.data });
-  done(editionId, `“${before?.title}” is now ${status.data}.`, "entries");
+    .where(eq(schema.entries.id, entryId));
+  await audit(user.id, "entry.status", "entry", entryId, { status: before.status }, { status: status.data });
+  done(editionId, `“${before.title}” is now ${status.data}.`, "entries");
 }
 
 export async function fixEntryLink(editionId: string, entryId: string, fd: FormData) {
   const user = await requireOrganizer();
   const id = parseYouTubeId(String(fd.get("youtube") ?? ""));
   if (!id) go(editionPage(editionId, "entries"), "error", "That isn't a YouTube link.");
+  const before = await findEntry(editionId, entryId);
   const info = await fetchVideoInfo(id!);
   const db = await getDb();
-  const [before] = await db.select().from(schema.entries).where(eq(schema.entries.id, entryId));
   await db
     .update(schema.entries)
     .set({
@@ -210,18 +221,21 @@ export async function fixEntryLink(editionId: string, entryId: string, fd: FormD
       embeddable: info.embeddable,
       updatedAt: new Date(),
     })
-    .where(and(eq(schema.entries.id, entryId), eq(schema.entries.editionId, editionId)));
-  await audit(user.id, "entry.link", "entry", entryId, { youtubeId: before?.youtubeId }, { youtubeId: id });
+    .where(eq(schema.entries.id, entryId));
+  await audit(user.id, "entry.link", "entry", entryId, { youtubeId: before.youtubeId }, { youtubeId: id });
   done(editionId, info.found ? "Link updated." : "Link updated, but YouTube can't find that video.", "entries");
 }
 
 export async function approveConflict(editionId: string, membershipId: string) {
   const user = await requireOrganizer();
   const db = await getDb();
-  await db
+  const editionEntries = db.select({ id: schema.entries.id }).from(schema.entries).where(eq(schema.entries.editionId, editionId));
+  const [approved] = await db
     .update(schema.entryMembers)
     .set({ conflictApprovedBy: user.id })
-    .where(eq(schema.entryMembers.id, membershipId));
+    .where(and(eq(schema.entryMembers.id, membershipId), inArray(schema.entryMembers.entryId, editionEntries)))
+    .returning({ id: schema.entryMembers.id });
+  if (!approved) go(editionPage(editionId, "conflicts"), "error", "That person is no longer on a team in this edition.");
   await audit(user.id, "member.approve-exception", "membership", membershipId);
   done(editionId, "Exception approved.", "conflicts");
 }
@@ -286,6 +300,7 @@ export async function addArchiveEntry(editionId: string, fd: FormData) {
 
 export async function setManualPlacement(editionId: string, entryId: string, fd: FormData) {
   const user = await requireOrganizer();
+  await findEntry(editionId, entryId, "results");
   const raw = String(fd.get("placement") ?? "").trim();
   const db = await getDb();
   if (!raw) {
@@ -312,6 +327,7 @@ export async function addManualAward(editionId: string, fd: FormData) {
   const label = String(fd.get("label") ?? "").trim();
   const entryId = String(fd.get("entryId") ?? "");
   if (!label || !entryId) go(editionPage(editionId, "results"), "error", "Pick an entry and name the award.");
+  await findEntry(editionId, entryId, "results");
   const db = await getDb();
   await db.insert(schema.awards).values({ editionId, entryId, label });
   await audit(user.id, "archive.award", "edition", editionId, null, { label, entryId });
@@ -389,11 +405,14 @@ export async function unpublishResults(editionId: string) {
 
 export async function setCommentHidden(editionId: string, ballotId: string, entryId: string, hide: boolean) {
   const user = await requireOrganizer();
+  await findEntry(editionId, entryId, "comments");
   const db = await getDb();
-  await db
+  const [comment] = await db
     .update(schema.comments)
     .set({ hiddenBy: hide ? user.id : null })
-    .where(and(eq(schema.comments.ballotId, ballotId), eq(schema.comments.entryId, entryId)));
+    .where(and(eq(schema.comments.ballotId, ballotId), eq(schema.comments.entryId, entryId)))
+    .returning({ entryId: schema.comments.entryId });
+  if (!comment) go(editionPage(editionId, "comments"), "error", "That comment no longer exists.");
   await audit(user.id, hide ? "comment.hide" : "comment.show", "comment", `${ballotId}:${entryId}`);
   done(editionId, hide ? "Comment hidden." : "Comment visible again.", "comments");
 }
@@ -448,8 +467,9 @@ export async function renamePerson(personId: string, fd: FormData) {
   if (!name) go("/organize/people", "error", "A name can't be empty.");
   const db = await getDb();
   const [before] = await db.select().from(schema.people).where(eq(schema.people.id, personId));
+  if (!before) go("/organize/people", "error", "That person no longer exists.");
   await db.update(schema.people).set({ displayName: name }).where(eq(schema.people.id, personId));
-  await audit(user.id, "people.rename", "person", personId, { name: before?.displayName }, { name });
+  await audit(user.id, "people.rename", "person", personId, { name: before!.displayName }, { name });
   go("/organize/people", "ok", "Name saved.");
 }
 
@@ -462,8 +482,9 @@ export async function setSiteRole(userId: string, fd: FormData) {
   if (userId === owner.id) go("/organize/team", "error", "You can't change your own role.");
   const db = await getDb();
   const [before] = await db.select().from(schema.users).where(eq(schema.users.id, userId));
-  if (before?.siteRole === "owner") go("/organize/team", "error", "Owners are set in OWNER_DISCORD_IDS.");
+  if (!before) go("/organize/team", "error", "That account no longer exists.");
+  if (before!.siteRole === "owner") go("/organize/team", "error", "Owners are set in OWNER_DISCORD_IDS.");
   await db.update(schema.users).set({ siteRole: role.data! }).where(eq(schema.users.id, userId));
-  await audit(owner.id, "user.role", "user", userId, { role: before?.siteRole }, { role: role.data });
-  go("/organize/team", "ok", `${before?.displayName} is now ${role.data === "organizer" ? "an organizer" : "a member"}.`);
+  await audit(owner.id, "user.role", "user", userId, { role: before!.siteRole }, { role: role.data });
+  go("/organize/team", "ok", `${before!.displayName} is now ${role.data === "organizer" ? "an organizer" : "a member"}.`);
 }

@@ -308,14 +308,19 @@ describe("entries", () => {
     );
   });
 
-  it("changes nothing for an entry that doesn't exist", async () => {
+  it("refuses entries that are gone or belong to another edition", async () => {
     await organizer();
     const e = await makeEdition("review");
-    // Current behaviour: no error, and the message names an undefined entry.
-    expect((await go(() => setEntryStatus(e.id, "gone", form({ status: "hidden" })))).params.ok).toBe(
-      "“undefined” is now hidden.",
-    );
-    expect(await lastAudit()).toMatchObject({ before: {}, after: { status: "hidden" } });
+    const elsewhere = await makeEntry((await makeEdition("review")).id);
+    for (const id of ["gone", elsewhere.id]) {
+      expect(await go(() => setEntryStatus(e.id, id, form({ status: "hidden" })))).toEqual({
+        path: page(e.id),
+        hash: "entries",
+        params: { error: "That entry no longer exists." },
+      });
+    }
+    expect((await (await db()).select().from(schema.entries))[0].status).toBe("active");
+    expect(await auditRows()).toEqual([]);
   });
 
   it("fixes an entry's YouTube link", async () => {
@@ -343,11 +348,27 @@ describe("entries", () => {
   it("warns when YouTube can't find the new video, and rejects non-YouTube links", async () => {
     await organizer();
     const e = await makeEdition("review");
+    const entry = await makeEntry(e.id);
     stubOEmbed(404);
-    expect((await go(() => fixEntryLink(e.id, "gone", form({ youtube: "aqz-KE-bpKQ" })))).params.ok).toBe(
+    expect((await go(() => fixEntryLink(e.id, entry.id, form({ youtube: "aqz-KE-bpKQ" })))).params.ok).toBe(
       "Link updated, but YouTube can't find that video.",
     );
     expect((await go(() => fixEntryLink(e.id, "x", form()))).params.error).toBe("That isn't a YouTube link.");
+  });
+
+  it("won't fix the link of an entry that's gone or in another edition", async () => {
+    await organizer();
+    const e = await makeEdition("review");
+    const elsewhere = await makeEntry((await makeEdition("review")).id, { youtubeId: "dQw4w9WgXcQ" });
+    const fetchMock = stubOEmbed();
+    for (const id of ["gone", elsewhere.id]) {
+      expect((await go(() => fixEntryLink(e.id, id, form({ youtube: "aqz-KE-bpKQ" })))).params.error).toBe(
+        "That entry no longer exists.",
+      );
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((await (await db()).select().from(schema.entries))[0].youtubeId).toBe("dQw4w9WgXcQ");
+    expect(await auditRows()).toEqual([]);
   });
 
   it("approves a conflict exception", async () => {
@@ -362,6 +383,22 @@ describe("entries", () => {
     const [saved] = await (await db()).select().from(schema.entryMembers);
     expect(saved.conflictApprovedBy).toBe(user.id);
     expect(await lastAudit()).toMatchObject({ action: "member.approve-exception", targetId: m.id });
+  });
+
+  it("only approves memberships on this edition's entries", async () => {
+    await organizer();
+    const e = await makeEdition("review");
+    const elsewhere = await addMember((await makeEntry((await makeEdition("review")).id)).id, (await makePerson()).id);
+    for (const id of ["gone", elsewhere.id]) {
+      expect(await go(() => approveConflict(e.id, id))).toEqual({
+        path: page(e.id),
+        hash: "conflicts",
+        params: { error: "That person is no longer on a team in this edition." },
+      });
+    }
+    const [untouched] = await (await db()).select().from(schema.entryMembers);
+    expect(untouched.conflictApprovedBy).toBeNull();
+    expect(await auditRows()).toEqual([]);
   });
 });
 
@@ -480,9 +517,25 @@ describe("manual results", () => {
   it("rejects bad placements", async () => {
     await organizer();
     const e = await makeEdition("draft", { isArchiveImport: true });
-    expect((await go(() => setManualPlacement(e.id, "x", form({ placement: "-1" })))).params.error).toBe(
+    const entry = await makeEntry(e.id);
+    expect((await go(() => setManualPlacement(e.id, entry.id, form({ placement: "-1" })))).params.error).toBe(
       "Placement must be 1 or more.",
     );
+  });
+
+  it("only places entries of this edition", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { isArchiveImport: true });
+    const elsewhere = await makeEntry((await makeEdition("draft", { isArchiveImport: true })).id);
+    for (const [id, placement] of [["gone", "1"], [elsewhere.id, "1"], [elsewhere.id, ""]]) {
+      expect(await go(() => setManualPlacement(e.id, id, form({ placement })))).toEqual({
+        path: page(e.id),
+        hash: "results",
+        params: { error: "That entry no longer exists." },
+      });
+    }
+    expect(await (await db()).select().from(schema.results)).toEqual([]);
+    expect(await auditRows()).toEqual([]);
   });
 
   it("adds and removes awards", async () => {
@@ -510,6 +563,21 @@ describe("manual results", () => {
     for (const fd of [form({ label: "x" }), form({ entryId: "e" }), form()]) {
       expect((await go(() => addManualAward(e.id, fd))).params.error).toBe("Pick an entry and name the award.");
     }
+  });
+
+  it("only gives awards to entries of this edition", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { isArchiveImport: true });
+    const elsewhere = await makeEntry((await makeEdition("draft", { isArchiveImport: true })).id);
+    for (const entryId of ["gone", elsewhere.id]) {
+      expect(await go(() => addManualAward(e.id, form({ label: "Best", entryId })))).toEqual({
+        path: page(e.id),
+        hash: "results",
+        params: { error: "That entry no longer exists." },
+      });
+    }
+    expect(await (await db()).select().from(schema.awards)).toEqual([]);
+    expect(await auditRows()).toEqual([]);
   });
 });
 
@@ -631,6 +699,35 @@ describe("setCommentHidden", () => {
       ["comment.show", `${ballot.id}:${entry.id}`],
     ]);
   });
+
+  it("only moderates comments on this edition's entries", async () => {
+    await organizer();
+    const e = await makeEdition("tallying");
+    const other = await makeEdition("tallying");
+    const elsewhere = await makeEntry(other.id);
+    const ballot = await makeBallot(other.id, (await makeUser()).id);
+    await (await db()).insert(schema.comments).values({ ballotId: ballot.id, entryId: elsewhere.id, body: "Hm" });
+
+    expect(await go(() => setCommentHidden(e.id, ballot.id, elsewhere.id, true))).toEqual({
+      path: page(e.id),
+      hash: "comments",
+      params: { error: "That entry no longer exists." },
+    });
+    expect((await (await db()).select().from(schema.comments))[0].hiddenBy).toBeNull();
+    expect(await auditRows()).toEqual([]);
+  });
+
+  it("says when the comment no longer exists", async () => {
+    await organizer();
+    const e = await makeEdition("tallying");
+    const entry = await makeEntry(e.id);
+    expect(await go(() => setCommentHidden(e.id, "gone", entry.id, true))).toEqual({
+      path: page(e.id),
+      hash: "comments",
+      params: { error: "That comment no longer exists." },
+    });
+    expect(await auditRows()).toEqual([]);
+  });
 });
 
 describe("mergePeople", () => {
@@ -722,11 +819,12 @@ describe("renamePerson", () => {
     expect((await go(() => renamePerson("p", form()))).params.error).toBe("A name can't be empty.");
   });
 
-  it("changes nothing for a credit that doesn't exist", async () => {
+  it("says when the credit no longer exists", async () => {
     await organizer();
-    // Current behaviour: no error, though nothing was renamed.
-    expect((await go(() => renamePerson("gone", form({ name: "x" })))).params.ok).toBe("Name saved.");
-    expect(await lastAudit()).toMatchObject({ before: {}, after: { name: "x" } });
+    expect((await go(() => renamePerson("gone", form({ name: "x" })))).params.error).toBe(
+      "That person no longer exists.",
+    );
+    expect(await auditRows()).toEqual([]);
   });
 });
 
@@ -758,11 +856,11 @@ describe("setSiteRole", () => {
     expect(await err(other.id, "member")).toBe("Owners are set in OWNER_DISCORD_IDS.");
   });
 
-  it("changes nothing for a user that doesn't exist", async () => {
+  it("says when the account no longer exists", async () => {
     await organizer("owner");
-    // Current behaviour: no error, and the message names an undefined user.
-    expect((await go(() => setSiteRole("gone", form({ role: "member" })))).params.ok).toBe(
-      "undefined is now a member.",
+    expect((await go(() => setSiteRole("gone", form({ role: "member" })))).params.error).toBe(
+      "That account no longer exists.",
     );
+    expect(await auditRows()).toEqual([]);
   });
 });
