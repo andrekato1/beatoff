@@ -41,6 +41,7 @@ jobs:
 
       - run: npm ci
       - run: npm run lint
+      - run: npm run format:check
       - run: npm run typecheck
       # Fails if coverage drops below the thresholds in vitest.config.ts.
       - run: npm run test:coverage
