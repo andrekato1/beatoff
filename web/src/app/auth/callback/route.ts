@@ -13,7 +13,8 @@ export async function GET(req: NextRequest) {
   const expected = req.cookies.get("beatoff_oauth_state")?.value;
   if (!code || !state || !expected || state !== expected) return fail("state");
 
-  const appUrl = process.env.APP_URL ?? req.nextUrl.origin;
+  // An unset or empty APP_URL falls back to the address the request came in on.
+  const appUrl = process.env.APP_URL || req.nextUrl.origin;
   const tokenRes = await fetch("https://discord.com/api/oauth2/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
