@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPhase, validateDates } from "./phase";
+import { PHASE_LABEL, PHASE_ORDER, getPhase, phaseAtLeast, validateDates } from "./phase";
 import { computeResults, isBallotComplete, ordinal } from "./results";
 import { findConflicts } from "./conflicts";
 import { parseYouTubeId } from "./youtube";
@@ -34,6 +34,31 @@ describe("getPhase", () => {
   it("rejects dates out of order", () => {
     expect(validateDates({ ...e, votingOpenAt: d("2026-12-01T00:00:00Z") })).toMatch(/Voting opens/);
     expect(validateDates(e)).toBeNull();
+  });
+  it("skips unset dates when checking the order", () => {
+    expect(validateDates({ ...e, submissionsCloseAt: null, votingOpenAt: null })).toBeNull();
+    expect(
+      validateDates({ ...e, submissionsCloseAt: null, votingOpenAt: d("2026-11-01T12:00:00Z") }),
+    ).toBe("Voting opens can't be earlier than submissions open.");
+  });
+  it("is announced before submissions open", () => {
+    expect(getPhase({ ...e, submissionsOpenAt: null }, d("2026-11-20T00:00:00Z"))).toBe("announced");
+  });
+  it("ignores a results date still in the future", () => {
+    expect(getPhase({ ...e, resultsPublishedAt: d("2027-01-01T00:00:00Z") }, d("2026-12-29T00:00:00Z"))).toBe(
+      "tallying",
+    );
+  });
+});
+
+describe("phaseAtLeast", () => {
+  it("compares phases by their order", () => {
+    expect(phaseAtLeast("voting", "review")).toBe(true);
+    expect(phaseAtLeast("voting", "voting")).toBe(true);
+    expect(phaseAtLeast("review", "voting")).toBe(false);
+  });
+  it("has a label for every phase", () => {
+    expect(PHASE_ORDER.map((p) => PHASE_LABEL[p]).every(Boolean)).toBe(true);
   });
 });
 
@@ -85,6 +110,36 @@ describe("computeResults", () => {
     const { entries } = computeResults(["a", "b"], ["c"], [{ entryId: "b", criterionId: "c", value: 1 }]);
     expect(entries[1]).toMatchObject({ entryId: "a", overall: null, placement: 2 });
   });
+
+  it("sorts unscored entries last wherever they start", () => {
+    const { entries } = computeResults(
+      ["a", "b", "c"],
+      ["c"],
+      [
+        { entryId: "b", criterionId: "c", value: 3 },
+        { entryId: "c", criterionId: "c", value: 4 },
+      ],
+    );
+    expect(entries.map((e) => e.entryId)).toEqual(["c", "b", "a"]);
+    const late = computeResults(["b", "a", "x"], ["c"], [{ entryId: "b", criterionId: "c", value: 3 }]);
+    expect(late.entries.map((e) => [e.entryId, e.placement])).toEqual([
+      ["b", 1],
+      ["a", 2],
+      ["x", 2],
+    ]);
+  });
+
+  it("gives no overall or award when a criterion has no scores", () => {
+    const { entries, awards } = computeResults(["a"], ["c1", "c2"], [{ entryId: "a", criterionId: "c1", value: 4 }]);
+    expect(entries[0]).toMatchObject({ overall: null, criterionScores: { c1: 4 } });
+    expect(awards).toEqual([{ criterionId: "c1", entryId: "a", score: 4 }]);
+  });
+
+  it("gives no overall when there are no criteria", () => {
+    const { entries, awards } = computeResults(["a"], [], []);
+    expect(entries).toEqual([{ entryId: "a", overall: null, criterionScores: {}, placement: 1 }]);
+    expect(awards).toEqual([]);
+  });
 });
 
 describe("isBallotComplete", () => {
@@ -120,6 +175,18 @@ describe("findConflicts", () => {
     expect(c[0].personId).toBe("kaede");
   });
 
+  it("never flags someone on a single team", () => {
+    expect(findConflicts([m("leo", "a", ["guitar"]), m("leo", "a", ["bass"])], exempt)).toEqual([]);
+  });
+
+  it("treats a membership with no roles as non-exempt", () => {
+    expect(findConflicts([m("leo", "a", []), m("leo", "b", ["Guitar"])], exempt)).toHaveLength(1);
+  });
+
+  it("matches exempt roles case-insensitively", () => {
+    expect(findConflicts([m("hiro", "a", ["Drums"]), m("hiro", "b", ["guitar"])], ["DRUMS"])).toEqual([]);
+  });
+
   it("stops flagging once an organizer approves", () => {
     expect(findConflicts([m("kaede", "a", ["guitar"]), m("kaede", "b", ["bass"], true)], exempt)).toEqual([]);
   });
@@ -144,6 +211,9 @@ describe("parseYouTubeId", () => {
     expect(parseYouTubeId("https://soundcloud.com/x/y")).toBeNull();
     expect(parseYouTubeId("https://www.youtube.com/@channel")).toBeNull();
     expect(parseYouTubeId("not a link")).toBeNull();
+    expect(parseYouTubeId("https://www.youtube.com/watch")).toBeNull();
+    expect(parseYouTubeId("https://youtu.be/short")).toBeNull();
+    expect(parseYouTubeId("http://[")).toBeNull();
   });
 });
 
