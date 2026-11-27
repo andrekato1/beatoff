@@ -22,7 +22,7 @@ Include any setting changed outside the repo (Vercel, Neon, Discord, GitHub) and
 <!--
 What was checked before opening this PR, and what came out. Only list what was actually run or looked at.
 - Commands and their results, e.g. "npm run test:coverage: 42 tests pass, 100% on all four measures".
-  Before opening: npm run lint, npm run typecheck, npm run test:coverage and npm run build in web/, and openspec validate --all.
+  Before opening: npm run lint, npm run format:check, npm run typecheck, npm run test:coverage and npm run build in web/, and openspec validate --all.
 - Manual checks: where (locally or the Vercel preview), as which seeded user, which pages, what you saw.
 - Anything measured: timings, query counts, bundle size, before → after.
 - What was NOT checked, and why. Also save it as a gap entry in .claude/memories/ (see MEMORY.md).

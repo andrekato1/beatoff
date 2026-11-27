@@ -40,7 +40,7 @@ Changes to how the product behaves are planned and recorded with [OpenSpec](http
   4. Delete it on GitHub if it's still there (`git push origin --delete <branch>`). GitHub usually deletes it on merge.
   5. Run `git fetch --prune`. Stale branches are clutter, and a local branch whose remote is gone goes stale without warning.
 - **Before opening a PR**, merge `origin/main` into the branch and run the same checks CI runs:
-  - in `web/`: `npm run lint`, `npm run typecheck`, `npm run test:coverage` and `npm run build`;
+  - in `web/`: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:coverage` and `npm run build`;
   - from the root: `openspec validate --all --strict` and `node --test ".github/scripts/*.test.mjs" ".claude/hooks/*.test.mjs"`.
 - **PR titles** use the same `[TAG] Summary` format as commits, because PRs are squash-merged and the title becomes the commit on `main`. CI checks it.
 - **PR descriptions** follow [.github/pull_request_template.md](.github/pull_request_template.md), with three sections:
@@ -71,22 +71,29 @@ Changes to how the product behaves are planned and recorded with [OpenSpec](http
 
 The stack is Next.js 16 (App Router, server actions), Drizzle on Postgres (Neon in production, PGlite locally), Zod and Vitest. **This version of Next.js has breaking changes compared with older versions.** Read [web/AGENTS.md](web/AGENTS.md) and the docs in `web/node_modules/next/dist/docs/` before writing Next.js code. `next dev` regenerates `web/AGENTS.md`, so don't edit it.
 
-- **Imports:** use the `@/` alias for anything under `web/src`.
-- **Rules are pure functions** in `src/lib/` (`phase.ts`, `results.ts`, `conflicts.ts` and so on), tested in `src/lib/rules.test.ts`. If you change a rule, change or add a test in the same PR.
+CI checks most of these conventions with tools: ESLint (`npm run lint`, rules in `web/eslint.config.mjs`), Prettier (`npm run format:check`), `tsc` and the coverage thresholds. A bullet that names a tool is checked by it. A bullet that names none is prose only, with nothing to catch a slip, so check those yourself. The server action pattern and the style of user-facing text matter most of those. Run `npm run format` and `npm run lint` before you commit.
+
+- **Imports:** use the `@/` alias for anything under `web/src`, and `@test/` for the helpers in `web/test`. A `./` import within the same folder is fine. ESLint (`no-restricted-imports`) rejects any `../` import in `src/`, `test/` and `scripts/`. Use `import type` for imports used only as types (`@typescript-eslint/consistent-type-imports`).
+- **Rules are pure functions** in `src/lib/` (`phase.ts`, `results.ts`, `conflicts.ts` and so on), tested in `src/lib/rules.test.ts`. If you change a rule, change or add a test in the same PR. The coverage thresholds catch untested lines, but not a changed rule whose old test still passes.
 - **Tests and coverage:** the goal is 100% unit-test coverage of `web/src`.
   - Every file you add or change in a PR must end up 100% covered (statements, branches, functions, lines). Check it with `npm run test:coverage`, which prints coverage per file.
   - The thresholds in `web/vitest.config.ts` are a ratchet. CI fails if coverage drops below them, and `npm run test:coverage` raises them automatically when coverage goes up. Commit the raised numbers. Never lower them, and never exclude files from coverage to hit a number, without the owner's OK.
-  - Put tests next to the code as `*.test.ts(x)`. For code that touches the database, use the in-memory PGlite database rather than mocking Drizzle.
-- **Server actions** follow the pattern in `src/app/organize/actions.ts`:
+  - Put tests next to the code as `*.test.ts(x)` (prose only). For code that touches the database, use the in-memory PGlite database rather than mocking Drizzle.
+- **Server actions** follow the pattern in `src/app/organize/actions.ts`. No tool checks this, so check it yourself:
   - Start with an auth guard (`requireOrganizer()` / `requireOwner()` from `@/lib/auth`).
   - Validate form input with a Zod schema and `safeParse`. On failure, redirect with the first issue's message.
   - Record every organizer change with `audit(...)` from `@/lib/audit`.
   - Report the result by redirecting with an `?ok=` or `?error=` flash message (the `go`/`done` helpers). Don't throw.
-- **Database:** the schema lives in `src/db/schema.ts`. After changing it, run `npm run db:generate` and commit the generated migration. Never hand-edit files in `drizzle/`. Never point `db:seed` at a real database.
+- **Database:** the schema lives in `src/db/schema.ts`. After changing it, run `npm run db:generate` and commit the generated migration. Never hand-edit files in `drizzle/`. Never point `db:seed` at a real database. No tool checks these.
 - **Comments:** give exported functions a one-line `/** ... */` doc comment that says what they do. Add other comments only where the *why* isn't obvious.
-- **Formatting:** 2-space indent, double quotes, semicolons, trailing commas. ESLint (`npm run lint`) is the source of truth. Match the style of the file you're in.
-- **User-facing text:** plain, short sentences in sentence case, like `"Add the theme."` Error messages tell the person what to do next.
-- **Styles:** shared look in `src/app/globals.css`, app-specific styles in `app.css`. The visual direction is mockup A in `design/mockups/`.
+  - ESLint (`jsdoc/require-jsdoc`) requires the comment on exported functions and exported arrow-function constants in `src/`. It skips tests and the files whose exports Next.js names (`page.tsx`, `layout.tsx`, `route.ts`).
+  - It has no auto-fix, and `jsdoc/no-blank-blocks` rejects an empty `/** */`, so the comment has to be written. ESLint can't check that it's accurate.
+- **Formatting:** Prettier owns it: 2-space indent, double quotes, semicolons, trailing commas, lines up to 120 characters. The config is `web/.prettierrc.json`. `npm run format` rewrites files and `npm run format:check` is what CI runs. `eslint-config-prettier` turns off ESLint's formatting rules so the two never disagree.
+  - Prettier sometimes needs a second `npm run format` to settle a long call chain. Run `format:check` afterwards.
+  - It skips `drizzle/`, Markdown and `package-lock.json` (see `web/.prettierignore`).
+- **Equality:** use `===` and `!==`. ESLint (`eqeqeq`) rejects `==`.
+- **User-facing text:** plain, short sentences in sentence case, like `"Add the theme."` Error messages tell the person what to do next. No tool checks this.
+- **Styles:** shared look in `src/app/globals.css`, app-specific styles in `app.css`. The visual direction is mockup A in `design/mockups/`. Prettier formats the CSS; nothing checks where a style goes.
 
 ## Memory
 
