@@ -11,7 +11,7 @@ The site for Beatoff, the JLR Discord community's music-making event: submission
 | [`docs/`](docs/README.md) | Feature docs: how each feature works as built, and where its code lives. |
 | [`.claude/memories/`](.claude/memories/MEMORY.md) | Shared memory for Claude, one file per entry, indexed by `MEMORY.md`: what is set up and decided, known gaps in what we shipped, and mistakes Claude made here. |
 | [`infra/`](infra/README.md) | What's set up in Vercel, Neon, Discord and GitHub, and how to set it up. |
-| [`design/`](design/) | The visual mockups. Version A is the one the app uses. |
+| [`design/`](design/) | The visual mockups, made to illustrate the features. The app's current look comes from version A, but it's a placeholder: the frontend revamp may replace it entirely. |
 | [`CLAUDE.md`](CLAUDE.md) | The rules Claude follows here: git workflow, conventions, docs. |
 
 ## Getting started

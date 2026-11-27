@@ -93,7 +93,7 @@ CI checks most of these conventions with tools: ESLint (`npm run lint`, rules in
   - It skips `drizzle/`, Markdown and `package-lock.json` (see `web/.prettierignore`).
 - **Equality:** use `===` and `!==`. ESLint (`eqeqeq`) rejects `==`.
 - **User-facing text:** plain, short sentences in sentence case, like `"Add the theme."` Error messages tell the person what to do next. No tool checks this.
-- **Styles:** shared look in `src/app/globals.css`, app-specific styles in `app.css`. The visual direction is mockup A in `design/mockups/`. Prettier formats the CSS; nothing checks where a style goes.
+- **Styles:** shared look in `src/app/globals.css`, app-specific styles in `app.css`. The current look, ported from mockup A in `design/mockups/`, is a placeholder, not the final design. The frontend revamp is free to replace the whole visual identity. Don't build features that depend on the current look, and don't treat a difference from the mockups as a bug. See `.claude/memories/decision-design-not-final.md`. Prettier formats the CSS; nothing checks where a style goes.
 
 ## Memory
 

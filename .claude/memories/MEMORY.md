@@ -47,7 +47,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 ## Decisions
 
 - [decision-specs-from-original-spec.md](decision-specs-from-original-spec.md): The approved product spec became the OpenSpec specs; docs/SPEC.md is gone
-- [decision-mockup-a.md](decision-mockup-a.md): Visual direction is mockup A, "concert night"; B was rejected
+- [decision-design-not-final.md](decision-design-not-final.md): The current look (mockup A) is a placeholder; the frontend revamp may replace the whole visual identity
 - [decision-results-show-avatars.md](decision-results-show-avatars.md): Results show each team member's Discord avatar
 - [decision-youtube-links-only.md](decision-youtube-links-only.md): Entries are YouTube links only, on purpose
 - [decision-main-only-branch.md](decision-main-only-branch.md): main is the only long-lived branch; PR previews stand in for staging
