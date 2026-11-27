@@ -43,7 +43,7 @@ try {
   const dirty = git("status", "--porcelain");
   if (dirty) notes.push("The working tree has uncommitted changes. Don't merge until they are committed or the user says otherwise.");
 
-  notes.push("Read docs/project-memory.md and docs/claude-mistakes.md before starting.");
+  notes.push("Read the memory index, .claude/memories/MEMORY.md, before starting and again after compacting, and open the entries that bear on the task. Save each important finding there as its own file as soon as it happens.");
 } catch {
   // Not a git repo or git isn't installed. Say nothing.
 }

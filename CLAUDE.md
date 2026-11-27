@@ -3,8 +3,7 @@
 Beatoff is the web app for a music-making event run by the JLR Discord community. Several friends work on it, each with their own Claude. These rules keep everyone's work from stepping on each other.
 
 Read these before starting work:
-- [docs/project-memory.md](docs/project-memory.md): the team's shared memory of what's set up and what was decided.
-- [docs/claude-mistakes.md](docs/claude-mistakes.md): mistakes Claude made here before. Don't repeat them.
+- [.claude/memories/MEMORY.md](.claude/memories/MEMORY.md): the index of the team's shared memory, meaning what's set up and decided, known gaps in what we shipped, and Claude's past mistakes. Open the entries that bear on your task. Read the index again after compacting (see Memory below).
 - [openspec/specs/](openspec/specs/): how the product behaves, one spec per area. This is the source of truth.
 - [web/README.md](web/README.md): how to run, test and deploy the app.
 
@@ -23,22 +22,30 @@ Changes to how the product behaves are planned and recorded with [OpenSpec](http
 
 ## Git workflow
 
-`main` is production: Vercel deploys every push to it. Nothing reaches `main` except through a pull request with passing CI. Reviews are welcome but not required: you can merge your own PR once CI is green.
+`main` is production: Vercel deploys every push to it. Nothing reaches `main` except through a pull request with passing CI. Reviews are welcome but not required: you can merge your own PR once CI is green. GitHub doesn't enforce any of this on our plan, so follow it to the letter.
+
+### Branches and PRs
 
 - **Never commit on `main` or push to it.** That includes `git push origin HEAD:main` and force-pushes. A hook in `.claude/settings.json` blocks this. If it fires, you're on the wrong branch. Don't work around it.
 - **Work on your own branch:** `<github-username>/<short-topic>`, for example `andrekato1/vote-reminders`. Branch from an up-to-date `origin/main`.
-- **Stay in sync with `main`.** At the start of every session, before opening a PR, and whenever a session runs long, run `git fetch origin` and then `git merge origin/main`. Use merge, not rebase: branches are shared and pushed, and rebasing rewrites history other people may have pulled. If the merge conflicts, resolve it and tell the user what you chose. Don't drop someone else's change silently.
-- **Every commit message starts with a tag:** `[TAG] Summary`, for example `[FIX] Share placements on tied scores`. The allowed tags are listed in [.github/commit-tags.txt](.github/commit-tags.txt) (FEATURE, FIX, DOCS, INFRA and TEST to start with). If no tag fits, propose a new one to the user and add it to that file. Don't invent tags inline. The hook rejects untagged messages. Merge commits from syncing with `main` are exempt.
-- **Small PRs, one topic each.** Keep Claude and tooling changes (`CLAUDE.md`, `.claude/`, `.github/`) in their own PRs, not mixed into feature work.
-- **Before opening a PR**, run the same checks CI runs, from `web/`: `npm run lint`, `npm run typecheck`, `npm run test:coverage`, `npm run build`.
-- **PR titles** use the same `[TAG] Summary` format, because PRs are squash-merged and the title becomes the commit on `main`. CI checks it.
-- **PR descriptions** follow [.github/pull_request_template.md](.github/pull_request_template.md). Fill in every section:
+- **One PR, one subject.** A PR is merged only when its feature is complete, tested and usable. Don't spread one feature across several PRs, and don't mix unrelated work into one. Keep Claude and tooling changes (`CLAUDE.md`, `.claude/`, `.github/`) in their own PRs.
+- **A PR only touches the files its subject needs.** Don't reformat, tidy or refactor anyone else's code on the way past, even if it would be better. Unrelated edits cause conflicts for people working in parallel. If something else needs fixing, say so and give it its own PR.
+- **Delete the branch once its PR is complete.** The user tells you when a PR is merged or closed. Then delete the branch locally (`git branch -d <branch>`, plus `git worktree remove` if it had a worktree) and on GitHub if it's still there (`git push origin --delete <branch>`), and run `git fetch --prune`. Stale branches are clutter, and a local branch whose remote is gone goes stale without warning.
+- **Before opening a PR**, merge `origin/main` into the branch and run the same checks CI runs. In `web/`: `npm run lint`, `npm run typecheck`, `npm run test:coverage` and `npm run build`. From the root: `openspec validate --all`.
+- **PR titles** use the same `[TAG] Summary` format as commits, because PRs are squash-merged and the title becomes the commit on `main`. CI checks it.
+- **PR descriptions** follow [.github/pull_request_template.md](.github/pull_request_template.md), with three sections:
   - **Intention:** what the PR sets out to do and why.
-  - **Changes:** the main changes.
-  - **Verification:** what you actually ran, measured and looked at before opening, with results, and what you did *not* check. Never list a check you didn't run.
-  - **Manual change set:** anything outside the repo that someone applied or must apply (Vercel, Neon, Discord, GitHub settings).
-  - **Merge notes:** timing or ordering constraints, for example "the owner applied the manual change set before opening this PR; merge immediately once CI passes and don't merge any other PR into `main` in the meantime."
+  - **What changes:** the main changes, including any setting changed outside the repo (Vercel, Neon, Discord, GitHub).
+  - **How it was verified:** what you actually ran, measured and looked at before opening, with results, and what you did *not* check. Never list a check you didn't run. Anything not checked also gets a `gap` entry in `.claude/memories/`.
 - **Only commit, push or open a PR when the user asks.** Never merge a PR yourself. Never touch another person's branch without being asked.
+
+### Git
+
+- **Stage files explicitly, one by one.** Never `git add -A`, `git add .`, `git add --all`, `git add -u` or `git commit -a`. The settings in `.claude/settings.json` deny them. Run `git add <file>` for each file you mean to commit, then check `git status` and `git diff --staged` before committing.
+- **Check `main` before every commit.** Run `git fetch origin`, then `git log HEAD..origin/main --oneline`. If `main` has commits your branch doesn't, run `git merge origin/main` first. Catching it at each commit keeps conflicts small, instead of saving them all for the PR.
+- **Merge, never rebase, to stay in sync.** Also merge `origin/main` at the start of every session. If the merge conflicts, resolve it and tell the user what you chose. Don't drop someone else's change silently.
+- **Never rewrite published history.** Once a commit is pushed: no `git push --force` or `--force-with-lease`, no rebasing that branch, no `git commit --amend`. Fix a wrong commit with a new commit.
+- **Every commit message starts with a tag:** `[TAG] Summary`, for example `[FIX] Share placements on tied scores`. The allowed tags are listed in [.github/commit-tags.txt](.github/commit-tags.txt) (FEATURE, FIX, DOCS, INFRA and TEST to start with). If no tag fits, propose a new one to the user and add it to that file. Don't invent tags inline. The hook rejects untagged messages. Merge commits from syncing with `main` are exempt.
 - **Never commit secrets.** `.env*` files are gitignored except `.env.example`. Put new variables in `.env.example` with an empty value and a comment.
 
 ## Product constraints (don't change without the owner)
@@ -70,13 +77,30 @@ The stack is Next.js 16 (App Router, server actions), Drizzle on Postgres (Neon 
 - **User-facing text:** plain, short sentences in sentence case, like `"Add the theme."` Error messages tell the person what to do next.
 - **Styles:** shared look in `src/app/globals.css`, app-specific styles in `app.css`. The visual direction is mockup A in `design/mockups/`.
 
+## Memory
+
+The team's memory lives in [.claude/memories/](.claude/memories/): **one Markdown file per entry**, each with one line in the index, [MEMORY.md](.claude/memories/MEMORY.md). It's committed, so it goes with the repo to everyone's machine.
+
+- **Read the index at the start of each session, and again after compacting,** then open the entries that bear on your task. The session-start hook reminds you on both.
+- **Save important findings the moment they happen,** not at the end of the task. Compacting or a new session must never lose them.
+- **Every new entry is a new file,** named `<type>-<short-slug>.md`, with the frontmatter shown in `MEMORY.md`. Add its index line in the same edit. Don't append entries to an existing file. When an entry stops being true, update or delete its file.
+- **Pick the type that fits:**
+  - `fact`: what's set up and where ("email goes out through X from address Y"), and anything the user asks you to remember about the project.
+  - `decision`: a choice and the reason for it.
+  - `plan`: roadmap items, and what's still needed from someone.
+  - `gotcha`: a trap worth knowing before you hit it.
+  - `gap`: a known gap, defect or risk in what we shipped (see below).
+  - `mistake`: a mistake you made (see "When you make a mistake").
+- **Known gaps:** register every gap, defect and risk in what we ship as a `gap` entry. That covers anything a PR leaves unchecked, a bug you noticed but didn't fix, or a limit of a service we rely on. Add it when you find it, and delete it in the PR that fixes it.
+- **Nothing is saved in Claude Code's own per-machine memory,** not even facts about the user. Memory goes with the repo.
+- **Never write secrets** in memory files. `MEMORY.md` has the full rules.
+
 ## Keeping the docs true
 
-- **Project memory:** when you learn a lasting fact about the project that the code doesn't show, add it to [docs/project-memory.md](docs/project-memory.md) in the same PR. That includes what's set up and where ("email goes out through X from address Y"), decisions and their reasons, and gotchas. Also use it when the user says "remember that…" about the project. It's shared with the whole team, unlike Claude's own per-machine memory. Facts about the user personally still go in Claude's own memory. Never write secrets there; that file's header has the rules.
 - **Specs:** `openspec/specs/` changes only through an archived OpenSpec change (see above), never by hand-editing alongside unrelated work.
 - **Infra:** when you change anything in Vercel, Neon, Discord or GitHub settings, or ask the user to, update `infra/state.json` in the same PR. Record names, IDs, regions and *which* environment variables exist. Never record secret values.
 - **Contradicting a spec:** if a request contradicts a requirement in `openspec/specs/`, stop and ask the user before going ahead. Specs change only on purpose.
 
 ## When you make a mistake
 
-When the user corrects you, or you notice you got something wrong that a rule would have prevented, add an entry to the **end** of [docs/claude-mistakes.md](docs/claude-mistakes.md) in the format shown there, and commit it with the rest of your work. Don't edit or delete other people's entries. If a mistake keeps coming back, suggest turning it into a rule in this file.
+When the user corrects you, or you notice you got something wrong that a rule would have prevented, save it right away as a `mistake` entry in [.claude/memories/](.claude/memories/MEMORY.md): what happened, and the rule that prevents it. Commit it with the rest of your work. Don't edit or delete other people's `mistake` entries. If a mistake keeps coming back, suggest turning it into a rule in this file.

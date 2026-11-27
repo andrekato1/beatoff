@@ -42,6 +42,6 @@ Do this once, as the repository owner.
 
 5. **Connect Vercel** (step 5 of Going live). Vercel then deploys `main` to production and posts a preview URL on PRs.
 
-   > **Test teammates' deploys first.** Vercel's docs say Hobby's rule that the commit author must own the account doesn't apply to collaborators on a personal account's repo, but community threads report blocks. Open one PR from a teammate and check that it gets a preview. See the Gotchas in [project memory](../docs/project-memory.md).
+   > **Test teammates' deploys first.** Vercel's docs say Hobby's rule that the commit author must own the account doesn't apply to collaborators on a personal account's repo, but community threads report blocks. Open one PR from a teammate and check that it gets a preview. See [the gotcha in memory](../.claude/memories/gotcha-vercel-hobby-collaborator-deploys.md).
 
 Then record the repository, visibility and collaborators in `state.json`.
