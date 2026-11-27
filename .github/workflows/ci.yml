@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # main-watch checks that merged PRs passed this job, by name ("checks"). Rename it in REQUIRED_CHECKS in .github/scripts/main-watch.mjs too if you change it.
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # Specs and in-progress changes must be well formed. Pinned to the version in docs/project-memory.md.
+      - name: Validate OpenSpec
+        working-directory: .
+        run: npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive
+
+      - name: Test the repo scripts
+        working-directory: .
+        run: node --test ".github/scripts/*.test.mjs"
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      # Fails if coverage drops below the thresholds in vitest.config.ts.
+      - run: npm run test:coverage
+      - run: npm run build

@@ -1,0 +1,62 @@
+# results Specification
+
+## Purpose
+How results are computed from ballots, frozen at publishing, and shown on the results page, the showcase of each edition.
+
+## Requirements
+
+### Requirement: Scores are averages
+The system SHALL compute each entry's score on a criterion as the average of all counted ballots' scores for that criterion. The overall score SHALL be the average of the entry's criterion scores, with equal weights.
+
+#### Scenario: Two criteria
+- **WHEN** an entry averages 4.0 on Originality and 3.0 on Execution
+- **THEN** its overall score is 3.5
+
+### Requirement: Ranking with shared placements
+The system SHALL rank entries by overall score. Tied entries SHALL share a placement, and the next placement SHALL skip accordingly.
+
+#### Scenario: Tie for second
+- **WHEN** two entries tie for the second-highest overall score
+- **THEN** both are placed 2nd, and the next entry is placed 4th
+
+### Requirement: Criterion awards
+The system SHALL give an award for each criterion to the entry with the top average on it, for example "Best Originality". Tied entries SHALL share the award.
+
+#### Scenario: Tie on a criterion
+- **WHEN** two entries share the top average on Execution
+- **THEN** both get the Execution award
+
+### Requirement: Results are a frozen snapshot
+The system SHALL compute results when an organizer publishes and store them as a snapshot, so later changes to entries or ballots don't change published history (unless an organizer unpublishes and publishes again). Each result SHALL record its source: computed from ballots, or entered by hand.
+
+#### Scenario: Entry edited after publishing
+- **WHEN** an organizer edits an entry after its edition's results are published
+- **THEN** the published placements and scores stay as they were
+
+### Requirement: Organizers preview before publishing
+The system SHALL let organizers preview the computed results privately while the edition is tallying.
+
+#### Scenario: Preview
+- **WHEN** an organizer opens the results preview during tallying
+- **THEN** they see the computed podium, ranking and awards, while visitors still can't see them
+
+### Requirement: Comments after results
+The system SHALL show voters' comments on each entry's page only after results are published. Each voter chooses whether a comment is signed or anonymous. Organizers can hide a comment. Individual voters' scores SHALL never be shown, only averages.
+
+#### Scenario: Anonymous comment
+- **WHEN** a voter marks their comment anonymous and results are published
+- **THEN** the comment shows on the entry's page without the voter's name
+
+### Requirement: Results page
+The system SHALL show published results as a showcase: a podium, the full ranking with each entry's score breakdown, the criterion awards, and every entry playable on the page.
+
+#### Scenario: Visitor opens results
+- **WHEN** anyone opens a published edition's results
+- **THEN** they see the podium, the ranking with scores per criterion, the awards and a player for each entry
+
+### Requirement: Team avatars in results
+The system SHALL show the Discord avatars of each team's members on the podium, in every ranking row and next to each member in the entry details. Unlinked name credits, and avatars that fail to load, SHALL fall back to Discord's default avatar.
+
+#### Scenario: Unlinked teammate
+- **WHEN** a team includes a name credit with no account
+- **THEN** that person shows with Discord's default avatar

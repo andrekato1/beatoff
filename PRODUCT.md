@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Next.js (TypeScript) on Vercel Hobby, Neon Postgres with Drizzle, and Auth.js with the Discord provider. This comes from the approved spec in docs/SPEC.md. Design mockups are plain static HTML/CSS in design/.
+Next.js (TypeScript) on Vercel Hobby, Neon Postgres with Drizzle, and Discord OAuth written by hand. How the product behaves is specified in openspec/specs/. Design mockups are plain static HTML/CSS in design/.
 
 ## Users
 
@@ -39,7 +39,7 @@ It belongs to one specific community. The entries are this server's own teams an
 - English only.
 - Infrastructure budget is comfortably under $10/month.
 - Voting is not blind; team names are visible.
-- The full rules are in docs/SPEC.md.
+- The full rules are in openspec/specs/.
 
 ## Brand Commitments
 

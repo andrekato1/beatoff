@@ -13,3 +13,6 @@ web/.data/
 # Impeccable screenshots and temporary decision-page files
 .impeccable/review/
 .impeccable/questions/
+
+# Claude Code worktrees for parallel sessions
+.claude/worktrees/

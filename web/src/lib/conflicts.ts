@@ -1,5 +1,5 @@
 /**
- * One team per person, with exceptions (docs/SPEC.md §3): a person may join extra
+ * One team per person, with exceptions (openspec/specs/submissions): a person may join extra
  * teams only in an edition's exempt roles (default: vocals, drums). So a person is
  * flagged when they hold a non-exempt role on more than one active entry.
  * Organizers can approve a flagged membership; approved ones stop counting.

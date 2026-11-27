@@ -1,5 +1,5 @@
 /**
- * Scoring rules (docs/SPEC.md §4–5):
+ * Scoring rules (openspec/specs/voting and openspec/specs/results):
  * - Only submitted ballots count.
  * - Criterion score = average of every counted score for that entry and criterion.
  * - Overall = average of the entry's criterion scores (equal weights).
