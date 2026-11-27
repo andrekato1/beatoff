@@ -183,6 +183,24 @@ describe("updateEdition", () => {
         .error,
     ).toBe("Voting opens can't be earlier than submissions close.");
   });
+
+  it("refuses a date that isn't a real date and time, and saves nothing", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { theme: "Old" });
+    for (const [field, value, label] of [
+      ["submissionsCloseAt", "tomorrow", "submissions close"],
+      ["votingOpenAt", "2026-02-30T18:00", "voting opens"],
+    ]) {
+      expect(await go(() => updateEdition(e.id, form({ theme: "New", ...dates, [field]: value })))).toEqual({
+        path: page(e.id),
+        hash: "settings",
+        params: { error: `Pick a real date and time for ${label}.` },
+      });
+    }
+    const [saved] = await (await db()).select().from(schema.editions);
+    expect(saved.theme).toBe("Old");
+    expect(await auditRows()).toEqual([]);
+  });
 });
 
 describe("deleteEdition", () => {
@@ -661,6 +679,21 @@ describe("publishResults", () => {
     expect((await get(dated.id)).resultsPublishedAt).toEqual(new Date("2021-06-01T12:00:00Z"));
     expect((await get(now.id)).resultsPublishedAt!.getTime()).toBeGreaterThanOrEqual(before);
     expect(await (await db()).select().from(schema.results)).toEqual([]);
+  });
+
+  it("won't publish an archive edition with an original results date that isn't real", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { isArchiveImport: true });
+    for (const publishedAt of ["last June", "2021-02-30T12:00"]) {
+      expect(await go(() => publishResults(e.id, form({ publishedAt })))).toEqual({
+        path: page(e.id),
+        hash: "results",
+        params: { error: "Pick a real date and time for the original results date, or leave it empty." },
+      });
+    }
+    const [edition] = await (await db()).select().from(schema.editions);
+    expect(edition.resultsPublishedAt).toBeNull();
+    expect(await auditRows()).toEqual([]);
   });
 
   it("can hide published results again", async () => {

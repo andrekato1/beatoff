@@ -1,3 +1,5 @@
+import { fromInputUtc } from "./format";
+
 export type Phase =
   | "draft"
   | "announced"
@@ -56,17 +58,35 @@ export const PHASE_LABEL: Record<Phase, string> = {
   results: "Results are out",
 };
 
+export type Deadlines = Omit<PhaseDates, "resultsPublishedAt">;
+
+/** The deadlines in the order they must run, with the names organizers see. */
+export const DEADLINES: readonly (readonly [keyof Deadlines, string])[] = [
+  ["announcedAt", "Announcement"],
+  ["submissionsOpenAt", "Submissions open"],
+  ["submissionsCloseAt", "Submissions close"],
+  ["votingOpenAt", "Voting opens"],
+  ["votingCloseAt", "Voting closes"],
+];
+
+/** Reads the deadline fields from a form. Returns the dates, or an error naming the first one that isn't a real date and time. */
+export function readDeadlines(
+  get: (field: keyof Deadlines) => FormDataEntryValue | null,
+): { dates: Deadlines } | { error: string } {
+  const dates = {} as Deadlines;
+  for (const [field, label] of DEADLINES) {
+    const d = fromInputUtc(get(field));
+    if (d === "invalid") return { error: `Pick a real date and time for ${label.toLowerCase()}.` };
+    dates[field] = d;
+  }
+  return { dates };
+}
+
 /** Checks that the dates that are set run in order. Returns an error message or null. */
-export function validateDates(e: Omit<PhaseDates, "resultsPublishedAt">): string | null {
-  const steps: [string, Date | null][] = [
-    ["Announcement", e.announcedAt],
-    ["Submissions open", e.submissionsOpenAt],
-    ["Submissions close", e.submissionsCloseAt],
-    ["Voting opens", e.votingOpenAt],
-    ["Voting closes", e.votingCloseAt],
-  ];
+export function validateDates(e: Deadlines): string | null {
   let prev: [string, Date] | null = null;
-  for (const [label, d] of steps) {
+  for (const [field, label] of DEADLINES) {
+    const d = e[field];
     if (!d) continue;
     if (prev && d.getTime() < prev[1].getTime()) {
       return `${label} can't be earlier than ${prev[0].toLowerCase()}.`;
