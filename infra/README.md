@@ -30,12 +30,12 @@ Do this once, as the repository owner.
    - **Name:** `main`. **Enforcement:** Active. **Target:** the default branch.
    - Turn on **Restrict deletions** and **Block force pushes**.
    - Turn on **Require a pull request before merging**. Set required approvals to 1 and turn on **Dismiss stale pull request approvals when new commits are pushed**.
-   - Turn on **Require status checks to pass** and **Require branches to be up to date before merging**. Add the check `checks` (it shows up after CI has run once on a PR).
+   - Turn on **Require status checks to pass** and **Require branches to be up to date before merging**. Add the checks `checks` and `pr-title` (they show up after CI has run once on a PR).
    - Leave the bypass list empty so the rules apply to the owner too.
 
    > **Private repos need GitHub Pro.** On GitHub Free, rulesets are only enforced on public repositories. If the repo is private and the owner is on Free, the ruleset saves but isn't enforced. The Claude hook and CLAUDE.md rules still apply, but nothing on GitHub's side stops a direct push.
 
-4. **Merge settings** under Settings → General → Pull Requests: allow **squash merging** only, and turn on **Automatically delete head branches**.
+4. **Merge settings** under Settings → General → Pull Requests: allow **squash merging** only, and set its default commit message to **Pull request title and description**. That way the tagged PR title becomes the commit on `main`. Also turn on **Automatically delete head branches**.
 
 5. **Connect Vercel** (step 5 of Going live). Vercel then deploys `main` to production and posts a preview URL on every PR.
 

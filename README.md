@@ -7,8 +7,8 @@ The site for Beatoff, the JLR Discord community's music-making event: submission
 | Path | What it is |
 |---|---|
 | [`web/`](web/README.md) | The Next.js app. Its README covers running it locally, tests and going live. |
-| [`docs/SPEC.md`](docs/SPEC.md) | The product spec: what the site does and why. |
-| [`docs/features/`](docs/features/README.md) | One page per feature, describing how it's built. |
+| [`openspec/`](openspec/specs/) | The product specs, one folder per area (voting, results and so on), and the changes in progress. This is the source of truth for how the site behaves. |
+| [`docs/project-memory.md`](docs/project-memory.md) | Shared memory: what is set up, what was decided and why. |
 | [`docs/claude-mistakes.md`](docs/claude-mistakes.md) | Mistakes Claude made in this repo, so it doesn't repeat them. |
 | [`infra/`](infra/README.md) | What's set up in Vercel, Neon, Discord and GitHub, and how to set it up. |
 | [`design/`](design/) | The visual mockups. Version A is the one the app uses. |
@@ -22,13 +22,27 @@ You need [Node.js 24](https://nodejs.org/) and git. On Windows, install [Git for
 git clone https://github.com/<owner>/<repo>.git
 ```
 
+Install the [OpenSpec](https://github.com/Fission-AI/OpenSpec) command-line tool, which the `/opsx:*` commands use. Turn off its usage reporting while you're at it. Claude's runs in this repo already have it off.
+
+```powershell
+npm install -g @fission-ai/openspec@2.2.0
+```
+
+```powershell
+openspec config set telemetry.enabled false
+```
+
 Then follow [web/README.md → Run it locally](web/README.md#run-it-locally). You don't need any accounts to run the app locally.
 
 ## How we work
 
 - `main` is production. Nobody pushes to it directly, Claude included. Changes go in through pull requests that pass CI and get one approval.
 - Work on your own branch, named `<github-username>/<topic>`.
+- Every change to how the site behaves goes through OpenSpec, one change per PR. Ask Claude to `/opsx:propose` it, review the plan, then `/opsx:apply`, and `/opsx:archive` before merging.
+- Commit messages and PR titles start with a tag, like `[FIX] Summary` (see `.github/commit-tags.txt`).
 - Keep your branch in sync by merging `origin/main` into it often (don't rebase shared branches).
+- PR descriptions follow the template: Intention, Changes, Verification, Manual change set, Merge notes.
+- The goal is 100% unit-test coverage. CI blocks any drop, and every file a PR touches must be fully covered.
 - Every PR gets a Vercel preview link, so you can check it in a browser before merging.
 
-The full rules, which Claude follows too, are in [CLAUDE.md](CLAUDE.md). The repo's `.claude/settings.json` adds two hooks for everyone who uses Claude Code here. One blocks commits on `main` and pushes to it. The other checks at the start of each session how far your branch is behind `main`.
+The full rules, which Claude follows too, are in [CLAUDE.md](CLAUDE.md). The repo's `.claude/settings.json` adds two hooks for everyone who uses Claude Code here. One blocks commits on `main`, pushes to it, and commit messages without a tag. The other checks at the start of each session how far your branch is behind `main`.

@@ -5,3 +5,4 @@
 *.svg text
 
 docs/claude-mistakes.md merge=union
+docs/project-memory.md merge=union

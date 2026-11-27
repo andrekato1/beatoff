@@ -1,6 +1,6 @@
 # Beatoff web app
 
-The site for Beatoff, the JLR Discord community's music-making event. The rules it implements are in [../docs/SPEC.md](../docs/SPEC.md).
+The site for Beatoff, the JLR Discord community's music-making event. The rules it implements are specified in [../openspec/specs/](../openspec/specs/).
 
 ## Run it locally
 
@@ -37,6 +37,12 @@ npm test
 ```
 
 The tests cover the rules: phases, scoring, ties, awards, ballot completeness, team conflicts and YouTube links.
+
+```powershell
+npm run test:coverage
+```
+
+This runs the tests and prints coverage for every file in `src/`. CI runs it and fails if coverage drops below the thresholds in `vitest.config.ts`. When coverage goes up, the command raises those thresholds itself, so commit the change. The goal is 100%.
 
 ```powershell
 npm run typecheck

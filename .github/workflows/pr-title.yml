@@ -1,0 +1,38 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+concurrency:
+  group: pr-title-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # PRs are squash-merged, so the PR title becomes the commit message on main.
+  # It must start with a tag from .github/commit-tags.txt, like "[FIX] Summary". Required by the main ruleset.
+  pr-title:
+    name: pr-title
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/commit-tags.txt
+          sparse-checkout-cone-mode: false
+
+      - name: Check the title's tag
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          tags=$(grep -v '^#' .github/commit-tags.txt | awk 'NF { print $1 }')
+          tag=$(printf '%s' "$TITLE" | sed -nE 's/^\[([A-Z]+)\] [^ ].*/\1/p')
+          if [ -n "$tag" ] && printf '%s\n' "$tags" | grep -qx "$tag"; then
+            echo "Title tag [$tag] is allowed."
+          else
+            echo "::error::PR titles must start with an allowed tag and a space, like \"[FIX] Summary\". Allowed: $(printf '[%s] ' $tags). Add new tags to .github/commit-tags.txt."
+            exit 1
+          fi

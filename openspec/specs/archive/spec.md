@@ -1,0 +1,34 @@
+# archive Specification
+
+## Purpose
+How past editions from before the site existed are entered by hand and shown alongside new ones. It also covers keeping the archive online between editions.
+
+## Requirements
+
+### Requirement: Archive editions entered by hand
+The system SHALL let organizers create an edition marked as an archive import. Its entries have YouTube links, titles, team credits and descriptions where available.
+
+#### Scenario: Organizer creates an archive edition
+- **WHEN** an organizer creates an edition and marks it as an archive import
+- **THEN** it starts with no default rubric, and its placements can be typed in
+
+### Requirement: Optional rubric and manual results
+The system SHALL let an archive edition have an optional rubric, with scores entered if they still exist. Its placements and awards SHALL be set by hand and stored as manual results.
+
+#### Scenario: No scores survive
+- **WHEN** an archive edition has placements but no scores
+- **THEN** its results show placements and awards without a score breakdown
+
+### Requirement: Archive editions look like new ones
+The system SHALL display an archive edition exactly like a new one.
+
+#### Scenario: Visitor browses the archive
+- **WHEN** a visitor opens an archive edition's results
+- **THEN** they see the same podium and ranking layout as for a computed edition
+
+### Requirement: Archive always online
+The site's public archive pages SHALL stay available through idle months without paid hosting or keep-alive jobs.
+
+#### Scenario: Months without an edition
+- **WHEN** nobody visits the site for several months
+- **THEN** the archive still loads on the next visit

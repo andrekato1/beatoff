@@ -13,12 +13,15 @@
         "requirePullRequest": true,
         "requiredApprovals": 1,
         "dismissStaleApprovals": true,
-        "requiredStatusChecks": ["checks"],
+        "requiredStatusChecks": ["checks", "pr-title"],
         "requireBranchUpToDate": true,
         "blockForcePush": true,
         "blockDeletion": true
       }
     },
+    "mergeMethods": ["squash"],
+    "squashCommitMessage": "pull request title and description",
+    "deleteBranchOnMerge": true,
     "collaborators": []
   },
   "vercel": {
