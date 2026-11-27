@@ -121,6 +121,12 @@ describe("SubmitPage", () => {
     );
     expect(queryByRole("button", { name: "Create invite link" })).toBeNull();
 
+    vi.stubEnv("APP_URL", "https://beatoff.example/");
+    expect(
+      ((await submitPage(edition.slug, { invite: "tok123" })).getByRole("textbox", { name: "Invite link" }) as HTMLInputElement)
+        .value,
+    ).toBe("https://beatoff.example/invite/tok123");
+
     vi.stubEnv("APP_URL", undefined);
     expect(
       ((await submitPage(edition.slug, { invite: "tok123" })).getByRole("textbox", { name: "Invite link" }) as HTMLInputElement)

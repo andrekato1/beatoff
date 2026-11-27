@@ -3,6 +3,7 @@ import { cookieJar, parseRedirect, redirectOf } from "../../test/next";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SESSION_COOKIE,
+  appUrl,
   createSession,
   deleteSession,
   devLoginEnabled,
@@ -170,6 +171,28 @@ describe("configuration", () => {
     expect(discordConfigured()).toBe(true);
     vi.stubEnv("NODE_ENV", "test");
     expect(discordConfigured()).toBe(true);
+  });
+});
+
+describe("appUrl", () => {
+  it.each([
+    ["no trailing slash", "https://x.vercel.app"],
+    ["a trailing slash", "https://x.vercel.app/"],
+    ["several trailing slashes", "https://x.vercel.app///"],
+  ])("reads APP_URL with %s", (_why, value) => {
+    vi.stubEnv("APP_URL", value);
+    expect(appUrl("http://localhost:3000")).toBe("https://x.vercel.app");
+    expect(appUrl()).toBe("https://x.vercel.app");
+  });
+
+  it.each([
+    ["unset", undefined],
+    ["empty", ""],
+    ["only slashes", "//"],
+  ])("falls back when APP_URL is %s", (_why, value) => {
+    vi.stubEnv("APP_URL", value);
+    expect(appUrl("http://localhost:3000")).toBe("http://localhost:3000");
+    expect(appUrl()).toBe("");
   });
 });
 

@@ -73,7 +73,7 @@ The whole setup fits in free tiers. The only cost is the domain.
    | Variable | Value |
    |---|---|
    | `DATABASE_URL` | Neon pooled connection string |
-   | `APP_URL` | `https://<your-domain>`, with **no trailing slash**: Discord rejects `//auth/callback` |
+   | `APP_URL` | `https://<your-domain>`. A trailing slash is ignored. |
    | `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` | From step 1 |
    | `DISCORD_GUILD_ID` | The JLR server ID. Required: without it, Discord sign-in stays off in production. |
    | `OWNER_DISCORD_IDS` | Your Discord user ID (comma-separate several) |

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { appUrl, requireUser } from "@/lib/auth";
 import { getEditionBySlug, getMyEntries, type EntryWithTeam } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { formatRoles } from "@/lib/roles";
@@ -168,7 +168,6 @@ function EntryEditor({
   inviteToken?: string;
 }) {
   const isCaptain = entry.captainUserId === userId;
-  const appUrl = process.env.APP_URL ?? "";
 
   return (
     <>
@@ -222,7 +221,7 @@ function EntryEditor({
                 They sign in with Discord and join. Their profile picture and history link up automatically.
               </p>
               {inviteToken ? (
-                <CopyField value={`${appUrl}/invite/${inviteToken}`} label="Invite link" />
+                <CopyField value={`${appUrl()}/invite/${inviteToken}`} label="Invite link" />
               ) : (
                 <form action={createInvite.bind(null, slug, entry.id)}>
                   <button className="btn btn-small" type="submit">

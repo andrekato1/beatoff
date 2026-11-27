@@ -58,6 +58,14 @@ describe("GET /auth/discord", () => {
     expect(res.cookies.get("beatoff_oauth_state")?.secure).toBe(true);
   });
 
+  it("ignores trailing slashes on APP_URL", async () => {
+    for (const value of ["https://beatoff.example/", "https://beatoff.example///"]) {
+      vi.stubEnv("APP_URL", value);
+      const url = new URL((await get()).headers.get("location")!);
+      expect(url.searchParams.get("redirect_uri")).toBe("https://beatoff.example/auth/callback");
+    }
+  });
+
   it("treats an empty APP_URL as unset", async () => {
     vi.stubEnv("APP_URL", "");
     const url = new URL((await get()).headers.get("location")!);

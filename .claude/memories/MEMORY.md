@@ -72,7 +72,6 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 ## Gotchas
 
 - [gotcha-vercel-hobby-collaborator-deploys.md](gotcha-vercel-hobby-collaborator-deploys.md): Untested: whether Vercel Hobby deploys teammates' commits from our private repo
-- [gotcha-app-url-trailing-slash.md](gotcha-app-url-trailing-slash.md): APP_URL must have no trailing slash, or Discord rejects the sign-in redirect
 
 ## Known gaps
 

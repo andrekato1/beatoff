@@ -95,6 +95,11 @@ export const discordConfigured = () =>
   !!process.env.DISCORD_CLIENT_SECRET &&
   (process.env.NODE_ENV !== "production" || !!process.env.DISCORD_GUILD_ID);
 
+/** The site's base URL from APP_URL without trailing slashes; `fallback` when it's unset or empty. */
+export function appUrl(fallback = "") {
+  return process.env.APP_URL?.replace(/\/+$/, "") || fallback;
+}
+
 /** Only same-site paths are allowed as post-login destinations. */
 export function safeNext(next: string | null | undefined) {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";

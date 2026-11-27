@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { discordConfigured, randomToken, safeNext } from "@/lib/auth";
+import { appUrl, discordConfigured, randomToken, safeNext } from "@/lib/auth";
 
 /** Starts Discord sign-in. */
 export async function GET(req: NextRequest) {
@@ -8,8 +8,6 @@ export async function GET(req: NextRequest) {
   }
   const state = randomToken(16);
   const next = safeNext(req.nextUrl.searchParams.get("next"));
-  // An unset or empty APP_URL falls back to the address the request came in on.
-  const appUrl = process.env.APP_URL || req.nextUrl.origin;
 
   const scopes = ["identify"];
   if (process.env.DISCORD_GUILD_ID) scopes.push("guilds.members.read");
@@ -17,7 +15,7 @@ export async function GET(req: NextRequest) {
   const url = new URL("https://discord.com/oauth2/authorize");
   url.searchParams.set("client_id", process.env.DISCORD_CLIENT_ID!);
   url.searchParams.set("response_type", "code");
-  url.searchParams.set("redirect_uri", `${appUrl}/auth/callback`);
+  url.searchParams.set("redirect_uri", `${appUrl(req.nextUrl.origin)}/auth/callback`);
   url.searchParams.set("scope", scopes.join(" "));
   url.searchParams.set("state", state);
   url.searchParams.set("prompt", "none");
