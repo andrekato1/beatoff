@@ -6,6 +6,8 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   test: {
+    // Stubs server-only and the Next.js request APIs (redirect, cookies, revalidatePath).
+    setupFiles: ["./test/setup.ts"],
     coverage: {
       provider: "v8",
       // Every source file counts, tested or not, so the numbers show the real gap to 100%.
@@ -17,10 +19,10 @@ export default defineConfig({
       // Never lower them.
       thresholds: {
         autoUpdate: (value) => Math.floor(value),
-        statements: 12,
-        branches: 12,
-        functions: 9,
-        lines: 11,
+        statements: 34,
+        branches: 23,
+        functions: 38,
+        lines: 33,
       },
     },
   },
