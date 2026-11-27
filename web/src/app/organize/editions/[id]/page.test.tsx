@@ -29,7 +29,13 @@ describe("EditionAdminPage", () => {
 
   it("shows a fresh draft with its settings and an empty rubric", async () => {
     await signIn(await makeUser({ siteRole: "organizer" }));
-    const e = await makeEdition("draft", { number: 7, theme: "Rain", description: "Brief", rules: "Rules", exemptRoles: [] });
+    const e = await makeEdition("draft", {
+      number: 7,
+      theme: "Rain",
+      description: "Brief",
+      rules: "Rules",
+      exemptRoles: [],
+    });
     const { getByRole, queryByRole, body, text } = await adminPage(e.id, { ok: "Edition saved." });
 
     expect(getByRole("heading", { level: 1 }).textContent).toBe("Beatoff #7: Rain");
@@ -44,7 +50,9 @@ describe("EditionAdminPage", () => {
     expect((getByRole("textbox", { name: "Rules" }) as HTMLTextAreaElement).value).toBe("Rules");
     expect(getByRole("group", { name: "Schedule (all times UTC)" })).toBeTruthy();
     expect((body.querySelector("#announcedAt") as HTMLInputElement).value).toBe("");
-    expect([...body.querySelectorAll<HTMLInputElement>('input[name="exemptRoles"]')].filter((i) => i.checked)).toEqual([]);
+    expect([...body.querySelectorAll<HTMLInputElement>('input[name="exemptRoles"]')].filter((i) => i.checked)).toEqual(
+      [],
+    );
 
     const rubric = section(body, "rubric")!;
     expect(rubric.textContent).toContain("Each criterion is scored 0 to 5.");
@@ -56,7 +64,9 @@ describe("EditionAdminPage", () => {
     expect(section(body, "entries")!.querySelector("details")).toBeNull();
     const results = section(body, "results")!;
     expect(results.textContent).toContain("Publishing opens once voting closes.");
-    expect(getByRole("link", { name: "Preview results" }).getAttribute("href")).toBe(`/organize/editions/${e.id}/preview`);
+    expect(getByRole("link", { name: "Preview results" }).getAttribute("href")).toBe(
+      `/organize/editions/${e.id}/preview`,
+    );
     expect((getByRole("button", { name: "Publish results" }) as HTMLButtonElement).disabled).toBe(true);
     expect(section(body, "comments")!.textContent).toContain("No comments yet.");
     expect(section(body, "danger")).toBeNull();
@@ -72,7 +82,9 @@ describe("EditionAdminPage", () => {
     const checked = [...body.querySelectorAll<HTMLInputElement>('input[name="exemptRoles"]')].filter((i) => i.checked);
     expect(checked.map((i) => i.value)).toEqual(["drums", "vocals"]);
     expect(section(body, "conflicts")!.textContent).toContain("outside the exempt roles (vocals, drums)");
-    expect(getByRole("textbox", { name: "Confirm the edition name" }).getAttribute("placeholder")).toBe("Type “Beatoff #9”");
+    expect(getByRole("textbox", { name: "Confirm the edition name" }).getAttribute("placeholder")).toBe(
+      "Type “Beatoff #9”",
+    );
     expect(getByRole("button", { name: "Delete edition" })).toBeTruthy();
   });
 
@@ -127,7 +139,12 @@ describe("EditionAdminPage", () => {
 
   it("lists every entry with its team, status and link tools", async () => {
     const e = await makeEdition("review");
-    const a = await makeEntry(e.id, { title: "Song A", teamName: "Team A", youtubeId: "dQw4w9WgXcQ", embeddable: false });
+    const a = await makeEntry(e.id, {
+      title: "Song A",
+      teamName: "Team A",
+      youtubeId: "dQw4w9WgXcQ",
+      embeddable: false,
+    });
     await addMember(a.id, (await makePerson({ displayName: "Kaede" })).id, { roles: ["guitar", "mix"] });
     await addMember(a.id, (await makePerson({ displayName: "Ruu" })).id);
     await makeEntry(e.id, { title: "Song B", status: "hidden" });
@@ -163,13 +180,17 @@ describe("EditionAdminPage", () => {
     const e = await makeEdition("tallying");
     await makeBallot(e.id, (await makeUser()).id);
     await makeBallot(e.id, (await makeUser()).id);
-    expect(section((await adminPage(e.id)).body, "results")!.textContent).toContain("Voting is closed with 2 submitted ballots.");
+    expect(section((await adminPage(e.id)).body, "results")!.textContent).toContain(
+      "Voting is closed with 2 submitted ballots.",
+    );
   });
 
   it("shows when results went out, with a way to unpublish", async () => {
     const e = await makeEdition("results", { resultsPublishedAt: new Date("2026-11-20T21:00:00Z") });
     const { body, getByRole } = await adminPage(e.id);
-    expect(section(body, "results")!.textContent).toContain("Published 20 November, 21:00 UTC. The results are a frozen snapshot.");
+    expect(section(body, "results")!.textContent).toContain(
+      "Published 20 November, 21:00 UTC. The results are a frozen snapshot.",
+    );
     expect(getByRole("link", { name: "View results page" }).getAttribute("href")).toBe(`/editions/${e.slug}/results`);
     expect(getByRole("button", { name: "Unpublish" })).toBeTruthy();
   });
@@ -210,7 +231,10 @@ describe("EditionAdminPage", () => {
     it("starts with the add-entry form open and nothing to rank", async () => {
       const e = await makeEdition("draft", { isArchiveImport: true });
       const { body, getByRole, queryByRole, text } = await adminPage(e.id);
-      expect([...body.querySelectorAll(".hero-edition .tag")].map((t) => t.textContent)).toEqual(["Draft", "Archive edition"]);
+      expect([...body.querySelectorAll(".hero-edition .tag")].map((t) => t.textContent)).toEqual([
+        "Draft",
+        "Archive edition",
+      ]);
       expect(text).not.toContain("submitted ballots");
       expect(queryByRole("group", { name: "Schedule (all times UTC)" })).toBeNull();
       expect(section(body, "conflicts")).toBeNull();
@@ -241,7 +265,9 @@ describe("EditionAdminPage", () => {
         .filter((f) => f.textContent!.includes("Remove"))
         .map((f) => f.querySelector("span")!.textContent);
       expect(awardRows).toEqual(["Best vibes: Team R", "Odd one: "]);
-      expect(getAllByRole("option").map((o) => o.textContent)).toEqual(expect.arrayContaining(["Team R: Ranked", "Team U: Unranked"]));
+      expect(getAllByRole("option").map((o) => o.textContent)).toEqual(
+        expect.arrayContaining(["Team R: Ranked", "Team U: Unranked"]),
+      );
       expect(getByRole("button", { name: "Add award" })).toBeTruthy();
     });
 

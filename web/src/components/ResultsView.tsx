@@ -125,7 +125,13 @@ export function ResultsView({
                   <h3>{a.label}</h3>
                   <p className="award-team">{entry?.teamName}</p>
                   <p className="award-score">
-                    “{entry?.title}”{a.score !== null && <> scored <b>{score(a.score)}</b></>}
+                    “{entry?.title}”
+                    {a.score !== null && (
+                      <>
+                        {" "}
+                        scored <b>{score(a.score)}</b>
+                      </>
+                    )}
                   </p>
                 </div>
               );
@@ -157,7 +163,11 @@ export function ResultsView({
             {ranked.map((r) => {
               const entryComments = comments.filter((c) => c.entryId === r.id);
               return (
-                <details key={r.id} className={`score-row${r.placement <= 3 ? " podium" : ""}`} open={r.placement === 1}>
+                <details
+                  key={r.id}
+                  className={`score-row${r.placement <= 3 ? " podium" : ""}`}
+                  open={r.placement === 1}
+                >
                   <summary style={{ gridTemplateColumns: cols }}>
                     <span className="sr-place">{r.placement}</span>
                     <span className="sr-entry">

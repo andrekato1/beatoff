@@ -5,9 +5,9 @@ const ID = "dQw4w9WgXcQ";
 const thumb = `https://i.ytimg.com/vi/${ID}/hqdefault.jpg`;
 
 function respond(status: number, body: unknown = {}) {
-  const fetchMock = vi.fn().mockResolvedValue(
-    new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } }),
-  );
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValue(new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } }));
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }

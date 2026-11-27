@@ -11,7 +11,6 @@ vi.mock("next/font/google", () => ({
 
 const page = <main>Page body</main>;
 
-
 describe("RootLayout", () => {
   it("sets the site title, fonts and live rendering", async () => {
     expect(metadata.title).toEqual({ default: "Beatoff", template: "%s · Beatoff" });

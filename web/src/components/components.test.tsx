@@ -196,7 +196,9 @@ describe("Timeline", () => {
 describe("Video", () => {
   it("shows the thumbnail and loads the player on click", () => {
     const { container } = render(<Video id="dQw4w9WgXcQ" title="Our Song" />);
-    expect(container.querySelector("img")!.getAttribute("src")).toBe("https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg");
+    expect(container.querySelector("img")!.getAttribute("src")).toBe(
+      "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+    );
     expect(container.querySelector("iframe")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Play Our Song" }));

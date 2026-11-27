@@ -225,13 +225,17 @@ export async function fixEntryLink(editionId: string, entryId: string, fd: FormD
 export async function approveConflict(editionId: string, membershipId: string) {
   const user = await requireOrganizer();
   const db = await getDb();
-  const editionEntries = db.select({ id: schema.entries.id }).from(schema.entries).where(eq(schema.entries.editionId, editionId));
+  const editionEntries = db
+    .select({ id: schema.entries.id })
+    .from(schema.entries)
+    .where(eq(schema.entries.editionId, editionId));
   const [approved] = await db
     .update(schema.entryMembers)
     .set({ conflictApprovedBy: user.id })
     .where(and(eq(schema.entryMembers.id, membershipId), inArray(schema.entryMembers.entryId, editionEntries)))
     .returning({ id: schema.entryMembers.id });
-  if (!approved) go(editionPage(editionId, "conflicts"), "error", "That person is no longer on a team in this edition.");
+  if (!approved)
+    go(editionPage(editionId, "conflicts"), "error", "That person is no longer on a team in this edition.");
   await audit(user.id, "member.approve-exception", "membership", membershipId);
   done(editionId, "Exception approved.", "conflicts");
 }
@@ -250,7 +254,8 @@ export async function addArchiveEntry(editionId: string, fd: FormData) {
   if (!teamName || !title) go(back, "error", "Add the team name and song title.");
   const placementRaw = String(fd.get("placement") ?? "").trim();
   const placement = placementRaw ? Number(placementRaw) : null;
-  if (placement !== null && (!Number.isInteger(placement) || placement < 1)) go(back, "error", "Placement must be 1 or more.");
+  if (placement !== null && (!Number.isInteger(placement) || placement < 1))
+    go(back, "error", "Placement must be 1 or more.");
 
   // One member per line: "Name: guitar, vocals"
   const lines = String(fd.get("members") ?? "")
@@ -305,7 +310,8 @@ export async function setManualPlacement(editionId: string, entryId: string, fd:
       .where(and(eq(schema.results.editionId, editionId), eq(schema.results.entryId, entryId)));
   } else {
     const placement = Number(raw);
-    if (!Number.isInteger(placement) || placement < 1) go(editionPage(editionId, "results"), "error", "Placement must be 1 or more.");
+    if (!Number.isInteger(placement) || placement < 1)
+      go(editionPage(editionId, "results"), "error", "Placement must be 1 or more.");
     await db
       .insert(schema.results)
       .values({ editionId, entryId, placement, source: "manual" })
@@ -380,13 +386,16 @@ export async function publishResults(editionId: string, fd: FormData) {
   );
   if (awards.length) {
     await db.insert(schema.awards).values(
-      awards.map((a) => ({ editionId, entryId: a.entryId, criterionId: a.criterionId, label: a.label, score: a.score })),
+      awards.map((a) => ({
+        editionId,
+        entryId: a.entryId,
+        criterionId: a.criterionId,
+        label: a.label,
+        score: a.score,
+      })),
     );
   }
-  await db
-    .update(schema.editions)
-    .set({ resultsPublishedAt: new Date() })
-    .where(eq(schema.editions.id, editionId));
+  await db.update(schema.editions).set({ resultsPublishedAt: new Date() }).where(eq(schema.editions.id, editionId));
   await audit(user.id, "results.publish", "edition", editionId, null, {
     voters: voterCount,
     winner: ranked.filter((r) => r.placement === 1).map((r) => r.teamName),
@@ -434,7 +443,8 @@ export async function mergePeople(fd: FormData) {
   const [from] = await db.select().from(schema.people).where(eq(schema.people.id, fromId));
   const [into] = await db.select().from(schema.people).where(eq(schema.people.id, intoId));
   if (!from || !into) go("/organize/people", "error", "One of those people no longer exists.");
-  if (from!.userId && into!.userId) go("/organize/people", "error", "Both are linked to Discord accounts, so they're different people.");
+  if (from!.userId && into!.userId)
+    go("/organize/people", "error", "Both are linked to Discord accounts, so they're different people.");
 
   const fromMemberships = await db.select().from(schema.entryMembers).where(eq(schema.entryMembers.personId, fromId));
   const intoMemberships = await db.select().from(schema.entryMembers).where(eq(schema.entryMembers.personId, intoId));
@@ -486,5 +496,9 @@ export async function setSiteRole(userId: string, fd: FormData) {
   if (before!.siteRole === "owner") go("/organize/team", "error", "Owners are set in OWNER_DISCORD_IDS.");
   await db.update(schema.users).set({ siteRole: role.data! }).where(eq(schema.users.id, userId));
   await audit(owner.id, "user.role", "user", userId, { role: before!.siteRole }, { role: role.data });
-  go("/organize/team", "ok", `${before!.displayName} is now ${role.data === "organizer" ? "an organizer" : "a member"}.`);
+  go(
+    "/organize/team",
+    "ok",
+    `${before!.displayName} is now ${role.data === "organizer" ? "an organizer" : "a member"}.`,
+  );
 }

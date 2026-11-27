@@ -129,7 +129,10 @@ export const entryMembers = pgTable(
     personId: text("person_id")
       .notNull()
       .references(() => people.id, { onDelete: "cascade" }),
-    roles: text("roles").array().notNull().default(sql`ARRAY[]::text[]`),
+    roles: text("roles")
+      .array()
+      .notNull()
+      .default(sql`ARRAY[]::text[]`),
     conflictApprovedBy: text("conflict_approved_by").references(() => users.id, { onDelete: "set null" }),
     /** Keeps teams in the order members were added (captain first). */
     createdAt: createdAt(),

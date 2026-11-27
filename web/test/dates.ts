@@ -16,7 +16,8 @@ export function datesFor(phase: Phase) {
     tallying: [-5, -4, -3, -2, -1, null],
     results: [-5, -4, -3, -2, -1, -0.5],
   };
-  const [announcedAt, submissionsOpenAt, submissionsCloseAt, votingOpenAt, votingCloseAt, resultsPublishedAt] =
-    offsets[phase].map((h) => (h === null ? null : at(h)));
+  const [announcedAt, submissionsOpenAt, submissionsCloseAt, votingOpenAt, votingCloseAt, resultsPublishedAt] = offsets[
+    phase
+  ].map((h) => (h === null ? null : at(h)));
   return { announcedAt, submissionsOpenAt, submissionsCloseAt, votingOpenAt, votingCloseAt, resultsPublishedAt };
 }

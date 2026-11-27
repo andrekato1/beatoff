@@ -39,10 +39,10 @@ export type VideoInfo = {
 export async function fetchVideoInfo(id: string): Promise<VideoInfo> {
   const watch = `https://www.youtube.com/watch?v=${id}`;
   try {
-    const res = await fetch(
-      `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(watch)}`,
-      { cache: "no-store", signal: AbortSignal.timeout(6000) },
-    );
+    const res = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(watch)}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(6000),
+    });
     if (res.ok) {
       const j = (await res.json()) as { title?: string; author_name?: string; thumbnail_url?: string };
       return {

@@ -144,8 +144,7 @@ export default async function EditionAdminPage({
             <fieldset className="fieldset">
               <legend>Schedule (all times UTC)</legend>
               <p className="hint muted small" style={{ marginTop: 0 }}>
-                Phases switch automatically at these times. Leave announcement empty to keep the edition a hidden
-                draft.
+                Phases switch automatically at these times. Leave announcement empty to keep the edition a hidden draft.
               </p>
               <div className="grid-2">
                 {(
@@ -176,7 +175,12 @@ export default async function EditionAdminPage({
             <div className="checks">
               {MEMBER_ROLES.map((r) => (
                 <label className="check" key={r}>
-                  <input type="checkbox" name="exemptRoles" value={r} defaultChecked={edition.exemptRoles.includes(r)} />
+                  <input
+                    type="checkbox"
+                    name="exemptRoles"
+                    value={r}
+                    defaultChecked={edition.exemptRoles.includes(r)}
+                  />
                   {r}
                 </label>
               ))}
@@ -210,7 +214,11 @@ export default async function EditionAdminPage({
               </p>
             ) : (
               <div key={c.id} className="row" style={{ alignItems: "end" }}>
-                <form className="row" style={{ flex: 1, alignItems: "end" }} action={updateCriterion.bind(null, id, c.id)}>
+                <form
+                  className="row"
+                  style={{ flex: 1, alignItems: "end" }}
+                  action={updateCriterion.bind(null, id, c.id)}
+                >
                   <div className="field" style={{ flex: "1 1 180px" }}>
                     <label htmlFor={`n-${c.id}`}>Name</label>
                     <input className="input" id={`n-${c.id}`} name="name" defaultValue={c.name} required />
@@ -322,12 +330,21 @@ export default async function EditionAdminPage({
                         <a href={watchUrl(e.youtubeId)} target="_blank" rel="noreferrer">
                           YouTube
                         </a>
-                        {!e.embeddable && <span className="tag tag-warn" style={{ marginLeft: 8 }}>Can’t embed</span>}
+                        {!e.embeddable && (
+                          <span className="tag tag-warn" style={{ marginLeft: 8 }}>
+                            Can’t embed
+                          </span>
+                        )}
                       </div>
                       <details style={{ marginTop: 6 }}>
                         <summary className="linklike small">Fix link</summary>
                         <form className="copy-row" style={{ marginTop: 8 }} action={fixEntryLink.bind(null, id, e.id)}>
-                          <input className="input" name="youtube" defaultValue={watchUrl(e.youtubeId)} aria-label="YouTube link" />
+                          <input
+                            className="input"
+                            name="youtube"
+                            defaultValue={watchUrl(e.youtubeId)}
+                            aria-label="YouTube link"
+                          />
                           <button className="btn btn-small" type="submit">
                             Save
                           </button>
@@ -340,12 +357,20 @@ export default async function EditionAdminPage({
                         <span>{e.teamName}</span>
                       </div>
                       <div className="muted small" style={{ marginTop: 4 }}>
-                        {e.members.map((m) => `${m.displayName}${m.roles.length ? ` (${m.roles.join(", ")})` : ""}`).join(", ")}
+                        {e.members
+                          .map((m) => `${m.displayName}${m.roles.length ? ` (${m.roles.join(", ")})` : ""}`)
+                          .join(", ")}
                       </div>
                     </td>
                     <td>
                       <form className="row" action={setEntryStatus.bind(null, id, e.id)}>
-                        <select className="select" name="status" defaultValue={e.status} aria-label={`Status of ${e.title}`} style={{ width: "auto" }}>
+                        <select
+                          className="select"
+                          name="status"
+                          defaultValue={e.status}
+                          aria-label={`Status of ${e.title}`}
+                          style={{ width: "auto" }}
+                        >
                           <option value="active">Active</option>
                           <option value="hidden">Hidden</option>
                           <option value="disqualified">Disqualified</option>
@@ -386,7 +411,12 @@ export default async function EditionAdminPage({
               </div>
               <div className="field">
                 <label htmlFor="a-members">Team, one person per line</label>
-                <textarea className="textarea" id="a-members" name="members" placeholder={"Kaede: guitar, arrangement\nRuu: vocals"} />
+                <textarea
+                  className="textarea"
+                  id="a-members"
+                  name="members"
+                  placeholder={"Kaede: guitar, arrangement\nRuu: vocals"}
+                />
                 <p className="hint">Added as name credits. Link them to Discord accounts later under People.</p>
               </div>
               <div className="field" style={{ maxWidth: 160 }}>

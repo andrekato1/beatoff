@@ -7,7 +7,13 @@ import { ResultsView } from "./ResultsView";
 
 afterEach(cleanup);
 
-const criterion = (id: string, name: string): Criterion => ({ id, editionId: "ed", name, description: "", position: 0 });
+const criterion = (id: string, name: string): Criterion => ({
+  id,
+  editionId: "ed",
+  name,
+  description: "",
+  position: 0,
+});
 const criteria = [criterion("c1", "Mix"), criterion("c2", "Vibe")];
 
 const member = (over: Partial<Member> = {}): Member => ({

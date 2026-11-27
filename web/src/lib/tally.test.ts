@@ -25,8 +25,19 @@ describe("tallyEdition", () => {
     const gone = await makeEntry(e.id, { teamName: "Gone", status: "disqualified" });
     const s = (entryId: string, criterionId: string, value: number) => ({ entryId, criterionId, value });
 
-    await makeBallot(e.id, (await makeUser()).id, [s(a.id, mix.id, 5), s(a.id, vibe.id, 4), s(b.id, mix.id, 3), s(b.id, vibe.id, 4), s(gone.id, mix.id, 5)]);
-    await makeBallot(e.id, (await makeUser()).id, [s(a.id, mix.id, 3), s(a.id, vibe.id, 4), s(b.id, mix.id, 3), s(b.id, vibe.id, 2)]);
+    await makeBallot(e.id, (await makeUser()).id, [
+      s(a.id, mix.id, 5),
+      s(a.id, vibe.id, 4),
+      s(b.id, mix.id, 3),
+      s(b.id, vibe.id, 4),
+      s(gone.id, mix.id, 5),
+    ]);
+    await makeBallot(e.id, (await makeUser()).id, [
+      s(a.id, mix.id, 3),
+      s(a.id, vibe.id, 4),
+      s(b.id, mix.id, 3),
+      s(b.id, vibe.id, 2),
+    ]);
     await makeBallot(e.id, (await makeUser()).id, [s(b.id, mix.id, 5), s(b.id, vibe.id, 5)], false);
     // Another edition's ballots don't count.
     const other = await makeEdition("tallying");

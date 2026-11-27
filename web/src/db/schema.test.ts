@@ -3,9 +3,7 @@ import { getTableName, is } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import * as schema from "./schema";
 
-const tables: PgTable[] = Object.values(schema as Record<string, unknown>).filter((v): v is PgTable =>
-  is(v, PgTable),
-);
+const tables: PgTable[] = Object.values(schema as Record<string, unknown>).filter((v): v is PgTable => is(v, PgTable));
 
 /** Every foreign key as "table.column -> target.column (on delete)". */
 function foreignKeys() {
@@ -77,7 +75,10 @@ describe("schema", () => {
       const { name, indexes } = getTableConfig(t);
       return indexes.filter((i) => i.config.unique).map((i) => `${name}:${i.config.name}`);
     });
-    expect(unique.sort()).toEqual(["ballots:ballots_edition_voter_idx", "entry_members:entry_members_entry_person_idx"]);
+    expect(unique.sort()).toEqual([
+      "ballots:ballots_edition_voter_idx",
+      "entry_members:entry_members_entry_person_idx",
+    ]);
   });
 
   it("keys scores, comments and results on their natural pairs", () => {

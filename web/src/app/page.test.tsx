@@ -10,7 +10,11 @@ const home = () => renderPage(HomePage());
 async function withWinners(editionId: string, ...titles: string[]) {
   const db = await testDb();
   for (const [i, title] of titles.entries()) {
-    const e = await makeEntry(editionId, { title, teamName: `${title} team`, youtubeId: `vid${i}xxxxxxx`.slice(0, 11) });
+    const e = await makeEntry(editionId, {
+      title,
+      teamName: `${title} team`,
+      youtubeId: `vid${i}xxxxxxx`.slice(0, 11),
+    });
     await db.insert(schema.results).values({ editionId, entryId: e.id, placement: 1, source: "manual" });
   }
 }
@@ -34,7 +38,11 @@ describe("HomePage", () => {
     expect(getByRole("heading", { level: 1 }).textContent).toBe("Night drive");
     expect(text).toContain("Make it moody.");
     expect(getByRole("timer").textContent).toContain(countdown);
-    expect(getAllByRole("link").filter((a) => a.className.startsWith("btn")).map((a) => a.textContent)).toEqual(actions);
+    expect(
+      getAllByRole("link")
+        .filter((a) => a.className.startsWith("btn"))
+        .map((a) => a.textContent),
+    ).toEqual(actions);
     expect(body.querySelector(".hero-edition span")!.className).toBe(
       phase === "submissions" || phase === "voting" ? "live-dot" : "tag",
     );
@@ -74,7 +82,11 @@ describe("HomePage", () => {
   });
 
   it("features a finished edition and lists it with the past ones", async () => {
-    const e = await makeEdition("results", { number: 5, theme: "Credits", resultsPublishedAt: new Date("2026-11-20T00:00:00Z") });
+    const e = await makeEdition("results", {
+      number: 5,
+      theme: "Credits",
+      resultsPublishedAt: new Date("2026-11-20T00:00:00Z"),
+    });
     await withWinners(e.id, "Song A", "Song B");
     const { getByRole, getAllByRole, queryByRole, body } = await home();
     expect(getByRole("link", { name: "See the results" }).getAttribute("href")).toBe(`/editions/${e.slug}/results`);
@@ -85,7 +97,9 @@ describe("HomePage", () => {
     expect(rows[0].querySelector(".edition-winner")!.textContent).toBe(
       "Won by Song A team with “Song A” and Song B team with “Song B”",
     );
-    expect(body.querySelector(".thumb img")!.getAttribute("src")).toBe("https://i.ytimg.com/vi/vid0xxxxxxx/hqdefault.jpg");
+    expect(body.querySelector(".thumb img")!.getAttribute("src")).toBe(
+      "https://i.ytimg.com/vi/vid0xxxxxxx/hqdefault.jpg",
+    );
   });
 
   it("lists the four newest past editions, without the live one", async () => {

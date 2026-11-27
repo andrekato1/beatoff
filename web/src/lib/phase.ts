@@ -1,13 +1,6 @@
 import { fromInputUtc } from "./format";
 
-export type Phase =
-  | "draft"
-  | "announced"
-  | "submissions"
-  | "review"
-  | "voting"
-  | "tallying"
-  | "results";
+export type Phase = "draft" | "announced" | "submissions" | "review" | "voting" | "tallying" | "results";
 
 export type PhaseDates = {
   announcedAt: Date | null;
@@ -34,15 +27,7 @@ export function getPhase(e: PhaseDates, now: Date = new Date()): Phase {
   return "announced";
 }
 
-export const PHASE_ORDER: Phase[] = [
-  "draft",
-  "announced",
-  "submissions",
-  "review",
-  "voting",
-  "tallying",
-  "results",
-];
+export const PHASE_ORDER: Phase[] = ["draft", "announced", "submissions", "review", "voting", "tallying", "results"];
 
 export function phaseAtLeast(phase: Phase, min: Phase) {
   return PHASE_ORDER.indexOf(phase) >= PHASE_ORDER.indexOf(min);

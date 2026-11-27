@@ -19,10 +19,7 @@ export type Conflict = {
   memberships: MembershipForConflict[];
 };
 
-export function findConflicts(
-  memberships: MembershipForConflict[],
-  exemptRoles: string[],
-): Conflict[] {
+export function findConflicts(memberships: MembershipForConflict[], exemptRoles: string[]): Conflict[] {
   const exempt = new Set(exemptRoles.map((r) => r.toLowerCase()));
   const byPerson = new Map<string, MembershipForConflict[]>();
   for (const m of memberships) {

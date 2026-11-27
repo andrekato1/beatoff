@@ -42,7 +42,10 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
               <form className="row" action={setSiteRole.bind(null, u.id)}>
                 <input type="hidden" name="role" value={u.siteRole === "organizer" ? "member" : "organizer"} />
                 {u.siteRole === "organizer" && <span className="tag tag-ok">organizer</span>}
-                <button className={u.siteRole === "organizer" ? "btn btn-small btn-danger" : "btn btn-small"} type="submit">
+                <button
+                  className={u.siteRole === "organizer" ? "btn btn-small btn-danger" : "btn btn-small"}
+                  type="submit"
+                >
                   {u.siteRole === "organizer" ? "Remove organizer" : "Make organizer"}
                 </button>
               </form>

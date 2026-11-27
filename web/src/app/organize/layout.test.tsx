@@ -6,7 +6,6 @@ import OrganizeLayout, { metadata as organizeMetadata } from "./layout";
 
 const page = <main>Page body</main>;
 
-
 describe("OrganizeLayout", () => {
   it("is for organizers only", async () => {
     expect(organizeMetadata.title.default).toBe("Organize");
@@ -22,6 +21,11 @@ describe("OrganizeLayout", () => {
 
     await signIn(await makeUser({ siteRole: "owner" }));
     const owner = await renderPage(OrganizeLayout({ children: page }));
-    expect(owner.getAllByRole("link").map((a) => a.textContent)).toEqual(["Editions", "People", "Organizers", "Audit log"]);
+    expect(owner.getAllByRole("link").map((a) => a.textContent)).toEqual([
+      "Editions",
+      "People",
+      "Organizers",
+      "Audit log",
+    ]);
   });
 });

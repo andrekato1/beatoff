@@ -77,15 +77,12 @@ export default async function SubmitPage({
       )}
 
       {open && !selected && <EntryForm slug={slug} />}
-      {selected && (
-        <EntryEditor slug={slug} entry={selected} open={open} userId={user.id} inviteToken={sp.invite} />
-      )}
+      {selected && <EntryEditor slug={slug} entry={selected} open={open} userId={user.id} inviteToken={sp.invite} />}
 
       {open && selected && (
         <p className="small muted" style={{ marginTop: 28 }}>
-          Playing on another team too? People can join more than one team only as{" "}
-          {edition.exemptRoles.join(" or ")}. Organizers check the rest.{" "}
-          <Link href="?new=1">Start another entry</Link>
+          Playing on another team too? People can join more than one team only as {edition.exemptRoles.join(" or ")}.
+          Organizers check the rest. <Link href="?new=1">Start another entry</Link>
         </p>
       )}
     </main>
@@ -114,12 +111,26 @@ function EntryFields({ entry }: { entry?: EntryWithTeam }) {
         </div>
         <div className="field">
           <label htmlFor="teamName">Team name</label>
-          <input className="input" id="teamName" name="teamName" required maxLength={80} defaultValue={entry?.teamName} />
+          <input
+            className="input"
+            id="teamName"
+            name="teamName"
+            required
+            maxLength={80}
+            defaultValue={entry?.teamName}
+          />
         </div>
       </div>
       <div className="field">
         <label htmlFor="description">Description</label>
-        <textarea className="textarea" id="description" name="description" required maxLength={2000} defaultValue={entry?.description} />
+        <textarea
+          className="textarea"
+          id="description"
+          name="description"
+          required
+          maxLength={2000}
+          defaultValue={entry?.description}
+        />
       </div>
       <div className="field">
         <label htmlFor="notes">Anything else? (optional)</label>
@@ -202,7 +213,11 @@ function EntryEditor({
             <summary className="linklike">Edit roles</summary>
             <div className="stack" style={{ marginTop: 14 }}>
               {entry.members.map((m) => (
-                <form key={m.membershipId} className="stack" action={setMemberRoles.bind(null, slug, entry.id, m.membershipId)}>
+                <form
+                  key={m.membershipId}
+                  className="stack"
+                  action={setMemberRoles.bind(null, slug, entry.id, m.membershipId)}
+                >
                   <RoleChecks legend={m.displayName} selected={m.roles} />
                   <button className="btn btn-small" type="submit">
                     Save roles for {m.displayName}
@@ -235,7 +250,14 @@ function EntryEditor({
               <p className="small muted" style={{ margin: 0 }}>
                 For people without a Discord account here. They can be linked later.
               </p>
-              <input className="input" name="name" placeholder="Their name" maxLength={60} required aria-label="Teammate's name" />
+              <input
+                className="input"
+                name="name"
+                placeholder="Their name"
+                maxLength={60}
+                required
+                aria-label="Teammate's name"
+              />
               <RoleChecks legend="Their roles" />
               <button className="btn btn-small" type="submit">
                 Add to team

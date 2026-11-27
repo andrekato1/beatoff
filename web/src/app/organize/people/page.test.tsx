@@ -38,7 +38,10 @@ describe("PeoplePage", () => {
 
     expect(getByRole("heading", { name: "Name-only credits (2)" })).toBeTruthy();
     expect(getByRole("heading", { name: "Discord accounts (2)" })).toBeTruthy();
-    expect(getAllByRole("textbox", { name: "Name" }).map((i) => (i as HTMLInputElement).value)).toEqual(["Another", "Guest"]);
+    expect(getAllByRole("textbox", { name: "Name" }).map((i) => (i as HTMLInputElement).value)).toEqual([
+      "Another",
+      "Guest",
+    ]);
     const counts = getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")]);
     expect(counts).toEqual([
       ["1 credit", `/people/${solo.id}`],

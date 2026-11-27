@@ -19,11 +19,19 @@ describe("AuditPage", () => {
     await audit(gone.id, "edition.update", "edition", "e1", { notes: "x".repeat(200) }, undefined);
     await db.delete(schema.users).where(eq(schema.users.id, gone.id));
     const [older, newer] = await db.select().from(schema.auditLog).orderBy(schema.auditLog.action);
-    await db.update(schema.auditLog).set({ at: new Date("2026-11-20T09:05:00Z") }).where(eq(schema.auditLog.id, older.id));
-    await db.update(schema.auditLog).set({ at: new Date("2026-11-21T10:30:00Z") }).where(eq(schema.auditLog.id, newer.id));
+    await db
+      .update(schema.auditLog)
+      .set({ at: new Date("2026-11-20T09:05:00Z") })
+      .where(eq(schema.auditLog.id, older.id));
+    await db
+      .update(schema.auditLog)
+      .set({ at: new Date("2026-11-21T10:30:00Z") })
+      .where(eq(schema.auditLog.id, newer.id));
 
     const { body } = await renderPage(AuditPage());
-    const rows = [...body.querySelectorAll("tbody tr")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent));
+    const rows = [...body.querySelectorAll("tbody tr")].map((tr) =>
+      [...tr.querySelectorAll("td")].map((td) => td.textContent),
+    );
     expect(rows[0].slice(0, 3)).toEqual(["21 Nov, 10:30 UTC", "Removed user", "edition.update"]);
     expect(rows[0][3]).toBe(`${JSON.stringify({ notes: "x".repeat(200) }).slice(0, 160)}…`);
     expect(rows[0][4]).toBe("");

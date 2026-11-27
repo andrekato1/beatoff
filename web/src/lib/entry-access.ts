@@ -30,6 +30,9 @@ export async function ensurePerson(user: User) {
   const db = await getDb();
   const [p] = await db.select().from(schema.people).where(eq(schema.people.userId, user.id));
   if (p) return p;
-  const [created] = await db.insert(schema.people).values({ displayName: user.displayName, userId: user.id }).returning();
+  const [created] = await db
+    .insert(schema.people)
+    .values({ displayName: user.displayName, userId: user.id })
+    .returning();
   return created;
 }

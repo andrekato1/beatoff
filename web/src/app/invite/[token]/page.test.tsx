@@ -1,4 +1,14 @@
-import { addMember, datesFor, makeEdition, makeEntry, makePerson, makeUser, schema, signIn, testDb } from "../../../../test/db";
+import {
+  addMember,
+  datesFor,
+  makeEdition,
+  makeEntry,
+  makePerson,
+  makeUser,
+  schema,
+  signIn,
+  testDb,
+} from "../../../../test/db";
 import { form } from "../../../../test/form";
 import { cookieJar, parseRedirect, redirectOf } from "../../../../test/next";
 import { formActions, renderPage } from "../../../../test/render";
@@ -24,7 +34,9 @@ async function invite(phase: Phase = "submissions", expiresInHours = 24) {
   const entry = await makeEntry(edition.id, { teamName: "The Band", title: "Our Song" });
   await addMember(entry.id, (await makePerson({ displayName: "Kaede" })).id);
   const token = `tok-${Math.random()}`;
-  await (await testDb())
+  await (
+    await testDb()
+  )
     .insert(schema.invites)
     .values({ token, entryId: entry.id, expiresAt: new Date(Date.now() + expiresInHours * 3600 * 1000) });
   return { edition, entry, token };
@@ -32,7 +44,9 @@ async function invite(phase: Phase = "submissions", expiresInHours = 24) {
 
 /** The team's members as [name, roles], in the order they joined. */
 async function team(entryId: string) {
-  const rows = await (await testDb())
+  const rows = await (
+    await testDb()
+  )
     .select({ name: schema.people.displayName, roles: schema.entryMembers.roles })
     .from(schema.entryMembers)
     .innerJoin(schema.people, eq(schema.people.id, schema.entryMembers.personId))

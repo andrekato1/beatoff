@@ -3,7 +3,8 @@ import { renderPage } from "../../../test/render";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SignInPage, { metadata } from "./page";
 
-const signin = (q: { next?: string; error?: string } = {}) => renderPage(SignInPage({ searchParams: Promise.resolve(q) }));
+const signin = (q: { next?: string; error?: string } = {}) =>
+  renderPage(SignInPage({ searchParams: Promise.resolve(q) }));
 
 beforeEach(() => {
   vi.stubEnv("DISCORD_CLIENT_ID", "cid");
@@ -24,7 +25,9 @@ describe("SignInPage", () => {
     );
     expect(body.querySelector(".notice")).toBeNull();
     expect(queryByRole("heading", { name: "Development sign-in" })).toBeNull();
-    expect((await signin({ next: "//evil.example" })).getByRole("link").getAttribute("href")).toBe("/auth/discord?next=%2F");
+    expect((await signin({ next: "//evil.example" })).getByRole("link").getAttribute("href")).toBe(
+      "/auth/discord?next=%2F",
+    );
   });
 
   it.each([
@@ -69,7 +72,9 @@ describe("SignInPage", () => {
       "Mioorganizer",
       "Newcomermember, not in the server",
     ]);
-    expect(getAllByRole("link", { name: "Sign in" })[0].getAttribute("href")).toBe(`/auth/dev?user=${mio.id}&next=%2Forganize`);
+    expect(getAllByRole("link", { name: "Sign in" })[0].getAttribute("href")).toBe(
+      `/auth/dev?user=${mio.id}&next=%2Forganize`,
+    );
   });
 
   it("hides development sign-in when nobody exists yet", async () => {

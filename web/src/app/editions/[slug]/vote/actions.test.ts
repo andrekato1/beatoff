@@ -142,7 +142,12 @@ describe("submitBallot", () => {
   it("ignores other voters' ballots", async () => {
     const { edition, slug, a, b, c1, c2 } = await setup();
     const s = (entryId: string, criterionId: string) => ({ entryId, criterionId, value: 3 });
-    await makeBallot(edition.id, (await makeUser()).id, [s(a.id, c1.id), s(a.id, c2.id), s(b.id, c1.id), s(b.id, c2.id)]);
+    await makeBallot(edition.id, (await makeUser()).id, [
+      s(a.id, c1.id),
+      s(a.id, c2.id),
+      s(b.id, c1.id),
+      s(b.id, c2.id),
+    ]);
     expect(await submitBallot(slug)).toEqual({ ok: false, error: "Score every entry first." });
   });
 });
