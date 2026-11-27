@@ -1,0 +1,37 @@
+name: Main watch
+
+# GitHub Free doesn't enforce rulesets on private repos, so nothing on GitHub stops a direct push to main.
+# After every push to main, this opens an issue if the push skipped the rules: a force-push, a commit
+# that didn't come from a pull request, or a PR merged without an approval or with failing checks.
+# The logic and its tests are in .github/scripts/main-watch*.mjs.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  issues: write
+
+jobs:
+  main-watch:
+    name: main-watch
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check the push followed the rules
+        run: node .github/scripts/main-watch.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # Match the team's rule in CLAUDE.md and the planned ruleset in infra/state.json.
+          REQUIRED_APPROVALS: "1"

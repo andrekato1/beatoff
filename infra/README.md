@@ -14,7 +14,7 @@ The steps for Discord, Neon and Vercel are in [web/README.md → Going live](../
 
 Do this once, as the repository owner.
 
-1. **Create the repository** on GitHub. Don't add a README or .gitignore. Then push this repo to it:
+1. **Create the repository** on GitHub, **private**, under the owner's personal account (Vercel Hobby can't deploy private repos owned by an organization). Don't add a README or .gitignore. Then push this repo to it:
 
    ```powershell
    git remote add origin https://github.com/<owner>/<repo>.git
@@ -26,17 +26,22 @@ Do this once, as the repository owner.
 
 2. **Add collaborators** under Settings → Collaborators. Give your friends the **Write** role. Only the owner should have Admin.
 
-3. **Protect `main` with a ruleset** under Settings → Rules → Rulesets → New branch ruleset:
+3. **Rules on `main`.** The repo is private on GitHub Free, and GitHub only enforces rulesets on private repos from GitHub Pro up. So on our plan, nothing on GitHub's side stops a direct push, a force-push or an unreviewed merge. The rules hold by agreement, with three backstops:
+   - The Claude hook (`.claude/hooks/guard-main.mjs`) stops Claude from committing on `main` or pushing to it.
+   - CI marks a PR with a red cross when `checks` or `pr-title` fail.
+   - The **main watch** workflow (`.github/workflows/main-watch.yml`) runs after every push to `main`. If the push was a force-push, didn't come from a merged PR, or merged a PR without 1 approval or with failing checks, it opens an issue and fails. It needs no setup.
+
+   If the repo ever moves to GitHub Pro or goes public, protect `main` with a ruleset under Settings → Rules → Rulesets → New branch ruleset, and record it in `state.json`:
    - **Name:** `main`. **Enforcement:** Active. **Target:** the default branch.
    - Turn on **Restrict deletions** and **Block force pushes**.
    - Turn on **Require a pull request before merging**. Set required approvals to 1 and turn on **Dismiss stale pull request approvals when new commits are pushed**.
    - Turn on **Require status checks to pass** and **Require branches to be up to date before merging**. Add the checks `checks` and `pr-title` (they show up after CI has run once on a PR).
    - Leave the bypass list empty so the rules apply to the owner too.
 
-   > **Private repos need GitHub Pro.** On GitHub Free, rulesets are only enforced on public repositories. If the repo is private and the owner is on Free, the ruleset saves but isn't enforced. The Claude hook and CLAUDE.md rules still apply, but nothing on GitHub's side stops a direct push.
-
 4. **Merge settings** under Settings → General → Pull Requests: allow **squash merging** only, and set its default commit message to **Pull request title and description**. That way the tagged PR title becomes the commit on `main`. Also turn on **Automatically delete head branches**.
 
-5. **Connect Vercel** (step 5 of Going live). Vercel then deploys `main` to production and posts a preview URL on every PR.
+5. **Connect Vercel** (step 5 of Going live). Vercel then deploys `main` to production and posts a preview URL on PRs.
 
-Then record the repository, visibility, ruleset and collaborators in `state.json`.
+   > **Test teammates' deploys first.** Vercel's docs say Hobby's rule that the commit author must own the account doesn't apply to collaborators on a personal account's repo, but community threads report blocks. Open one PR from a teammate and check that it gets a preview. See the Gotchas in [project memory](../docs/project-memory.md).
+
+Then record the repository, visibility and collaborators in `state.json`.
