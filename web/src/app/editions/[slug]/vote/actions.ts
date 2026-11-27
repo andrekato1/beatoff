@@ -18,6 +18,7 @@ async function context(slug: string) {
   return { user, ...ctx };
 }
 
+/** Saves one 0–5 score for an entry and criterion on the voter's ballot. */
 export async function saveScore(slug: string, entryId: string, criterionId: string, value: number): Promise<Result> {
   const c = await context(slug);
   if ("error" in c) return { ok: false, error: c.error! };
@@ -38,6 +39,7 @@ export async function saveScore(slug: string, entryId: string, criterionId: stri
   return { ok: true };
 }
 
+/** Saves the voter's comment on an entry, or deletes it when the text is empty. */
 export async function saveComment(slug: string, entryId: string, body: string, anonymous: boolean): Promise<Result> {
   const c = await context(slug);
   if ("error" in c) return { ok: false, error: c.error! };
@@ -62,6 +64,7 @@ export async function saveComment(slug: string, entryId: string, body: string, a
   return { ok: true };
 }
 
+/** Submits the ballot once every scorable entry has a score on every criterion. */
 export async function submitBallot(slug: string): Promise<Result> {
   const c = await context(slug);
   if ("error" in c) return { ok: false, error: c.error! };

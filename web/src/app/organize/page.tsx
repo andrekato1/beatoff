@@ -4,7 +4,11 @@ import { PHASE_LABEL } from "@/lib/phase";
 import { Flash } from "@/components/Flash";
 import { createEdition } from "./actions";
 
-export default async function OrganizePage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
+export default async function OrganizePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string; error?: string }>;
+}) {
   const sp = await searchParams;
   const editions = await listEditions();
   const nextNumber = (editions[0]?.number ?? 0) + 1;
@@ -57,7 +61,15 @@ export default async function OrganizePage({ searchParams }: { searchParams: Pro
           <div className="grid-2">
             <div className="field">
               <label htmlFor="number">Number</label>
-              <input className="input" id="number" name="number" type="number" min={1} defaultValue={nextNumber} required />
+              <input
+                className="input"
+                id="number"
+                name="number"
+                type="number"
+                min={1}
+                defaultValue={nextNumber}
+                required
+              />
             </div>
             <div className="field">
               <label htmlFor="theme">Theme</label>

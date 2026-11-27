@@ -21,7 +21,15 @@ const entries = [
     embeddable: true,
     members: [{ displayName: "Kaede", discordId: null, avatar: null, userId: null }],
   },
-  { id: "b", title: "Song B", teamName: "Team B", description: "", youtubeId: "aqz-KE-bpKQ", embeddable: false, members: [] },
+  {
+    id: "b",
+    title: "Song B",
+    teamName: "Team B",
+    description: "",
+    youtubeId: "aqz-KE-bpKQ",
+    embeddable: false,
+    members: [],
+  },
 ];
 const criteria = [
   { id: "c1", name: "Mix", description: "How it sounds" },
@@ -73,7 +81,11 @@ describe("Ballot", () => {
     ballot();
     expect(progress()).toBe("0 of 4");
     expect(status()).toBe("Your scores save as you go.");
-    expect(screen.getAllByRole("button", { name: /Score everything to submit|Submit ballot/ }).every((b) => (b as HTMLButtonElement).disabled)).toBe(true);
+    expect(
+      screen
+        .getAllByRole("button", { name: /Score everything to submit|Submit ballot/ })
+        .every((b) => (b as HTMLButtonElement).disabled),
+    ).toBe(true);
     expect(screen.getByText("4 scores to go.")).toBeTruthy();
 
     const a = entry("Song A");

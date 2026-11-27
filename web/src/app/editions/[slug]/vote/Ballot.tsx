@@ -16,6 +16,7 @@ type BallotEntry = {
 };
 type Criterion = { id: string; name: string; description: string };
 
+/** The voter's ballot: scores and comments save as they change, then the ballot is submitted. */
 export function Ballot({
   slug,
   entries,
@@ -34,7 +35,9 @@ export function Ballot({
   const [scores, setScores] = useState(initialScores);
   const [comments, setComments] = useState(initialComments);
   const [submitted, setSubmitted] = useState(initiallySubmitted);
-  const [status, setStatus] = useState<string>(initiallySubmitted ? "Your ballot is in." : "Your scores save as you go.");
+  const [status, setStatus] = useState<string>(
+    initiallySubmitted ? "Your ballot is in." : "Your scores save as you go.",
+  );
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
@@ -59,7 +62,10 @@ export function Ballot({
     setScores((s) => ({ ...s, [`${entryId}|${criterionId}`]: value }));
     setStatus("Saving…");
     startTransition(async () => {
-      report(await saveScore(slug, entryId, criterionId, value), submitted ? "Saved. Your ballot is updated." : "Saved.");
+      report(
+        await saveScore(slug, entryId, criterionId, value),
+        submitted ? "Saved. Your ballot is updated." : "Saved.",
+      );
     });
   }
 
@@ -180,9 +186,7 @@ export function Ballot({
 
       {!submitted && (
         <div className="spread" style={{ padding: "28px 0" }}>
-          <span className="muted small">
-            {complete ? "Everything’s scored." : `${total - done} scores to go.`}
-          </span>
+          <span className="muted small">{complete ? "Everything’s scored." : `${total - done} scores to go.`}</span>
           <button className="btn btn-primary" type="button" disabled={!complete || pending} onClick={submit}>
             Submit ballot
           </button>

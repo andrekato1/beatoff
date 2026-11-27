@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+/** A read-only field with a button that copies its value. */
 export function CopyField({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
   return (

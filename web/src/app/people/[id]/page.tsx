@@ -21,7 +21,12 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
     <main className="page wrap">
       <div className="profile-head">
         <Avatar
-          person={{ displayName: person.displayName, discordId: user?.discordId, avatar: user?.avatar, userId: person.userId }}
+          person={{
+            displayName: person.displayName,
+            discordId: user?.discordId,
+            avatar: user?.avatar,
+            userId: person.userId,
+          }}
           size={160}
         />
         <div>

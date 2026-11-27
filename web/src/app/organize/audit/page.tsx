@@ -4,7 +4,8 @@ import { getDb, schema } from "@/db";
 export const metadata = { title: "Audit log" };
 
 const fmt = (d: Date) =>
-  d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC";
+  d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) +
+  " UTC";
 
 function summarize(v: unknown) {
   if (v === null || v === undefined) return "";

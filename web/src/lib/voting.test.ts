@@ -1,4 +1,14 @@
-import { addMember, makeBallot, makeCriterion, makeEdition, makeEntry, makePerson, makeUser, schema, testDb } from "../../test/db";
+import {
+  addMember,
+  makeBallot,
+  makeCriterion,
+  makeEdition,
+  makeEntry,
+  makePerson,
+  makeUser,
+  schema,
+  testDb,
+} from "@test/db";
 import { describe, expect, it } from "vitest";
 import { getBallot, getOrCreateBallot, loadVotingContext, votingBlocker } from "./voting";
 

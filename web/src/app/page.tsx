@@ -75,7 +75,14 @@ export default async function HomePage() {
   );
 }
 
-const thumbStyle = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", zIndex: 1 } as const;
+const thumbStyle = {
+  position: "absolute",
+  inset: 0,
+  width: "100%",
+  height: "100%",
+  objectFit: "cover",
+  zIndex: 1,
+} as const;
 
 async function Hero({ edition: e }: { edition: EditionWithPhase }) {
   const entries = e.phase === "submissions" ? await getEditionEntries(e.id) : [];
@@ -84,8 +91,7 @@ async function Hero({ edition: e }: { edition: EditionWithPhase }) {
   return (
     <section className="hero wrap" aria-labelledby="theme">
       <p className="hero-edition">
-        Beatoff #{e.number}{" "}
-        <span className={live ? "live-dot" : "tag"}>{PHASE_LABEL[e.phase]}</span>
+        Beatoff #{e.number} <span className={live ? "live-dot" : "tag"}>{PHASE_LABEL[e.phase]}</span>
       </p>
       <h1 className="hero-theme" id="theme">
         {e.theme}
@@ -93,10 +99,16 @@ async function Hero({ edition: e }: { edition: EditionWithPhase }) {
       {e.description && <p className="hero-brief">{e.description}</p>}
 
       {e.phase === "announced" && e.submissionsOpenAt && (
-        <Countdown to={e.submissionsOpenAt.toISOString()} label={`Submissions open on ${formatDate(e.submissionsOpenAt, true)}`} />
+        <Countdown
+          to={e.submissionsOpenAt.toISOString()}
+          label={`Submissions open on ${formatDate(e.submissionsOpenAt, true)}`}
+        />
       )}
       {e.phase === "submissions" && e.submissionsCloseAt && (
-        <Countdown to={e.submissionsCloseAt.toISOString()} label={`Submissions close on ${formatDate(e.submissionsCloseAt, true)}`} />
+        <Countdown
+          to={e.submissionsCloseAt.toISOString()}
+          label={`Submissions close on ${formatDate(e.submissionsCloseAt, true)}`}
+        />
       )}
       {e.phase === "review" && e.votingOpenAt && (
         <Countdown to={e.votingOpenAt.toISOString()} label={`Voting opens on ${formatDate(e.votingOpenAt, true)}`} />
@@ -141,7 +153,9 @@ async function Hero({ edition: e }: { edition: EditionWithPhase }) {
           Entries go public when submissions close.
         </p>
       )}
-      {e.phase === "tallying" && <p className="hero-note">Voting is closed. The organizers are getting the results ready.</p>}
+      {e.phase === "tallying" && (
+        <p className="hero-note">Voting is closed. The organizers are getting the results ready.</p>
+      )}
     </section>
   );
 }

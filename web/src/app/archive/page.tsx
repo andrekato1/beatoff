@@ -29,7 +29,14 @@ export default async function ArchivePage() {
                         src={thumbnailUrl(winners[0].youtubeId)}
                         alt=""
                         loading="lazy"
-                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", zIndex: 1 }}
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                          zIndex: 1,
+                        }}
                       />
                     )}
                     <span className="thumb-play" />

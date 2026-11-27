@@ -3,7 +3,7 @@ import { asc, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { Avatar } from "@/components/Avatar";
 import { Flash } from "@/components/Flash";
-import { mergePeople, renamePerson } from "../actions";
+import { mergePeople, renamePerson } from "@/app/organize/actions";
 
 export const metadata = { title: "People" };
 
@@ -18,7 +18,10 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       discordId: schema.users.discordId,
       avatar: schema.users.avatar,
       username: schema.users.username,
-      credits: sql<number>`(select count(*) from ${schema.entryMembers} where ${schema.entryMembers.personId} = ${schema.people.id})`.mapWith(Number),
+      credits:
+        sql<number>`(select count(*) from ${schema.entryMembers} where ${schema.entryMembers.personId} = ${schema.people.id})`.mapWith(
+          Number,
+        ),
     })
     .from(schema.people)
     .leftJoin(schema.users, eq(schema.users.id, schema.people.userId))
@@ -93,7 +96,13 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
             <li key={p.id}>
               <Avatar person={p} />
               <form className="row who" action={renamePerson.bind(null, p.id)}>
-                <input className="input" name="name" defaultValue={p.displayName} aria-label="Name" style={{ maxWidth: 260 }} />
+                <input
+                  className="input"
+                  name="name"
+                  defaultValue={p.displayName}
+                  aria-label="Name"
+                  style={{ maxWidth: 260 }}
+                />
                 <button className="btn btn-small" type="submit">
                   Rename
                 </button>

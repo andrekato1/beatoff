@@ -39,7 +39,9 @@ const next = () => ++seq;
 /** Inserts a guild-member user with a unique numeric Discord ID. */
 export async function makeUser(over: Partial<typeof schema.users.$inferInsert> = {}) {
   const n = next();
-  const [u] = await (await testDb())
+  const [u] = await (
+    await testDb()
+  )
     .insert(schema.users)
     .values({
       discordId: String(100000000000000000n + BigInt(n)),
@@ -54,7 +56,9 @@ export async function makeUser(over: Partial<typeof schema.users.$inferInsert> =
 
 /** Inserts a person credit, optionally linked to a user. */
 export async function makePerson(over: Partial<typeof schema.people.$inferInsert> = {}) {
-  const [p] = await (await testDb())
+  const [p] = await (
+    await testDb()
+  )
     .insert(schema.people)
     .values({ displayName: `Person ${next()}`, ...over })
     .returning();
@@ -67,7 +71,9 @@ export async function makeEdition(
   over: Partial<typeof schema.editions.$inferInsert> = {},
 ) {
   const n = next();
-  const [e] = await (await testDb())
+  const [e] = await (
+    await testDb()
+  )
     .insert(schema.editions)
     .values({ number: n, slug: `beatoff-${n}`, theme: `Theme ${n}`, ...datesFor(phase), ...over })
     .returning();
@@ -76,7 +82,9 @@ export async function makeEdition(
 
 /** Inserts a criterion. */
 export async function makeCriterion(editionId: string, over: Partial<typeof schema.criteria.$inferInsert> = {}) {
-  const [c] = await (await testDb())
+  const [c] = await (
+    await testDb()
+  )
     .insert(schema.criteria)
     .values({ editionId, name: `Criterion ${next()}`, ...over })
     .returning();
@@ -86,7 +94,9 @@ export async function makeCriterion(editionId: string, over: Partial<typeof sche
 /** Inserts an active entry. */
 export async function makeEntry(editionId: string, over: Partial<typeof schema.entries.$inferInsert> = {}) {
   const n = next();
-  const [e] = await (await testDb())
+  const [e] = await (
+    await testDb()
+  )
     .insert(schema.entries)
     .values({ editionId, teamName: `Team ${n}`, title: `Song ${n}`, youtubeId: "dQw4w9WgXcQ", ...over })
     .returning();
@@ -99,7 +109,9 @@ export async function addMember(
   personId: string,
   over: Partial<typeof schema.entryMembers.$inferInsert> = {},
 ) {
-  const [m] = await (await testDb())
+  const [m] = await (
+    await testDb()
+  )
     .insert(schema.entryMembers)
     .values({ entryId, personId, ...over })
     .returning();

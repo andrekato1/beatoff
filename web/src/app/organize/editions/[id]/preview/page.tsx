@@ -17,8 +17,8 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   return (
     <>
       <p className="notice">
-        Preview from {voterCount} submitted {voterCount === 1 ? "ballot" : "ballots"}. Nothing here is public until you publish.{" "}
-        <Link href={`/organize/editions/${id}#results`}>Back to the edition</Link>
+        Preview from {voterCount} submitted {voterCount === 1 ? "ballot" : "ballots"}. Nothing here is public until you
+        publish. <Link href={`/organize/editions/${id}#results`}>Back to the edition</Link>
       </p>
       <ResultsView
         edition={{ ...edition, resultsPublishedAt: null }}

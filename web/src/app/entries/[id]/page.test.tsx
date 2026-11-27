@@ -9,9 +9,9 @@ import {
   schema,
   signIn,
   testDb,
-} from "../../../../test/db";
-import { NotFoundError } from "../../../../test/next";
-import { renderPage } from "../../../../test/render";
+} from "@test/db";
+import { NotFoundError } from "@test/next";
+import { renderPage } from "@test/render";
 import { describe, expect, it, vi } from "vitest";
 import { getEditionById } from "@/lib/data";
 import EntryPage, { generateMetadata } from "./page";
@@ -84,7 +84,10 @@ describe("EntryPage", () => {
     expect(getByRole("link", { name: "Watch on YouTube (Band Channel)" }).getAttribute("href")).toBe(
       "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
     );
-    expect([...body.querySelectorAll(".sr-member")].map((m) => m.textContent)).toEqual(["Kaede (guitar, vocals)", "Ruu"]);
+    expect([...body.querySelectorAll(".sr-member")].map((m) => m.textContent)).toEqual([
+      "Kaede (guitar, vocals)",
+      "Ruu",
+    ]);
     expect(getByRole("link", { name: "Kaede" }).getAttribute("href")).toBe(`/people/${p.id}`);
     expect([...body.querySelectorAll(".prose")].map((m) => m.textContent)).toEqual(["About it", "Thanks"]);
     expect(getByRole("heading", { name: "From the team" })).toBeTruthy();
@@ -124,7 +127,11 @@ describe("EntryPage", () => {
     const { body, getByRole } = await entryPage(e.id);
     expect(body.querySelector(".tag-ok")!.textContent).toBe("2nd place");
     expect(getByRole("heading", { name: "Scores" })).toBeTruthy();
-    expect([...body.querySelectorAll("tbody tr")].map((tr) => tr.textContent)).toEqual(["Mix4.00", "Vibe–", "Overall3.50"]);
+    expect([...body.querySelectorAll("tbody tr")].map((tr) => tr.textContent)).toEqual([
+      "Mix4.00",
+      "Vibe–",
+      "Overall3.50",
+    ]);
     expect([...body.querySelectorAll("blockquote")].map((q) => q.textContent)).toEqual(
       expect.arrayContaining(["NiceMio", "WowAnonymous"]),
     );
@@ -135,7 +142,9 @@ describe("EntryPage", () => {
     const edition = await makeEdition("results");
     const ranked = await makeEntry(edition.id);
     const unranked = await makeEntry(edition.id);
-    await db.insert(schema.results).values({ editionId: edition.id, entryId: ranked.id, placement: 1, source: "manual" });
+    await db
+      .insert(schema.results)
+      .values({ editionId: edition.id, entryId: ranked.id, placement: 1, source: "manual" });
 
     const r = await entryPage(ranked.id);
     expect(r.body.querySelector(".tag-ok")!.textContent).toBe("1st place");

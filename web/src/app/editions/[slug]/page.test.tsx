@@ -1,6 +1,6 @@
-import { addMember, makeCriterion, makeEdition, makeEntry, makePerson, makeUser, signIn } from "../../../../test/db";
-import { NotFoundError } from "../../../../test/next";
-import { renderPage } from "../../../../test/render";
+import { addMember, makeCriterion, makeEdition, makeEntry, makePerson, makeUser, signIn } from "@test/db";
+import { NotFoundError } from "@test/next";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import type { Phase } from "@/lib/phase";
 import EditionPage, { generateMetadata } from "./page";
@@ -8,7 +8,10 @@ import EditionPage, { generateMetadata } from "./page";
 const params = (slug: string) => ({ params: Promise.resolve({ slug }) });
 const editionPage = (slug: string) => renderPage(EditionPage(params(slug)));
 const actions = async (slug: string) =>
-  (await editionPage(slug)).queryAllByRole("link").filter((a) => a.className.includes("btn")).map((a) => a.textContent);
+  (await editionPage(slug))
+    .queryAllByRole("link")
+    .filter((a) => a.className.includes("btn"))
+    .map((a) => a.textContent);
 
 describe("EditionPage", () => {
   it("is titled with the number and theme", async () => {
@@ -50,7 +53,10 @@ describe("EditionPage", () => {
     expect(body.querySelector(".timeline")).toBeTruthy();
     expect(getByRole("heading", { name: "Rules" })).toBeTruthy();
     expect(text).toContain("Be nice.");
-    expect([...body.querySelectorAll("ul.prose li")].map((li) => li.textContent)).toEqual(["Mix: How it sounds", "Vibe"]);
+    expect([...body.querySelectorAll("ul.prose li")].map((li) => li.textContent)).toEqual([
+      "Mix: How it sounds",
+      "Vibe",
+    ]);
     expect(text).toContain("Entries go public when voting opens.");
   });
 

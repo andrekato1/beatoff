@@ -1,4 +1,4 @@
-import { schema, testDb } from "../../../../test/db";
+import { schema, testDb } from "@test/db";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_COOKIE } from "@/lib/auth";
@@ -70,7 +70,10 @@ describe("GET /auth/callback", () => {
   it("signs the user in and returns them where they were going", async () => {
     vi.stubEnv("APP_URL", "https://beatoff.example");
     const fetchMock = stubDiscord();
-    const res = await callback("code=c1&state=s1", { beatoff_oauth_state: "s1", beatoff_oauth_next: "/editions/x/vote" });
+    const res = await callback("code=c1&state=s1", {
+      beatoff_oauth_state: "s1",
+      beatoff_oauth_next: "/editions/x/vote",
+    });
 
     expect(res.status).toBe(307);
     expect(res.headers.get("location")).toBe("http://localhost:3000/editions/x/vote");
@@ -92,7 +95,13 @@ describe("GET /auth/callback", () => {
     // No server configured: no membership check, and everyone counts as a member.
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(await users()).toEqual([
-      expect.objectContaining({ discordId: "42", username: "kaede", displayName: "Kaede", avatar: "a_hash", isGuildMember: true }),
+      expect.objectContaining({
+        discordId: "42",
+        username: "kaede",
+        displayName: "Kaede",
+        avatar: "a_hash",
+        isGuildMember: true,
+      }),
     ]);
     expect(await (await testDb()).select().from(schema.sessions)).toHaveLength(1);
   });

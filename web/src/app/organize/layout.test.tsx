@@ -1,11 +1,10 @@
-import { makeUser, signIn } from "../../../test/db";
-import { redirectOf } from "../../../test/next";
-import { renderPage } from "../../../test/render";
+import { makeUser, signIn } from "@test/db";
+import { redirectOf } from "@test/next";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import OrganizeLayout, { metadata as organizeMetadata } from "./layout";
 
 const page = <main>Page body</main>;
-
 
 describe("OrganizeLayout", () => {
   it("is for organizers only", async () => {
@@ -22,6 +21,11 @@ describe("OrganizeLayout", () => {
 
     await signIn(await makeUser({ siteRole: "owner" }));
     const owner = await renderPage(OrganizeLayout({ children: page }));
-    expect(owner.getAllByRole("link").map((a) => a.textContent)).toEqual(["Editions", "People", "Organizers", "Audit log"]);
+    expect(owner.getAllByRole("link").map((a) => a.textContent)).toEqual([
+      "Editions",
+      "People",
+      "Organizers",
+      "Audit log",
+    ]);
   });
 });

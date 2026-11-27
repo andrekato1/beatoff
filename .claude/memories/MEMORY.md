@@ -61,6 +61,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [decision-openspec-workflow.md](decision-openspec-workflow.md): Every behaviour change goes through OpenSpec; CLI pinned to v2.2.0
 - [decision-memory-in-repo.md](decision-memory-in-repo.md): Claude's memory is one file per entry in .claude/memories, never per-machine
 - [decision-commit-tag-meanings.md](decision-commit-tag-meanings.md): DOCS covers docs and the dev harness; INFRA is only for the infrastructure the app runs on
+- [decision-lint-enforces-conventions.md](decision-lint-enforces-conventions.md): Prettier (width 120) and ESLint rules check the code conventions in CI, not just CLAUDE.md prose
 
 ## Plans
 
@@ -85,6 +86,8 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [gap-esbuild-scripts-and-font-warning.md](gap-esbuild-scripts-and-font-warning.md): esbuild's install scripts don't run, and the build warns about a font
 - [gap-feature-docs-not-written.md](gap-feature-docs-not-written.md): Most feature pages in docs/ aren't written yet; only Discord sign-in has one
 - [gap-db-tests-time-out-under-load.md](gap-db-tests-time-out-under-load.md): Database tests time out when the machine is busy; the suite passes with fewer workers
+- [gap-conventions-prose-only.md](gap-conventions-prose-only.md): Some CLAUDE.md conventions are prose only; the server action pattern and user-facing text matter most
+- [gap-local-migrate-hangs.md](gap-local-migrate-hangs.md): npm run db:migrate on local PGlite prints "Migrations applied." but never exits
 
 ## Claude's mistakes
 

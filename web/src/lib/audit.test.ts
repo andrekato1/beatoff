@@ -1,4 +1,4 @@
-import { auditRows, makeUser } from "../../test/db";
+import { auditRows, makeUser } from "@test/db";
 import { describe, expect, it } from "vitest";
 import { audit } from "./audit";
 

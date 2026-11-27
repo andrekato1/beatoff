@@ -1,5 +1,5 @@
-import { addMember, makeEdition, makeEntry, makePerson, makeUser, schema, testDb } from "../../test/db";
-import { parseRedirect, redirectOf } from "../../test/next";
+import { addMember, makeEdition, makeEntry, makePerson, makeUser, schema, testDb } from "@test/db";
+import { parseRedirect, redirectOf } from "@test/next";
 import { describe, expect, it, vi } from "vitest";
 import { getEditionById } from "./data";
 import { ensurePerson, loadEditableEntry } from "./entry-access";

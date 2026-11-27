@@ -1,6 +1,6 @@
-import { addMember, makeEdition, makeEntry, makePerson, makeUser, signIn } from "../../../../../test/db";
-import { NotFoundError, parseRedirect, redirectOf } from "../../../../../test/next";
-import { renderPage } from "../../../../../test/render";
+import { addMember, makeEdition, makeEntry, makePerson, makeUser, signIn } from "@test/db";
+import { NotFoundError, parseRedirect, redirectOf } from "@test/next";
+import { renderPage } from "@test/render";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Phase } from "@/lib/phase";
 import SubmitPage, { metadata } from "./page";
@@ -51,7 +51,11 @@ describe("SubmitPage", () => {
 
   it("offers the entry form while submissions are open", async () => {
     await signIn(await makeUser());
-    const e = await makeEdition("submissions", { number: 7, theme: "Rain", submissionsCloseAt: new Date("2099-01-02T18:00:00Z") });
+    const e = await makeEdition("submissions", {
+      number: 7,
+      theme: "Rain",
+      submissionsCloseAt: new Date("2099-01-02T18:00:00Z"),
+    });
     const { getByRole, body, text } = await submitPage(e.slug, { error: "Add the song title." });
     expect(getByRole("link", { name: "Beatoff #7" }).getAttribute("href")).toBe(`/editions/${e.slug}`);
     expect(getByRole("heading", { level: 1 }).textContent).toBe("Submit your entry");
@@ -84,7 +88,9 @@ describe("SubmitPage", () => {
     await addMember(entry.id, (await makePerson({ userId: mate.id, displayName: "Ruu" })).id);
     await addMember(entry.id, (await makePerson({ displayName: "Guest" })).id, { roles: ["vocals", "keys"] });
 
-    const { getByRole, getAllByRole, queryByRole, body, text } = await submitPage(edition.slug, { ok: "Changes saved." });
+    const { getByRole, getAllByRole, queryByRole, body, text } = await submitPage(edition.slug, {
+      ok: "Changes saved.",
+    });
     expect(getByRole("heading", { level: 1 }).textContent).toBe("Your entry");
     expect(getByRole("status").textContent).toBe("Changes saved.");
     expect([...body.querySelectorAll(".who")].map((w) => w.textContent)).toEqual([
@@ -123,14 +129,20 @@ describe("SubmitPage", () => {
 
     vi.stubEnv("APP_URL", "https://beatoff.example/");
     expect(
-      ((await submitPage(edition.slug, { invite: "tok123" })).getByRole("textbox", { name: "Invite link" }) as HTMLInputElement)
-        .value,
+      (
+        (await submitPage(edition.slug, { invite: "tok123" })).getByRole("textbox", {
+          name: "Invite link",
+        }) as HTMLInputElement
+      ).value,
     ).toBe("https://beatoff.example/invite/tok123");
 
     vi.stubEnv("APP_URL", undefined);
     expect(
-      ((await submitPage(edition.slug, { invite: "tok123" })).getByRole("textbox", { name: "Invite link" }) as HTMLInputElement)
-        .value,
+      (
+        (await submitPage(edition.slug, { invite: "tok123" })).getByRole("textbox", {
+          name: "Invite link",
+        }) as HTMLInputElement
+      ).value,
     ).toBe("/invite/tok123");
   });
 
@@ -187,4 +199,3 @@ describe("SubmitPage", () => {
     expect((fallback.getByRole("textbox", { name: "Song title" }) as HTMLInputElement).value).toBe(entry.title);
   });
 });
-

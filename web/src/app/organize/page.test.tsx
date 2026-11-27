@@ -1,5 +1,5 @@
-import { makeEdition } from "../../../test/db";
-import { renderPage } from "../../../test/render";
+import { makeEdition } from "@test/db";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import OrganizePage from "./page";
 

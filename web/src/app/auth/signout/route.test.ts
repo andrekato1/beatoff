@@ -1,4 +1,4 @@
-import { makeUser, schema, signIn, testDb } from "../../../../test/db";
+import { makeUser, schema, signIn, testDb } from "@test/db";
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { SESSION_COOKIE } from "@/lib/auth";

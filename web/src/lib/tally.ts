@@ -4,6 +4,7 @@ import { getDb, schema } from "@/db";
 import { getCriteria, getEditionEntries, type ResultRow } from "./data";
 import { computeResults } from "./results";
 
+/** The award name for a criterion, like “Best originality”. */
 export const awardLabel = (criterionName: string) => `Best ${criterionName.toLowerCase()}`;
 
 /**
@@ -24,7 +25,11 @@ export async function tallyEdition(editionId: string) {
   const scores =
     ballotIds.length && entryIds.length
       ? await db
-          .select({ entryId: schema.scores.entryId, criterionId: schema.scores.criterionId, value: schema.scores.value })
+          .select({
+            entryId: schema.scores.entryId,
+            criterionId: schema.scores.criterionId,
+            value: schema.scores.value,
+          })
           .from(schema.scores)
           .where(and(inArray(schema.scores.ballotId, ballotIds), inArray(schema.scores.entryId, entryIds)))
       : [];

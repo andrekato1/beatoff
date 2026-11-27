@@ -1,5 +1,5 @@
-import { makeUser, schema, signIn, testDb } from "../../test/db";
-import { cookieJar, parseRedirect, redirectOf } from "../../test/next";
+import { makeUser, schema, signIn, testDb } from "@test/db";
+import { cookieJar, parseRedirect, redirectOf } from "@test/next";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SESSION_COOKIE,
@@ -73,7 +73,13 @@ describe("sessions", () => {
 
   it("uses secure cookies only in production", () => {
     const expires = new Date();
-    expect(sessionCookieOptions(expires)).toEqual({ httpOnly: true, sameSite: "lax", secure: false, path: "/", expires });
+    expect(sessionCookieOptions(expires)).toEqual({
+      httpOnly: true,
+      sameSite: "lax",
+      secure: false,
+      path: "/",
+      expires,
+    });
     vi.stubEnv("NODE_ENV", "production");
     expect(sessionCookieOptions(expires).secure).toBe(true);
   });

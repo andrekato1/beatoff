@@ -1,7 +1,7 @@
-import { addMember, makeEdition, makeEntry, makePerson, makeUser, schema, signIn, testDb } from "../../../../../test/db";
-import { form } from "../../../../../test/form";
-import { parseRedirect, redirectOf, revalidatePath } from "../../../../../test/next";
-import { stubOEmbed } from "../../../../../test/youtube";
+import { addMember, makeEdition, makeEntry, makePerson, makeUser, schema, signIn, testDb } from "@test/db";
+import { form } from "@test/form";
+import { parseRedirect, redirectOf, revalidatePath } from "@test/next";
+import { stubOEmbed } from "@test/youtube";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Phase } from "@/lib/phase";
@@ -193,7 +193,9 @@ describe("addNameCredit", () => {
     expect(params).toEqual({ entry: entry.id, ok: "Ruu added to the team." });
     const [person] = (await rows("people")).filter((p) => p.displayName === "Ruu");
     expect(person.userId).toBeNull();
-    const members = await (await testDb())
+    const members = await (
+      await testDb()
+    )
       .select()
       .from(schema.entryMembers)
       .where(eq(schema.entryMembers.personId, person.id));

@@ -10,10 +10,10 @@ import {
   schema,
   signIn,
   testDb,
-} from "../../../test/db";
-import { form } from "../../../test/form";
-import { parseRedirect, redirectOf, revalidatePath } from "../../../test/next";
-import { stubOEmbed } from "../../../test/youtube";
+} from "@test/db";
+import { form } from "@test/form";
+import { parseRedirect, redirectOf, revalidatePath } from "@test/next";
+import { stubOEmbed } from "@test/youtube";
 import { asc, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -134,7 +134,13 @@ describe("updateEdition", () => {
     const res = await go(() =>
       updateEdition(
         e.id,
-        form({ theme: " New ", description: " About ", rules: " Rules ", exemptRoles: ["vocals", "bogus", "keys"], ...dates }),
+        form({
+          theme: " New ",
+          description: " About ",
+          rules: " Rules ",
+          exemptRoles: ["vocals", "bogus", "keys"],
+          ...dates,
+        }),
       ),
     );
     expect(res).toEqual({ path: page(e.id), hash: "settings", params: { ok: "Edition saved." } });
@@ -451,7 +457,9 @@ describe("addArchiveEntry", () => {
       ytTitle: "Song",
       captainUserId: null,
     });
-    const team = await (await db())
+    const team = await (
+      await db()
+    )
       .select({ name: schema.people.displayName, roles: schema.entryMembers.roles, userId: schema.people.userId })
       .from(schema.entryMembers)
       .innerJoin(schema.people, eq(schema.people.id, schema.entryMembers.personId))
@@ -500,7 +508,8 @@ describe("addArchiveEntry", () => {
     expect(await err({ teamName: " " })).toBe("Add the team name and song title.");
     expect(await err({ title: undefined })).toBe("Add the team name and song title.");
     expect(await err({ teamName: undefined })).toBe("Add the team name and song title.");
-    for (const placement of ["0", "1.5", "first"]) expect(await err({ placement })).toBe("Placement must be 1 or more.");
+    for (const placement of ["0", "1.5", "first"])
+      expect(await err({ placement })).toBe("Placement must be 1 or more.");
     expect(await (await db()).select().from(schema.entries)).toEqual([]);
   });
 
@@ -529,7 +538,11 @@ describe("manual results", () => {
     expect(await placement()).toEqual([1]);
     await go(() => setManualPlacement(e.id, entry.id, form()));
     expect(await placement()).toEqual([]);
-    expect((await auditRows()).map((r) => r.after)).toEqual([{ placement: "3" }, { placement: "1" }, { placement: null }]);
+    expect((await auditRows()).map((r) => r.after)).toEqual([
+      { placement: "3" },
+      { placement: "1" },
+      { placement: null },
+    ]);
   });
 
   it("rejects bad placements", async () => {
@@ -545,7 +558,11 @@ describe("manual results", () => {
     await organizer();
     const e = await makeEdition("draft", { isArchiveImport: true });
     const elsewhere = await makeEntry((await makeEdition("draft", { isArchiveImport: true })).id);
-    for (const [id, placement] of [["gone", "1"], [elsewhere.id, "1"], [elsewhere.id, ""]]) {
+    for (const [id, placement] of [
+      ["gone", "1"],
+      [elsewhere.id, "1"],
+      [elsewhere.id, ""],
+    ]) {
       expect(await go(() => setManualPlacement(e.id, id, form({ placement })))).toEqual({
         path: page(e.id),
         hash: "results",
@@ -611,7 +628,11 @@ describe("publishResults", () => {
       { entryId: b.id, criterionId: c.id, value: 3 },
     ]);
     // A stale snapshot from an earlier publish is replaced.
-    await (await db()).insert(schema.results).values({ editionId: e.id, entryId: b.id, placement: 1, source: "manual" });
+    await (
+      await db()
+    )
+      .insert(schema.results)
+      .values({ editionId: e.id, entryId: b.id, placement: 1, source: "manual" });
     await (await db()).insert(schema.awards).values({ editionId: e.id, entryId: b.id, label: "Old" });
 
     expect(await go(() => publishResults(e.id, form()))).toEqual({
@@ -626,7 +647,9 @@ describe("publishResults", () => {
     ]);
     expect(results[0].criterionScores).toEqual({ [c.id]: 5 });
     const awards = await (await db()).select().from(schema.awards);
-    expect(awards).toEqual([expect.objectContaining({ entryId: a.id, criterionId: c.id, label: "Best mix", score: 5 })]);
+    expect(awards).toEqual([
+      expect.objectContaining({ entryId: a.id, criterionId: c.id, label: "Best mix", score: 5 }),
+    ]);
     const [edition] = await (await db()).select().from(schema.editions);
     expect(edition.resultsPublishedAt).toBeInstanceOf(Date);
     expect(await lastAudit()).toMatchObject({
@@ -844,7 +867,11 @@ describe("renamePerson", () => {
       params: { ok: "Name saved." },
     });
     expect((await (await db()).select().from(schema.people))[0].displayName).toBe("New");
-    expect(await lastAudit()).toMatchObject({ action: "people.rename", before: { name: "Old" }, after: { name: "New" } });
+    expect(await lastAudit()).toMatchObject({
+      action: "people.rename",
+      before: { name: "Old" },
+      after: { name: "New" },
+    });
   });
 
   it("needs a name", async () => {

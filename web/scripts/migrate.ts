@@ -17,7 +17,7 @@ async function main() {
     await migrate(drizzle({ client: pool }), { migrationsFolder: "drizzle" });
     await pool.end();
   } else {
-    const { createDb } = await import("../src/db/client");
+    const { createDb } = await import("@/db/client");
     await createDb(); // opening the local database runs the migrations
   }
   console.log("Migrations applied.");

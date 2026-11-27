@@ -24,6 +24,7 @@ export function Avatar({ person, size = 64, label = false }: { person: AvatarPer
   );
 }
 
+/** A team's avatars in a row, labelled with the team and member names. */
 export function AvatarStack({ team, members }: { team: string; members: AvatarPerson[] }) {
   if (members.length === 0) return null;
   return (

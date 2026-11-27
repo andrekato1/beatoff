@@ -9,9 +9,9 @@ import {
   schema,
   signIn,
   testDb,
-} from "../../../../../test/db";
-import { NotFoundError, parseRedirect, redirectOf } from "../../../../../test/next";
-import { renderPage } from "../../../../../test/render";
+} from "@test/db";
+import { NotFoundError, parseRedirect, redirectOf } from "@test/next";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import VotePage, { metadata } from "./page";
 
@@ -80,7 +80,11 @@ describe("VotePage", () => {
     await addMember(a.id, (await makePerson({ displayName: "Kaede" })).id);
     const b = await makeEntry(e.id, { title: "Song B" });
     const ballot = await makeBallot(e.id, u.id, [{ entryId: a.id, criterionId: c.id, value: 4 }], false);
-    await (await testDb()).insert(schema.comments).values({ ballotId: ballot.id, entryId: b.id, body: "Hmm", anonymous: true });
+    await (
+      await testDb()
+    )
+      .insert(schema.comments)
+      .values({ ballotId: ballot.id, entryId: b.id, body: "Hmm", anonymous: true });
 
     const { body, getByRole, text } = await votePage(e.slug);
     expect(text).toContain("until voting closes on 9 January, 12:00 UTC.");

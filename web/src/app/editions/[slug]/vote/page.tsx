@@ -42,8 +42,8 @@ export default async function VotePage({ params }: { params: Promise<{ slug: str
     <main className="page wrap">
       {head}
       <p className="page-lede">
-        Score every entry from 0 to 5 on each criterion. Your ballot counts once everything is scored and you submit
-        it, and you can change it until voting closes on {formatDate(edition.votingCloseAt, true)}.
+        Score every entry from 0 to 5 on each criterion. Your ballot counts once everything is scored and you submit it,
+        and you can change it until voting closes on {formatDate(edition.votingCloseAt, true)}.
         {ownIds.size > 0 && " Your own team’s entry is left out."}
       </p>
 

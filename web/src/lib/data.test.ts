@@ -8,7 +8,7 @@ import {
   makeUser,
   schema,
   testDb,
-} from "../../test/db";
+} from "@test/db";
 import { describe, expect, it } from "vitest";
 import {
   getArchive,
@@ -175,7 +175,14 @@ describe("getPublishedResults", () => {
     await addMember(alpha.id, (await makePerson()).id);
     await db.insert(schema.results).values([
       { editionId: e.id, entryId: third.id, placement: 3, overall: 2, source: "computed" },
-      { editionId: e.id, entryId: zeta.id, placement: 1, overall: 4.5, criterionScores: { c: 4.5 }, source: "computed" },
+      {
+        editionId: e.id,
+        entryId: zeta.id,
+        placement: 1,
+        overall: 4.5,
+        criterionScores: { c: 4.5 },
+        source: "computed",
+      },
       { editionId: e.id, entryId: alpha.id, placement: 1, overall: 4.5, source: "computed" },
     ]);
     await db.insert(schema.awards).values([
@@ -287,9 +294,7 @@ describe("getPerson", () => {
     const result = await getPerson(p.id);
     expect(result?.person.id).toBe(p.id);
     expect(result?.user?.id).toBe(u.id);
-    expect(
-      result?.credits.map((c) => [c.edition.number, c.placement, c.roles, c.awards.map((a) => a.label)]),
-    ).toEqual([
+    expect(result?.credits.map((c) => [c.edition.number, c.placement, c.roles, c.awards.map((a) => a.label)])).toEqual([
       [3, null, ["keys"], []],
       [2, null, ["keys"], []],
       [1, 1, ["keys"], ["Best keys"]],

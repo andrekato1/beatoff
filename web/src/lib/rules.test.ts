@@ -37,9 +37,9 @@ describe("getPhase", () => {
   });
   it("skips unset dates when checking the order", () => {
     expect(validateDates({ ...e, submissionsCloseAt: null, votingOpenAt: null })).toBeNull();
-    expect(
-      validateDates({ ...e, submissionsCloseAt: null, votingOpenAt: d("2026-11-01T12:00:00Z") }),
-    ).toBe("Voting opens can't be earlier than submissions open.");
+    expect(validateDates({ ...e, submissionsCloseAt: null, votingOpenAt: d("2026-11-01T12:00:00Z") })).toBe(
+      "Voting opens can't be earlier than submissions open.",
+    );
   });
   it("reads the deadlines from a form, leaving empty ones unset", () => {
     const values: Record<string, string> = {
@@ -249,7 +249,16 @@ describe("parseYouTubeId", () => {
 describe("ordinal", () => {
   it("handles teens", () => {
     expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 101].map(ordinal)).toEqual([
-      "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "101st",
+      "1st",
+      "2nd",
+      "3rd",
+      "4th",
+      "11th",
+      "12th",
+      "13th",
+      "21st",
+      "22nd",
+      "101st",
     ]);
   });
 });

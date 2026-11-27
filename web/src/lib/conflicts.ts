@@ -19,10 +19,8 @@ export type Conflict = {
   memberships: MembershipForConflict[];
 };
 
-export function findConflicts(
-  memberships: MembershipForConflict[],
-  exemptRoles: string[],
-): Conflict[] {
+/** The people who break the one-team rule, with all their memberships in the edition. */
+export function findConflicts(memberships: MembershipForConflict[], exemptRoles: string[]): Conflict[] {
   const exempt = new Set(exemptRoles.map((r) => r.toLowerCase()));
   const byPerson = new Map<string, MembershipForConflict[]>();
   for (const m of memberships) {

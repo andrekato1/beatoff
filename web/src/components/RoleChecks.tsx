@@ -1,6 +1,15 @@
 import { MEMBER_ROLES } from "@/lib/roles";
 
-export function RoleChecks({ name = "roles", selected = [], legend }: { name?: string; selected?: string[]; legend: string }) {
+/** Checkboxes for the member roles, in a labelled fieldset. */
+export function RoleChecks({
+  name = "roles",
+  selected = [],
+  legend,
+}: {
+  name?: string;
+  selected?: string[];
+  legend: string;
+}) {
   return (
     <fieldset className="fieldset">
       <legend>{legend}</legend>

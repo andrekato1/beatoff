@@ -1,5 +1,5 @@
-import { makeEdition, makeEntry, schema, testDb } from "../../../test/db";
-import { renderPage } from "../../../test/render";
+import { makeEdition, makeEntry, schema, testDb } from "@test/db";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import ArchivePage, { metadata } from "./page";
 
@@ -14,7 +14,11 @@ describe("ArchivePage", () => {
 
   it("lists every edition with results, with winners and thumbnails", async () => {
     const db = await testDb();
-    const one = await makeEdition("results", { number: 1, theme: "First", resultsPublishedAt: new Date("2025-06-02T00:00:00Z") });
+    const one = await makeEdition("results", {
+      number: 1,
+      theme: "First",
+      resultsPublishedAt: new Date("2025-06-02T00:00:00Z"),
+    });
     await makeEdition("results", { number: 2, theme: "Second" });
     for (const title of ["Alpha", "Beta"]) {
       const e = await makeEntry(one.id, { title, teamName: `${title} team`, youtubeId: "dQw4w9WgXcQ" });
@@ -26,7 +30,9 @@ describe("ArchivePage", () => {
     expect(rows.map((r) => r.querySelector(".edition-theme")!.textContent)).toEqual(["Second", "First"]);
     expect(rows[1].getAttribute("href")).toBe(`/editions/${one.slug}/results`);
     expect(rows[1].querySelector(".edition-meta")!.textContent).toBe("Beatoff #1, June 2025. 2 entries");
-    expect(rows[1].querySelector(".edition-winner")!.textContent).toBe("Won by Alpha team with “Alpha” and Beta team with “Beta”");
+    expect(rows[1].querySelector(".edition-winner")!.textContent).toBe(
+      "Won by Alpha team with “Alpha” and Beta team with “Beta”",
+    );
     expect(rows[1].querySelector("img")!.getAttribute("src")).toBe("https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg");
     expect(rows[0].querySelector("img")).toBeNull();
     expect(rows[0].querySelector(".edition-winner")).toBeNull();

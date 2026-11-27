@@ -12,7 +12,11 @@ const ERRORS: Record<string, string> = {
   "not-configured": "Discord sign-in isn't set up on this server yet. An organizer needs to add the Discord settings.",
 };
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string; error?: string }>;
+}) {
   const { next: rawNext, error } = await searchParams;
   const next = safeNext(rawNext);
   const devUsers = devLoginEnabled()
@@ -23,8 +27,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
     <main className="page wrap page-narrow">
       <h1 className="page-title">Sign in</h1>
       <p className="page-lede">
-        Beatoff uses your Discord account, so your team, votes and history follow you across editions. Voting is
-        open to members of the JLR server.
+        Beatoff uses your Discord account, so your team, votes and history follow you across editions. Voting is open to
+        members of the JLR server.
       </p>
 
       <div style={{ marginTop: 32 }}>

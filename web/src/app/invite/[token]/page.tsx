@@ -32,13 +32,18 @@ async function joinTeam(token: string, fd: FormData) {
   if (!found || found.edition.phase !== "submissions") redirect(`/invite/${token}`);
   const { entry, edition } = found!;
   const person = await ensurePerson(user);
-  const roles = fd.getAll("roles").map(String).filter((r) => (MEMBER_ROLES as readonly string[]).includes(r));
+  const roles = fd
+    .getAll("roles")
+    .map(String)
+    .filter((r) => (MEMBER_ROLES as readonly string[]).includes(r));
   const db = await getDb();
   await db
     .insert(schema.entryMembers)
     .values({ entryId: entry.id, personId: person.id, roles })
     .onConflictDoUpdate({ target: [schema.entryMembers.entryId, schema.entryMembers.personId], set: { roles } });
-  redirect(`/editions/${edition.slug}/submit?entry=${entry.id}&ok=${encodeURIComponent(`You joined ${entry.teamName}.`)}`);
+  redirect(
+    `/editions/${edition.slug}/submit?entry=${entry.id}&ok=${encodeURIComponent(`You joined ${entry.teamName}.`)}`,
+  );
 }
 
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {

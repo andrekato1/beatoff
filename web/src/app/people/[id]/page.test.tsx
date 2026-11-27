@@ -1,6 +1,6 @@
-import { addMember, makeEdition, makeEntry, makePerson, makeUser, schema, testDb } from "../../../../test/db";
-import { NotFoundError } from "../../../../test/next";
-import { renderPage } from "../../../../test/render";
+import { addMember, makeEdition, makeEntry, makePerson, makeUser, schema, testDb } from "@test/db";
+import { NotFoundError } from "@test/next";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import PersonPage, { generateMetadata } from "./page";
 
@@ -44,7 +44,9 @@ describe("PersonPage", () => {
 
     const { body, getByRole } = await profile(p.id);
     expect(body.querySelector(".profile-head .muted")!.textContent).toBe("2 entries, 1 win");
-    expect(body.querySelector(".avatar img")!.getAttribute("src")).toContain(`/avatars/${u.discordId}/hash.png?size=160`);
+    expect(body.querySelector(".avatar img")!.getAttribute("src")).toContain(
+      `/avatars/${u.discordId}/hash.png?size=160`,
+    );
     const rows = [...body.querySelectorAll("tbody tr")].map((tr) =>
       [...tr.querySelectorAll("td")].map((td) => td.textContent),
     );

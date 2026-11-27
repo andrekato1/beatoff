@@ -1,5 +1,5 @@
-import { addMember, makeEdition, makeEntry, makePerson, makeUser } from "../../../../test/db";
-import { renderPage } from "../../../../test/render";
+import { addMember, makeEdition, makeEntry, makePerson, makeUser } from "@test/db";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import PeoplePage, { metadata as peopleMetadata } from "./page";
 
@@ -38,7 +38,10 @@ describe("PeoplePage", () => {
 
     expect(getByRole("heading", { name: "Name-only credits (2)" })).toBeTruthy();
     expect(getByRole("heading", { name: "Discord accounts (2)" })).toBeTruthy();
-    expect(getAllByRole("textbox", { name: "Name" }).map((i) => (i as HTMLInputElement).value)).toEqual(["Another", "Guest"]);
+    expect(getAllByRole("textbox", { name: "Name" }).map((i) => (i as HTMLInputElement).value)).toEqual([
+      "Another",
+      "Guest",
+    ]);
     const counts = getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")]);
     expect(counts).toEqual([
       ["1 credit", `/people/${solo.id}`],

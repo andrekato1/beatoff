@@ -27,6 +27,7 @@ function done(editionId: string, msg: string, section = ""): never {
 
 /* ---------------- editions ---------------- */
 
+/** Creates an edition. Unless it is an archive import, it starts with the default rubric. */
 export async function createEdition(fd: FormData) {
   const user = await requireOrganizer();
   const parsed = z
@@ -61,6 +62,7 @@ export async function createEdition(fd: FormData) {
   redirect(editionPage(edition.id));
 }
 
+/** Saves an edition's theme, description, rules, exempt roles and deadlines. */
 export async function updateEdition(editionId: string, fd: FormData) {
   const user = await requireOrganizer();
   const before = await getEditionById(editionId);
@@ -108,6 +110,7 @@ export async function updateEdition(editionId: string, fd: FormData) {
   done(editionId, "Edition saved.", "settings");
 }
 
+/** Deletes an edition once the owner types its name to confirm. */
 export async function deleteEdition(editionId: string, fd: FormData) {
   const user = await requireOwner();
   const edition = await getEditionById(editionId);
@@ -133,6 +136,7 @@ async function assertRubricEditable(editionId: string) {
   return edition!;
 }
 
+/** Adds a criterion to the end of an edition's rubric. */
 export async function addCriterion(editionId: string, fd: FormData) {
   const user = await requireOrganizer();
   await assertRubricEditable(editionId);
@@ -148,6 +152,7 @@ export async function addCriterion(editionId: string, fd: FormData) {
   done(editionId, `Added “${name}”.`, "rubric");
 }
 
+/** Renames a rubric criterion and updates its description. */
 export async function updateCriterion(editionId: string, criterionId: string, fd: FormData) {
   const user = await requireOrganizer();
   await assertRubricEditable(editionId);
@@ -162,6 +167,7 @@ export async function updateCriterion(editionId: string, criterionId: string, fd
   done(editionId, "Criterion saved.", "rubric");
 }
 
+/** Removes a criterion from an edition's rubric. */
 export async function removeCriterion(editionId: string, criterionId: string) {
   const user = await requireOrganizer();
   await assertRubricEditable(editionId);
@@ -186,6 +192,7 @@ async function findEntry(editionId: string, entryId: string, section = "entries"
   return entry!;
 }
 
+/** Sets an entry to active, hidden or disqualified. */
 export async function setEntryStatus(editionId: string, entryId: string, fd: FormData) {
   const user = await requireOrganizer();
   const status = z.enum(["active", "hidden", "disqualified"]).safeParse(fd.get("status"));
@@ -200,6 +207,7 @@ export async function setEntryStatus(editionId: string, entryId: string, fd: For
   done(editionId, `“${before.title}” is now ${status.data}.`, "entries");
 }
 
+/** Replaces an entry's YouTube link and refreshes its video details. */
 export async function fixEntryLink(editionId: string, entryId: string, fd: FormData) {
   const user = await requireOrganizer();
   const id = parseYouTubeId(String(fd.get("youtube") ?? ""));
@@ -222,16 +230,21 @@ export async function fixEntryLink(editionId: string, entryId: string, fd: FormD
   done(editionId, info.found ? "Link updated." : "Link updated, but YouTube can't find that video.", "entries");
 }
 
+/** Approves a membership that breaks the one-team rule, so it stops counting as a conflict. */
 export async function approveConflict(editionId: string, membershipId: string) {
   const user = await requireOrganizer();
   const db = await getDb();
-  const editionEntries = db.select({ id: schema.entries.id }).from(schema.entries).where(eq(schema.entries.editionId, editionId));
+  const editionEntries = db
+    .select({ id: schema.entries.id })
+    .from(schema.entries)
+    .where(eq(schema.entries.editionId, editionId));
   const [approved] = await db
     .update(schema.entryMembers)
     .set({ conflictApprovedBy: user.id })
     .where(and(eq(schema.entryMembers.id, membershipId), inArray(schema.entryMembers.entryId, editionEntries)))
     .returning({ id: schema.entryMembers.id });
-  if (!approved) go(editionPage(editionId, "conflicts"), "error", "That person is no longer on a team in this edition.");
+  if (!approved)
+    go(editionPage(editionId, "conflicts"), "error", "That person is no longer on a team in this edition.");
   await audit(user.id, "member.approve-exception", "membership", membershipId);
   done(editionId, "Exception approved.", "conflicts");
 }
@@ -250,7 +263,8 @@ export async function addArchiveEntry(editionId: string, fd: FormData) {
   if (!teamName || !title) go(back, "error", "Add the team name and song title.");
   const placementRaw = String(fd.get("placement") ?? "").trim();
   const placement = placementRaw ? Number(placementRaw) : null;
-  if (placement !== null && (!Number.isInteger(placement) || placement < 1)) go(back, "error", "Placement must be 1 or more.");
+  if (placement !== null && (!Number.isInteger(placement) || placement < 1))
+    go(back, "error", "Placement must be 1 or more.");
 
   // One member per line: "Name: guitar, vocals"
   const lines = String(fd.get("members") ?? "")
@@ -294,6 +308,7 @@ export async function addArchiveEntry(editionId: string, fd: FormData) {
   done(editionId, `Added “${title}”. Link the credits to Discord accounts under People.`, "entries");
 }
 
+/** Sets an entry's typed-in placement, or clears it when the field is empty. */
 export async function setManualPlacement(editionId: string, entryId: string, fd: FormData) {
   const user = await requireOrganizer();
   await findEntry(editionId, entryId, "results");
@@ -305,7 +320,8 @@ export async function setManualPlacement(editionId: string, entryId: string, fd:
       .where(and(eq(schema.results.editionId, editionId), eq(schema.results.entryId, entryId)));
   } else {
     const placement = Number(raw);
-    if (!Number.isInteger(placement) || placement < 1) go(editionPage(editionId, "results"), "error", "Placement must be 1 or more.");
+    if (!Number.isInteger(placement) || placement < 1)
+      go(editionPage(editionId, "results"), "error", "Placement must be 1 or more.");
     await db
       .insert(schema.results)
       .values({ editionId, entryId, placement, source: "manual" })
@@ -318,6 +334,7 @@ export async function setManualPlacement(editionId: string, entryId: string, fd:
   done(editionId, "Placement saved.", "results");
 }
 
+/** Adds a typed-in award to an entry. */
 export async function addManualAward(editionId: string, fd: FormData) {
   const user = await requireOrganizer();
   const label = String(fd.get("label") ?? "").trim();
@@ -330,6 +347,7 @@ export async function addManualAward(editionId: string, fd: FormData) {
   done(editionId, `Added “${label}”.`, "results");
 }
 
+/** Removes an award from an edition. */
 export async function removeAward(editionId: string, awardId: string) {
   const user = await requireOrganizer();
   const db = await getDb();
@@ -380,13 +398,16 @@ export async function publishResults(editionId: string, fd: FormData) {
   );
   if (awards.length) {
     await db.insert(schema.awards).values(
-      awards.map((a) => ({ editionId, entryId: a.entryId, criterionId: a.criterionId, label: a.label, score: a.score })),
+      awards.map((a) => ({
+        editionId,
+        entryId: a.entryId,
+        criterionId: a.criterionId,
+        label: a.label,
+        score: a.score,
+      })),
     );
   }
-  await db
-    .update(schema.editions)
-    .set({ resultsPublishedAt: new Date() })
-    .where(eq(schema.editions.id, editionId));
+  await db.update(schema.editions).set({ resultsPublishedAt: new Date() }).where(eq(schema.editions.id, editionId));
   await audit(user.id, "results.publish", "edition", editionId, null, {
     voters: voterCount,
     winner: ranked.filter((r) => r.placement === 1).map((r) => r.teamName),
@@ -395,6 +416,7 @@ export async function publishResults(editionId: string, fd: FormData) {
   redirect(`/editions/${edition!.slug}/results`);
 }
 
+/** Hides an edition's published results again. */
 export async function unpublishResults(editionId: string) {
   const user = await requireOrganizer();
   const db = await getDb();
@@ -403,6 +425,7 @@ export async function unpublishResults(editionId: string) {
   done(editionId, "Results are hidden again. Publishing recomputes them.", "results");
 }
 
+/** Hides a voter's comment from the public results, or shows it again. */
 export async function setCommentHidden(editionId: string, ballotId: string, entryId: string, hide: boolean) {
   const user = await requireOrganizer();
   await findEntry(editionId, entryId, "comments");
@@ -434,7 +457,8 @@ export async function mergePeople(fd: FormData) {
   const [from] = await db.select().from(schema.people).where(eq(schema.people.id, fromId));
   const [into] = await db.select().from(schema.people).where(eq(schema.people.id, intoId));
   if (!from || !into) go("/organize/people", "error", "One of those people no longer exists.");
-  if (from!.userId && into!.userId) go("/organize/people", "error", "Both are linked to Discord accounts, so they're different people.");
+  if (from!.userId && into!.userId)
+    go("/organize/people", "error", "Both are linked to Discord accounts, so they're different people.");
 
   const fromMemberships = await db.select().from(schema.entryMembers).where(eq(schema.entryMembers.personId, fromId));
   const intoMemberships = await db.select().from(schema.entryMembers).where(eq(schema.entryMembers.personId, intoId));
@@ -461,6 +485,7 @@ export async function mergePeople(fd: FormData) {
   go("/organize/people", "ok", `Merged “${from!.displayName}” into “${into!.displayName}”.`);
 }
 
+/** Changes the display name of a credited person. */
 export async function renamePerson(personId: string, fd: FormData) {
   const user = await requireOrganizer();
   const name = String(fd.get("name") ?? "").trim();
@@ -475,6 +500,7 @@ export async function renamePerson(personId: string, fd: FormData) {
 
 /* ---------------- organizers ---------------- */
 
+/** Makes an account an organizer or a member. Owner accounts, the caller's own included, can't be changed here. */
 export async function setSiteRole(userId: string, fd: FormData) {
   const owner = await requireOwner();
   const role = z.enum(["organizer", "member"]).safeParse(fd.get("role"));
@@ -486,5 +512,9 @@ export async function setSiteRole(userId: string, fd: FormData) {
   if (before!.siteRole === "owner") go("/organize/team", "error", "Owners are set in OWNER_DISCORD_IDS.");
   await db.update(schema.users).set({ siteRole: role.data! }).where(eq(schema.users.id, userId));
   await audit(owner.id, "user.role", "user", userId, { role: before!.siteRole }, { role: role.data });
-  go("/organize/team", "ok", `${before!.displayName} is now ${role.data === "organizer" ? "an organizer" : "a member"}.`);
+  go(
+    "/organize/team",
+    "ok",
+    `${before!.displayName} is now ${role.data === "organizer" ? "an organizer" : "a member"}.`,
+  );
 }
