@@ -517,9 +517,25 @@ describe("manual results", () => {
   it("rejects bad placements", async () => {
     await organizer();
     const e = await makeEdition("draft", { isArchiveImport: true });
-    expect((await go(() => setManualPlacement(e.id, "x", form({ placement: "-1" })))).params.error).toBe(
+    const entry = await makeEntry(e.id);
+    expect((await go(() => setManualPlacement(e.id, entry.id, form({ placement: "-1" })))).params.error).toBe(
       "Placement must be 1 or more.",
     );
+  });
+
+  it("only places entries of this edition", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { isArchiveImport: true });
+    const elsewhere = await makeEntry((await makeEdition("draft", { isArchiveImport: true })).id);
+    for (const [id, placement] of [["gone", "1"], [elsewhere.id, "1"], [elsewhere.id, ""]]) {
+      expect(await go(() => setManualPlacement(e.id, id, form({ placement })))).toEqual({
+        path: page(e.id),
+        hash: "results",
+        params: { error: "That entry no longer exists." },
+      });
+    }
+    expect(await (await db()).select().from(schema.results)).toEqual([]);
+    expect(await auditRows()).toEqual([]);
   });
 
   it("adds and removes awards", async () => {
@@ -547,6 +563,21 @@ describe("manual results", () => {
     for (const fd of [form({ label: "x" }), form({ entryId: "e" }), form()]) {
       expect((await go(() => addManualAward(e.id, fd))).params.error).toBe("Pick an entry and name the award.");
     }
+  });
+
+  it("only gives awards to entries of this edition", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { isArchiveImport: true });
+    const elsewhere = await makeEntry((await makeEdition("draft", { isArchiveImport: true })).id);
+    for (const entryId of ["gone", elsewhere.id]) {
+      expect(await go(() => addManualAward(e.id, form({ label: "Best", entryId })))).toEqual({
+        path: page(e.id),
+        hash: "results",
+        params: { error: "That entry no longer exists." },
+      });
+    }
+    expect(await (await db()).select().from(schema.awards)).toEqual([]);
+    expect(await auditRows()).toEqual([]);
   });
 });
 
@@ -667,6 +698,35 @@ describe("setCommentHidden", () => {
       ["comment.hide", `${ballot.id}:${entry.id}`],
       ["comment.show", `${ballot.id}:${entry.id}`],
     ]);
+  });
+
+  it("only moderates comments on this edition's entries", async () => {
+    await organizer();
+    const e = await makeEdition("tallying");
+    const other = await makeEdition("tallying");
+    const elsewhere = await makeEntry(other.id);
+    const ballot = await makeBallot(other.id, (await makeUser()).id);
+    await (await db()).insert(schema.comments).values({ ballotId: ballot.id, entryId: elsewhere.id, body: "Hm" });
+
+    expect(await go(() => setCommentHidden(e.id, ballot.id, elsewhere.id, true))).toEqual({
+      path: page(e.id),
+      hash: "comments",
+      params: { error: "That entry no longer exists." },
+    });
+    expect((await (await db()).select().from(schema.comments))[0].hiddenBy).toBeNull();
+    expect(await auditRows()).toEqual([]);
+  });
+
+  it("says when the comment no longer exists", async () => {
+    await organizer();
+    const e = await makeEdition("tallying");
+    const entry = await makeEntry(e.id);
+    expect(await go(() => setCommentHidden(e.id, "gone", entry.id, true))).toEqual({
+      path: page(e.id),
+      hash: "comments",
+      params: { error: "That comment no longer exists." },
+    });
+    expect(await auditRows()).toEqual([]);
   });
 });
 

@@ -179,14 +179,14 @@ export async function removeCriterion(editionId: string, criterionId: string) {
 
 /* ---------------- entries ---------------- */
 
-/** The entry if it belongs to this edition; otherwise redirects back with an error. */
-async function findEntry(editionId: string, entryId: string) {
+/** The entry if it belongs to this edition; otherwise redirects back to the section with an error. */
+async function findEntry(editionId: string, entryId: string, section = "entries") {
   const db = await getDb();
   const [entry] = await db
     .select()
     .from(schema.entries)
     .where(and(eq(schema.entries.id, entryId), eq(schema.entries.editionId, editionId)));
-  if (!entry) go(editionPage(editionId, "entries"), "error", "That entry no longer exists.");
+  if (!entry) go(editionPage(editionId, section), "error", "That entry no longer exists.");
   return entry!;
 }
 
@@ -300,6 +300,7 @@ export async function addArchiveEntry(editionId: string, fd: FormData) {
 
 export async function setManualPlacement(editionId: string, entryId: string, fd: FormData) {
   const user = await requireOrganizer();
+  await findEntry(editionId, entryId, "results");
   const raw = String(fd.get("placement") ?? "").trim();
   const db = await getDb();
   if (!raw) {
@@ -326,6 +327,7 @@ export async function addManualAward(editionId: string, fd: FormData) {
   const label = String(fd.get("label") ?? "").trim();
   const entryId = String(fd.get("entryId") ?? "");
   if (!label || !entryId) go(editionPage(editionId, "results"), "error", "Pick an entry and name the award.");
+  await findEntry(editionId, entryId, "results");
   const db = await getDb();
   await db.insert(schema.awards).values({ editionId, entryId, label });
   await audit(user.id, "archive.award", "edition", editionId, null, { label, entryId });
@@ -403,11 +405,14 @@ export async function unpublishResults(editionId: string) {
 
 export async function setCommentHidden(editionId: string, ballotId: string, entryId: string, hide: boolean) {
   const user = await requireOrganizer();
+  await findEntry(editionId, entryId, "comments");
   const db = await getDb();
-  await db
+  const [comment] = await db
     .update(schema.comments)
     .set({ hiddenBy: hide ? user.id : null })
-    .where(and(eq(schema.comments.ballotId, ballotId), eq(schema.comments.entryId, entryId)));
+    .where(and(eq(schema.comments.ballotId, ballotId), eq(schema.comments.entryId, entryId)))
+    .returning({ entryId: schema.comments.entryId });
+  if (!comment) go(editionPage(editionId, "comments"), "error", "That comment no longer exists.");
   await audit(user.id, hide ? "comment.hide" : "comment.show", "comment", `${ballotId}:${entryId}`);
   done(editionId, hide ? "Comment hidden." : "Comment visible again.", "comments");
 }
