@@ -7,9 +7,9 @@ import { config } from "dotenv";
 config({ path: ".env.local" });
 
 import { sql } from "drizzle-orm";
-import { createDb } from "../src/db/client";
-import * as s from "../src/db/schema";
-import { computeResults } from "../src/lib/results";
+import { createDb } from "@/db/client";
+import * as s from "@/db/schema";
+import { computeResults } from "@/lib/results";
 
 const DAY = 24 * 3600 * 1000;
 const now = Date.now();

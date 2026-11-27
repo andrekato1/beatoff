@@ -1,16 +1,7 @@
-import {
-  addMember,
-  makeEdition,
-  makeEntry,
-  makePerson,
-  makeUser,
-  schema,
-  signIn,
-  testDb,
-} from "../../../../../test/db";
-import { form } from "../../../../../test/form";
-import { parseRedirect, redirectOf, revalidatePath } from "../../../../../test/next";
-import { stubOEmbed } from "../../../../../test/youtube";
+import { addMember, makeEdition, makeEntry, makePerson, makeUser, schema, signIn, testDb } from "@test/db";
+import { form } from "@test/form";
+import { parseRedirect, redirectOf, revalidatePath } from "@test/next";
+import { stubOEmbed } from "@test/youtube";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Phase } from "@/lib/phase";

@@ -8,7 +8,7 @@ import {
   makeUser,
   schema,
   testDb,
-} from "../../test/db";
+} from "@test/db";
 import { describe, expect, it } from "vitest";
 import { getBallot, getOrCreateBallot, loadVotingContext, votingBlocker } from "./voting";
 

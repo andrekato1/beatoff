@@ -9,9 +9,9 @@ import {
   schema,
   signIn,
   testDb,
-} from "../../../../../test/db";
-import { NotFoundError } from "../../../../../test/next";
-import { renderPage } from "../../../../../test/render";
+} from "@test/db";
+import { NotFoundError } from "@test/next";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import type { Phase } from "@/lib/phase";
 import EditionAdminPage from "./page";

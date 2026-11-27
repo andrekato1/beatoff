@@ -21,6 +21,7 @@ export type ComputedAward = { criterionId: string; entryId: string; score: numbe
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/** Ranks entries and picks each criterion's award from the counted scores, by the rules above. */
 export function computeResults(
   entryIds: string[],
   criterionIds: string[],
@@ -85,6 +86,7 @@ export function isBallotComplete(
   return scorableEntryIds.every((e) => criterionIds.every((c) => have.has(`${e}|${c}`)));
 }
 
+/** A number as an English ordinal: 1st, 2nd, 3rd, 4th. */
 export function ordinal(n: number): string {
   const s = ["th", "st", "nd", "rd"];
   const v = n % 100;

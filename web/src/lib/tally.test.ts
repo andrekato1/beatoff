@@ -1,4 +1,4 @@
-import { makeBallot, makeCriterion, makeEdition, makeEntry, makeUser } from "../../test/db";
+import { makeBallot, makeCriterion, makeEdition, makeEntry, makeUser } from "@test/db";
 import { describe, expect, it, vi } from "vitest";
 import { computeResults } from "./results";
 import { awardLabel, tallyEdition } from "./tally";

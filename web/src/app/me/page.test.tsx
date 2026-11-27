@@ -1,5 +1,5 @@
-import { makePerson, makeUser, signIn } from "../../../test/db";
-import { parseRedirect, redirectOf } from "../../../test/next";
+import { makePerson, makeUser, signIn } from "@test/db";
+import { parseRedirect, redirectOf } from "@test/next";
 import { describe, expect, it } from "vitest";
 import MePage from "./page";
 

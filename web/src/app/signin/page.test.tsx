@@ -1,5 +1,5 @@
-import { makeUser } from "../../../test/db";
-import { renderPage } from "../../../test/render";
+import { makeUser } from "@test/db";
+import { renderPage } from "@test/render";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SignInPage, { metadata } from "./page";
 

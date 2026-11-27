@@ -1,6 +1,6 @@
-import { makeUser, signIn } from "../../../../test/db";
-import { redirectOf } from "../../../../test/next";
-import { renderPage } from "../../../../test/render";
+import { makeUser, signIn } from "@test/db";
+import { redirectOf } from "@test/next";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import TeamPage, { metadata as teamMetadata } from "./page";
 

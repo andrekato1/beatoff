@@ -1,5 +1,5 @@
-import { makeEdition, makeEntry, schema, testDb } from "../../../test/db";
-import { renderPage } from "../../../test/render";
+import { makeEdition, makeEntry, schema, testDb } from "@test/db";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import ArchivePage, { metadata } from "./page";
 

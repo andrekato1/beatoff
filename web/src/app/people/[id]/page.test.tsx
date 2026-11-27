@@ -1,6 +1,6 @@
-import { addMember, makeEdition, makeEntry, makePerson, makeUser, schema, testDb } from "../../../../test/db";
-import { NotFoundError } from "../../../../test/next";
-import { renderPage } from "../../../../test/render";
+import { addMember, makeEdition, makeEntry, makePerson, makeUser, schema, testDb } from "@test/db";
+import { NotFoundError } from "@test/next";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import PersonPage, { generateMetadata } from "./page";
 

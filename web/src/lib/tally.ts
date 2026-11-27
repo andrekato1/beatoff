@@ -4,6 +4,7 @@ import { getDb, schema } from "@/db";
 import { getCriteria, getEditionEntries, type ResultRow } from "./data";
 import { computeResults } from "./results";
 
+/** The award name for a criterion, like “Best originality”. */
 export const awardLabel = (criterionName: string) => `Best ${criterionName.toLowerCase()}`;
 
 /**

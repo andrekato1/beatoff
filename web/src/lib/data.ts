@@ -21,18 +21,21 @@ export type EditionWithPhase = Edition & { phase: Phase };
 
 const withPhase = (e: Edition): EditionWithPhase => ({ ...e, phase: getPhase(e) });
 
+/** Every edition with its current phase, newest first. */
 export async function listEditions(): Promise<EditionWithPhase[]> {
   const db = await getDb();
   const rows = await db.select().from(schema.editions).orderBy(desc(schema.editions.number));
   return rows.map(withPhase);
 }
 
+/** The edition with this slug and its current phase, or null. */
 export async function getEditionBySlug(slug: string): Promise<EditionWithPhase | null> {
   const db = await getDb();
   const [row] = await db.select().from(schema.editions).where(eq(schema.editions.slug, slug));
   return row ? withPhase(row) : null;
 }
 
+/** The edition with this ID and its current phase, or null. */
 export async function getEditionById(id: string): Promise<EditionWithPhase | null> {
   const db = await getDb();
   const [row] = await db.select().from(schema.editions).where(eq(schema.editions.id, id));
@@ -45,6 +48,7 @@ export async function getCurrentEdition(): Promise<EditionWithPhase | null> {
   return all.find((e) => e.phase !== "draft" && !e.isArchiveImport) ?? all.find((e) => e.phase !== "draft") ?? null;
 }
 
+/** An edition's rubric criteria in display order. */
 export async function getCriteria(editionId: string) {
   const db = await getDb();
   return db
@@ -98,6 +102,7 @@ async function attachMembers(entries: Entry[]): Promise<EntryWithTeam[]> {
   return entries.map((e) => ({ ...e, members: byEntry.get(e.id) ?? [] }));
 }
 
+/** An edition's entries with their teams, oldest first; active ones only unless includeInactive is set. */
 export async function getEditionEntries(
   editionId: string,
   opts: { includeInactive?: boolean } = {},
@@ -110,6 +115,7 @@ export async function getEditionEntries(
   return attachMembers(rows);
 }
 
+/** One entry with its team, or null. */
 export async function getEntry(id: string): Promise<EntryWithTeam | null> {
   const db = await getDb();
   const [row] = await db.select().from(schema.entries).where(eq(schema.entries.id, id));
@@ -117,6 +123,7 @@ export async function getEntry(id: string): Promise<EntryWithTeam | null> {
   return (await attachMembers([row]))[0];
 }
 
+/** The person record linked to a user account, or null. */
 export async function getPersonForUser(userId: string) {
   const db = await getDb();
   const [p] = await db.select().from(schema.people).where(eq(schema.people.userId, userId));
@@ -155,6 +162,7 @@ export type ResultRow = EntryWithTeam & {
   criterionScores: Record<string, number>;
 };
 
+/** An edition's published placements, with teams, and its awards. */
 export async function getPublishedResults(editionId: string) {
   const db = await getDb();
   const rows = await db
@@ -227,6 +235,7 @@ export async function getArchive() {
   return out;
 }
 
+/** A person's profile and credits on public editions, or null. */
 export async function getPerson(personId: string) {
   const db = await getDb();
   const [row] = await db

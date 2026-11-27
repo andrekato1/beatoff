@@ -1,5 +1,6 @@
 import { MEMBER_ROLES } from "@/lib/roles";
 
+/** Checkboxes for the member roles, in a labelled fieldset. */
 export function RoleChecks({
   name = "roles",
   selected = [],

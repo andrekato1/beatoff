@@ -1,4 +1,4 @@
-import { makePerson, makeUser, schema, testDb } from "../../test/db";
+import { makePerson, makeUser, schema, testDb } from "@test/db";
 import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { upsertUserFromDiscord, type DiscordProfile } from "./users";

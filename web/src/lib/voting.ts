@@ -16,6 +16,7 @@ export async function loadVotingContext(slug: string, user: User) {
   return { edition, entries, criteria, ownIds, scorable };
 }
 
+/** The user's ballot in an edition with its scores and comments, or an empty one. */
 export async function getBallot(editionId: string, userId: string) {
   const db = await getDb();
   const [ballot] = await db
@@ -30,6 +31,7 @@ export async function getBallot(editionId: string, userId: string) {
   return { ballot, scores, comments };
 }
 
+/** The user's ballot in an edition, created if they don't have one yet. */
 export async function getOrCreateBallot(editionId: string, userId: string) {
   const db = await getDb();
   const [created] = await db

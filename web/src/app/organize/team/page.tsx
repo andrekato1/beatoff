@@ -3,7 +3,7 @@ import { getDb, schema } from "@/db";
 import { requireOwner } from "@/lib/auth";
 import { Avatar } from "@/components/Avatar";
 import { Flash } from "@/components/Flash";
-import { setSiteRole } from "../actions";
+import { setSiteRole } from "@/app/organize/actions";
 
 export const metadata = { title: "Organizers" };
 

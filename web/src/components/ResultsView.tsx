@@ -10,6 +10,7 @@ import { Video } from "./Video";
 
 type Award = { id: string; label: string; entryId: string; score: number | null; criterionId?: string | null };
 
+/** An edition's results as a ranked lineup, with awards, scores and comments. */
 export function ResultsView({
   edition,
   criteria,

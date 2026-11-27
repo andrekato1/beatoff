@@ -1,5 +1,5 @@
-import { addMember, makeEdition, makeEntry, makePerson, makeUser } from "../../../../test/db";
-import { renderPage } from "../../../../test/render";
+import { addMember, makeEdition, makeEntry, makePerson, makeUser } from "@test/db";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import PeoplePage, { metadata as peopleMetadata } from "./page";
 

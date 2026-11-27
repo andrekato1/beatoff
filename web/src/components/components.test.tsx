@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EditionWithPhase } from "@/lib/data";
-import { datesFor } from "../../test/dates";
+import { datesFor } from "@test/dates";
 import { Avatar, AvatarStack } from "./Avatar";
 import { CopyField } from "./CopyField";
 import { Countdown } from "./Countdown";

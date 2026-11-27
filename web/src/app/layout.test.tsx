@@ -1,5 +1,5 @@
-import { makeEdition, makeUser, signIn } from "../../test/db";
-import { renderPage } from "../../test/render";
+import { makeEdition, makeUser, signIn } from "@test/db";
+import { renderPage } from "@test/render";
 import { describe, expect, it, vi } from "vitest";
 import RootLayout, { dynamic, metadata } from "./layout";
 

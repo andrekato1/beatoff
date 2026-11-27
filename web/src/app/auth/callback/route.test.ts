@@ -1,4 +1,4 @@
-import { schema, testDb } from "../../../../test/db";
+import { schema, testDb } from "@test/db";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_COOKIE } from "@/lib/auth";

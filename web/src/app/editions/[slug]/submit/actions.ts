@@ -55,6 +55,7 @@ async function videoFields(url: string, slug: string, entryId?: string) {
   };
 }
 
+/** Submits a new entry with the signed-in user as captain and first team member. */
 export async function createEntry(slug: string, fd: FormData) {
   const user = await requireUser(back(slug));
   const edition = await getEditionBySlug(slug);
@@ -85,6 +86,7 @@ export async function createEntry(slug: string, fd: FormData) {
   redirect(`${back(slug)}?entry=${entry.id}&ok=${encodeURIComponent("Entry submitted. Now add your team.")}`);
 }
 
+/** Saves changes to an entry, re-checking the video only when the link changes. */
 export async function updateEntry(slug: string, entryId: string, fd: FormData) {
   const user = await requireUser(back(slug));
   const { entry } = await loadEditableEntry(entryId, user, back(slug));
@@ -109,6 +111,7 @@ export async function updateEntry(slug: string, entryId: string, fd: FormData) {
   redirect(`${back(slug)}?entry=${entryId}&ok=${encodeURIComponent("Changes saved.")}`);
 }
 
+/** Credits a teammate by name only, for someone without a Discord account here. */
 export async function addNameCredit(slug: string, entryId: string, fd: FormData) {
   const user = await requireUser(back(slug));
   await loadEditableEntry(entryId, user, back(slug));
@@ -122,6 +125,7 @@ export async function addNameCredit(slug: string, entryId: string, fd: FormData)
   redirect(`${back(slug)}?entry=${entryId}&ok=${encodeURIComponent(`${name} added to the team.`)}`);
 }
 
+/** Sets the roles a teammate played on an entry. */
 export async function setMemberRoles(slug: string, entryId: string, membershipId: string, fd: FormData) {
   const user = await requireUser(back(slug));
   await loadEditableEntry(entryId, user, back(slug));
@@ -133,6 +137,7 @@ export async function setMemberRoles(slug: string, entryId: string, membershipId
   redirect(`${back(slug)}?entry=${entryId}&ok=${encodeURIComponent("Roles updated.")}`);
 }
 
+/** Removes a teammate; the captain removes anyone else, and a member can leave. */
 export async function removeMember(slug: string, entryId: string, membershipId: string) {
   const user = await requireUser(back(slug));
   const { entry, isCaptain } = await loadEditableEntry(entryId, user, back(slug));
@@ -148,6 +153,7 @@ export async function removeMember(slug: string, entryId: string, membershipId: 
   redirect(`${back(slug)}?entry=${entryId}&ok=${encodeURIComponent("Teammate removed.")}`);
 }
 
+/** Creates a 14-day invite link to join an entry's team. */
 export async function createInvite(slug: string, entryId: string) {
   const user = await requireUser(back(slug));
   await loadEditableEntry(entryId, user, back(slug));
@@ -162,6 +168,7 @@ export async function createInvite(slug: string, entryId: string) {
   redirect(`${back(slug)}?entry=${entryId}&invite=${token}`);
 }
 
+/** Deletes an entry. Only its captain can. */
 export async function withdrawEntry(slug: string, entryId: string) {
   const user = await requireUser(back(slug));
   const { isCaptain } = await loadEditableEntry(entryId, user, back(slug));

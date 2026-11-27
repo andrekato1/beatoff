@@ -27,7 +27,7 @@ import {
   unpublishResults,
   updateCriterion,
   updateEdition,
-} from "../../actions";
+} from "@/app/organize/actions";
 
 export default async function EditionAdminPage({
   params,

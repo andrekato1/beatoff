@@ -9,9 +9,9 @@ import {
   schema,
   signIn,
   testDb,
-} from "../../../../test/db";
-import { NotFoundError } from "../../../../test/next";
-import { renderPage } from "../../../../test/render";
+} from "@test/db";
+import { NotFoundError } from "@test/next";
+import { renderPage } from "@test/render";
 import { describe, expect, it, vi } from "vitest";
 import { getEditionById } from "@/lib/data";
 import EntryPage, { generateMetadata } from "./page";

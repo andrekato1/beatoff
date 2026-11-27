@@ -1,6 +1,6 @@
-import { addMember, makeCriterion, makeEdition, makeEntry, makePerson, makeUser, signIn } from "../../../../test/db";
-import { NotFoundError } from "../../../../test/next";
-import { renderPage } from "../../../../test/render";
+import { addMember, makeCriterion, makeEdition, makeEntry, makePerson, makeUser, signIn } from "@test/db";
+import { NotFoundError } from "@test/next";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import type { Phase } from "@/lib/phase";
 import EditionPage, { generateMetadata } from "./page";

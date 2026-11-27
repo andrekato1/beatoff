@@ -1,17 +1,7 @@
-import {
-  addMember,
-  datesFor,
-  makeEdition,
-  makeEntry,
-  makePerson,
-  makeUser,
-  schema,
-  signIn,
-  testDb,
-} from "../../../../test/db";
-import { form } from "../../../../test/form";
-import { cookieJar, parseRedirect, redirectOf } from "../../../../test/next";
-import { formActions, renderPage } from "../../../../test/render";
+import { addMember, datesFor, makeEdition, makeEntry, makePerson, makeUser, schema, signIn, testDb } from "@test/db";
+import { form } from "@test/form";
+import { cookieJar, parseRedirect, redirectOf } from "@test/next";
+import { formActions, renderPage } from "@test/render";
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import type { Phase } from "@/lib/phase";

@@ -1,13 +1,4 @@
-import {
-  makeBallot,
-  makeCriterion,
-  makeEdition,
-  makeEntry,
-  makeUser,
-  schema,
-  signIn,
-  testDb,
-} from "../../../../../test/db";
+import { makeBallot, makeCriterion, makeEdition, makeEntry, makeUser, schema, signIn, testDb } from "@test/db";
 import { describe, expect, it } from "vitest";
 import type { Phase } from "@/lib/phase";
 import { saveComment, saveScore, submitBallot } from "./actions";

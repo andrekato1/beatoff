@@ -1,6 +1,6 @@
-import { makeBallot, makeCriterion, makeEdition, makeEntry, makeUser, schema, testDb } from "../../../../../../test/db";
-import { NotFoundError } from "../../../../../../test/next";
-import { renderPage } from "../../../../../../test/render";
+import { makeBallot, makeCriterion, makeEdition, makeEntry, makeUser, schema, testDb } from "@test/db";
+import { NotFoundError } from "@test/next";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import PreviewPage, { metadata as previewMetadata } from "./page";
 

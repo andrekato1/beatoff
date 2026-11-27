@@ -1,5 +1,5 @@
-import { makeUser, schema, testDb } from "../../../../test/db";
-import { renderPage } from "../../../../test/render";
+import { makeUser, schema, testDb } from "@test/db";
+import { renderPage } from "@test/render";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { audit } from "@/lib/audit";

@@ -10,10 +10,10 @@ import {
   schema,
   signIn,
   testDb,
-} from "../../../test/db";
-import { form } from "../../../test/form";
-import { parseRedirect, redirectOf, revalidatePath } from "../../../test/next";
-import { stubOEmbed } from "../../../test/youtube";
+} from "@test/db";
+import { form } from "@test/form";
+import { parseRedirect, redirectOf, revalidatePath } from "@test/next";
+import { stubOEmbed } from "@test/youtube";
 import { asc, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {

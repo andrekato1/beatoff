@@ -15,6 +15,7 @@ async function sha256(value: string) {
   return Buffer.from(digest).toString("hex");
 }
 
+/** A random URL-safe token of the given number of bytes. */
 export function randomToken(bytes = 32) {
   return Buffer.from(crypto.getRandomValues(new Uint8Array(bytes))).toString("base64url");
 }
@@ -28,6 +29,7 @@ export async function createSession(userId: string) {
   return { token, expiresAt };
 }
 
+/** Cookie options for the session cookie, expiring at the given date. */
 export const sessionCookieOptions = (expires: Date) => ({
   httpOnly: true,
   sameSite: "lax" as const,
@@ -36,6 +38,7 @@ export const sessionCookieOptions = (expires: Date) => ({
   expires,
 });
 
+/** Deletes the session that belongs to a raw cookie token. */
 export async function deleteSession(token: string) {
   const db = await getDb();
   await db.delete(schema.sessions).where(eq(schema.sessions.id, await sha256(token)));
@@ -55,20 +58,24 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
   return rows[0]?.user ?? null;
 });
 
+/** The signed-in user; otherwise redirects to sign-in, then back to `next`. */
 export async function requireUser(next = "/"): Promise<User> {
   const user = await getCurrentUser();
   if (!user) redirect(`/signin?next=${encodeURIComponent(next)}`);
   return user;
 }
 
+/** Whether the user is an organizer or the owner. */
 export const isOrganizer = (u: User | null) => !!u && (u.siteRole === "owner" || u.siteRole === "organizer");
 
+/** The signed-in organizer or owner; redirects anyone else away. */
 export async function requireOrganizer(): Promise<User> {
   const user = await requireUser("/organize");
   if (!isOrganizer(user)) redirect("/");
   return user;
 }
 
+/** The signed-in owner; redirects anyone else away. */
 export async function requireOwner(): Promise<User> {
   const user = await requireUser("/organize");
   if (user.siteRole !== "owner") redirect("/organize");
@@ -84,6 +91,7 @@ export function isConfiguredOwner(discordId: string) {
     .includes(discordId);
 }
 
+/** Whether the local sign-in shortcut is on: DEV_LOGIN=true, never in production. */
 export const devLoginEnabled = () => process.env.NODE_ENV !== "production" && process.env.DEV_LOGIN === "true";
 
 /**

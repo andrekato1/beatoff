@@ -1,6 +1,6 @@
-import { addMember, makeEdition, makeEntry, makePerson, makeUser, signIn } from "../../../../../test/db";
-import { NotFoundError, parseRedirect, redirectOf } from "../../../../../test/next";
-import { renderPage } from "../../../../../test/render";
+import { addMember, makeEdition, makeEntry, makePerson, makeUser, signIn } from "@test/db";
+import { NotFoundError, parseRedirect, redirectOf } from "@test/next";
+import { renderPage } from "@test/render";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Phase } from "@/lib/phase";
 import SubmitPage, { metadata } from "./page";

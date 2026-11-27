@@ -9,9 +9,9 @@ import {
   schema,
   signIn,
   testDb,
-} from "../../../../../test/db";
-import { NotFoundError, parseRedirect, redirectOf } from "../../../../../test/next";
-import { renderPage } from "../../../../../test/render";
+} from "@test/db";
+import { NotFoundError, parseRedirect, redirectOf } from "@test/next";
+import { renderPage } from "@test/render";
 import { describe, expect, it } from "vitest";
 import VotePage, { metadata } from "./page";
 

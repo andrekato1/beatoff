@@ -3,7 +3,7 @@ import { asc, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { Avatar } from "@/components/Avatar";
 import { Flash } from "@/components/Flash";
-import { mergePeople, renamePerson } from "../actions";
+import { mergePeople, renamePerson } from "@/app/organize/actions";
 
 export const metadata = { title: "People" };
 

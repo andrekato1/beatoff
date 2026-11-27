@@ -16,6 +16,7 @@ type BallotEntry = {
 };
 type Criterion = { id: string; name: string; description: string };
 
+/** The voter's ballot: scores and comments save as they change, then the ballot is submitted. */
 export function Ballot({
   slug,
   entries,

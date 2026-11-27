@@ -7,17 +7,20 @@ export function formatDate(d: Date | null | undefined, withTime = false) {
   return `${date}, ${time} UTC`;
 }
 
+/** A date as month and year in UTC, or an empty string. */
 export function formatMonthYear(d: Date | null | undefined) {
   if (!d) return "";
   return d.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
+/** Two dates as a range, one date if the other is missing, or “Not scheduled”. */
 export function formatDateRange(a: Date | null, b: Date | null) {
   if (!a && !b) return "Not scheduled";
   if (a && b) return `${formatDate(a)} – ${formatDate(b)}`;
   return formatDate(a ?? b);
 }
 
+/** A score to two decimals, or a dash when there is none. */
 export const score = (n: number | null | undefined) => (n === null || n === undefined ? "–" : n.toFixed(2));
 
 /** Value for <input type="datetime-local"> in UTC. */

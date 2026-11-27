@@ -63,6 +63,9 @@ export async function fetchVideoInfo(id: string): Promise<VideoInfo> {
   }
 }
 
+/** The video's large thumbnail image URL. */
 export const thumbnailUrl = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+/** The video's page on YouTube. */
 export const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+/** The video's privacy-enhanced embed URL. */
 export const embedUrl = (id: string) => `https://www.youtube-nocookie.com/embed/${id}`;

@@ -1,5 +1,5 @@
-import { makeUser, schema, signIn, testDb } from "../../test/db";
-import { cookieJar, parseRedirect, redirectOf } from "../../test/next";
+import { makeUser, schema, signIn, testDb } from "@test/db";
+import { cookieJar, parseRedirect, redirectOf } from "@test/next";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SESSION_COOKIE,
