@@ -43,9 +43,10 @@ function goodRoutes(overrides = {}) {
   };
 }
 
-test("a reviewed, green, squash-merged PR has no problems", async () => {
-  const { api } = fakeApi(goodRoutes());
+test("a green, squash-merged PR has no problems, and approvals aren't checked by default", async () => {
+  const { api, calls } = fakeApi(goodRoutes({ "pulls/12/reviews?per_page=100": [] }));
   assert.deepEqual(await findProblems(push(), api, { sleep: noSleep }), []);
+  assert.ok(!calls.some((path) => path.startsWith("pulls/")));
 });
 
 test("the push that creates main is skipped", async () => {
@@ -82,9 +83,12 @@ test("a force-push is flagged", async () => {
   assert.deepEqual(problems, ["It was a force-push: `ccccccc` was replaced by `aaaaaaa`."]);
 });
 
-test("a merge without enough approvals is flagged", async () => {
+test("when approvals are required, a merge without enough is flagged", async () => {
   const { api } = fakeApi(goodRoutes({ "pulls/12/reviews?per_page=100": [] }));
-  assert.deepEqual(await findProblems(push(), api, { sleep: noSleep }), ["#12 was merged with 0 approvals. It needs 1."]);
+  assert.deepEqual(await findProblems(push(), api, { requiredApprovals: 1, sleep: noSleep }), ["#12 was merged with 0 approvals. It needs 1."]);
+
+  const one = fakeApi(goodRoutes());
+  assert.deepEqual(await findProblems(push(), one.api, { requiredApprovals: 1, sleep: noSleep }), []);
 
   const two = fakeApi(goodRoutes());
   assert.deepEqual(await findProblems(push(), two.api, { requiredApprovals: 2, sleep: noSleep }), ["#12 was merged with 1 approval. It needs 2."]);

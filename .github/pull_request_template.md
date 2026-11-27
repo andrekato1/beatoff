@@ -38,8 +38,8 @@ None.
 # Merge notes
 
 <!--
-Anything about when or how to merge. Write "None." if it can be merged any time once approved. For example:
-- "The owner applied the manual change set before opening this PR. Merge it immediately after it's approved,
+Anything about when or how to merge. Write "None." if it can be merged any time once CI passes. For example:
+- "The owner applied the manual change set before opening this PR. Merge it immediately once CI passes,
   and don't merge any other PR into main in the meantime."
 - "Merge after #12. This builds on its schema change."
 - "After merging, run `npm run db:migrate` against Neon."

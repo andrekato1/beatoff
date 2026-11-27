@@ -23,7 +23,7 @@ Changes to how the product behaves are planned and recorded with [OpenSpec](http
 
 ## Git workflow
 
-`main` is production: Vercel deploys every push to it. Nothing reaches `main` except through a reviewed pull request.
+`main` is production: Vercel deploys every push to it. Nothing reaches `main` except through a pull request with passing CI. Reviews are welcome but not required: you can merge your own PR once CI is green.
 
 - **Never commit on `main` or push to it.** That includes `git push origin HEAD:main` and force-pushes. A hook in `.claude/settings.json` blocks this. If it fires, you're on the wrong branch. Don't work around it.
 - **Work on your own branch:** `<github-username>/<short-topic>`, for example `andrekato1/vote-reminders`. Branch from an up-to-date `origin/main`.
@@ -37,7 +37,7 @@ Changes to how the product behaves are planned and recorded with [OpenSpec](http
   - **Changes:** the main changes.
   - **Verification:** what you actually ran, measured and looked at before opening, with results, and what you did *not* check. Never list a check you didn't run.
   - **Manual change set:** anything outside the repo that someone applied or must apply (Vercel, Neon, Discord, GitHub settings).
-  - **Merge notes:** timing or ordering constraints, for example "the owner applied the manual change set before opening this PR; merge immediately after approval and don't merge any other PR into `main` in the meantime."
+  - **Merge notes:** timing or ordering constraints, for example "the owner applied the manual change set before opening this PR; merge immediately once CI passes and don't merge any other PR into `main` in the meantime."
 - **Only commit, push or open a PR when the user asks.** Never merge a PR yourself. Never touch another person's branch without being asked.
 - **Never commit secrets.** `.env*` files are gitignored except `.env.example`. Put new variables in `.env.example` with an empty value and a comment.
 

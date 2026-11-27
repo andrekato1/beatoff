@@ -2,7 +2,7 @@ name: Main watch
 
 # GitHub Free doesn't enforce rulesets on private repos, so nothing on GitHub stops a direct push to main.
 # After every push to main, this opens an issue if the push skipped the rules: a force-push, a commit
-# that didn't come from a pull request, or a PR merged without an approval or with failing checks.
+# that didn't come from a pull request, or a PR merged with failing checks. Authors may merge their own PRs.
 # The logic and its tests are in .github/scripts/main-watch*.mjs.
 
 on:
@@ -33,5 +33,5 @@ jobs:
         run: node .github/scripts/main-watch.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          # Match the team's rule in CLAUDE.md and the planned ruleset in infra/state.json.
-          REQUIRED_APPROVALS: "1"
+          # 0: authors may merge their own PRs without a review (CLAUDE.md). Raise it to require approvals again.
+          REQUIRED_APPROVALS: "0"

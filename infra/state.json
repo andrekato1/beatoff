@@ -15,8 +15,7 @@
       "main": {
         "status": "not set up: needs GitHub Pro or a public repo. These are the settings to use if that changes.",
         "requirePullRequest": true,
-        "requiredApprovals": 1,
-        "dismissStaleApprovals": true,
+        "requiredApprovals": 0,
         "requiredStatusChecks": ["checks", "pr-title"],
         "requireBranchUpToDate": true,
         "blockForcePush": true,

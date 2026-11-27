@@ -1,5 +1,5 @@
 // Flags pushes to main that skipped the team's rules. GitHub Free doesn't enforce rulesets on
-// private repos, so nothing on GitHub's side stops a direct push, a force-push or an unreviewed merge.
+// private repos, so nothing on GitHub's side stops a direct push, a force-push or merging a red PR.
 // This runs after every push to main (.github/workflows/main-watch.yml). It can't undo anything:
 // it opens an issue that lists what went wrong, and fails so main shows a red cross.
 import { readFileSync } from "node:fs";
@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 export const REQUIRED_CHECKS = ["checks", "pr-title"];
 
 /** Lists what's wrong with a push to main, one Markdown sentence per problem. Empty means it followed the rules. */
-export async function findProblems(event, api, { requiredApprovals = 1, sleep = wait } = {}) {
+export async function findProblems(event, api, { requiredApprovals = 0, sleep = wait } = {}) {
   // The push that creates main (the owner's first push) has nothing before it to compare with.
   if (/^0+$/.test(event.before)) return [];
 
@@ -26,10 +26,13 @@ export async function findProblems(event, api, { requiredApprovals = 1, sleep = 
       continue;
     }
 
-    const reviews = await api(`pulls/${pr.number}/reviews?per_page=100`);
-    const approvals = approvers(reviews, pr.user?.login).length;
-    if (approvals < requiredApprovals) {
-      problems.push(`#${pr.number} was merged with ${approvals} approval${approvals === 1 ? "" : "s"}. It needs ${requiredApprovals}.`);
+    // Authors may merge their own PRs, so by default approvals aren't checked. Set REQUIRED_APPROVALS to require them.
+    if (requiredApprovals > 0) {
+      const reviews = await api(`pulls/${pr.number}/reviews?per_page=100`);
+      const approvals = approvers(reviews, pr.user?.login).length;
+      if (approvals < requiredApprovals) {
+        problems.push(`#${pr.number} was merged with ${approvals} approval${approvals === 1 ? "" : "s"}. It needs ${requiredApprovals}.`);
+      }
     }
 
     for (const name of REQUIRED_CHECKS) {
@@ -124,7 +127,7 @@ async function main() {
   };
 
   const event = JSON.parse(readFileSync(eventPath, "utf8"));
-  const problems = await findProblems(event, api, { requiredApprovals: Number(process.env.REQUIRED_APPROVALS ?? 1) });
+  const problems = await findProblems(event, api, { requiredApprovals: Number(process.env.REQUIRED_APPROVALS || 0) });
   if (problems.length === 0) {
     console.log("This push to main followed the rules.");
     return;

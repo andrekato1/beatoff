@@ -26,15 +26,15 @@ Do this once, as the repository owner.
 
 2. **Add collaborators** under Settings → Collaborators. Give your friends the **Write** role. Only the owner should have Admin.
 
-3. **Rules on `main`.** The repo is private on GitHub Free, and GitHub only enforces rulesets on private repos from GitHub Pro up. So on our plan, nothing on GitHub's side stops a direct push, a force-push or an unreviewed merge. The rules hold by agreement, with three backstops:
+3. **Rules on `main`.** The repo is private on GitHub Free, and GitHub only enforces rulesets on private repos from GitHub Pro up. So on our plan, nothing on GitHub's side stops a direct push, a force-push or merging a PR with failing checks. The rules hold by agreement, with three backstops:
    - The Claude hook (`.claude/hooks/guard-main.mjs`) stops Claude from committing on `main` or pushing to it.
    - CI marks a PR with a red cross when `checks` or `pr-title` fail.
-   - The **main watch** workflow (`.github/workflows/main-watch.yml`) runs after every push to `main`. If the push was a force-push, didn't come from a merged PR, or merged a PR without 1 approval or with failing checks, it opens an issue and fails. It needs no setup.
+   - The **main watch** workflow (`.github/workflows/main-watch.yml`) runs after every push to `main`. If the push was a force-push, didn't come from a merged PR, or merged a PR with failing checks, it opens an issue and fails. It doesn't check approvals, because authors may merge their own PRs. It needs no setup.
 
    If the repo ever moves to GitHub Pro or goes public, protect `main` with a ruleset under Settings → Rules → Rulesets → New branch ruleset, and record it in `state.json`:
    - **Name:** `main`. **Enforcement:** Active. **Target:** the default branch.
    - Turn on **Restrict deletions** and **Block force pushes**.
-   - Turn on **Require a pull request before merging**. Set required approvals to 1 and turn on **Dismiss stale pull request approvals when new commits are pushed**.
+   - Turn on **Require a pull request before merging**, with 0 required approvals, so authors can merge their own PRs.
    - Turn on **Require status checks to pass** and **Require branches to be up to date before merging**. Add the checks `checks` and `pr-title` (they show up after CI has run once on a PR).
    - Leave the bypass list empty so the rules apply to the owner too.
 
