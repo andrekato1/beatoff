@@ -1,6 +1,7 @@
 <!--
 Title: "[TAG] Summary", with a tag from .github/commit-tags.txt. The title becomes the commit message on main.
 Fill in every section. Don't delete any.
+Delete these guidance comments as you fill it in: the description becomes the commit body on main.
 -->
 
 # Intention

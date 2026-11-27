@@ -3,6 +3,6 @@
 # The Claude commit hook (.claude/hooks/guard-main.mjs) and the PR title check in CI both read this file.
 FEATURE  New user-facing behaviour, or a change to existing behaviour
 FIX      Bug fix
-DOCS     Documentation only: docs/, READMEs, CLAUDE.md, comments
-INFRA    Hosting, database, CI, repo settings and Claude tooling (.claude/, .github/)
+DOCS     Docs and the development harness: docs/, READMEs, CLAUDE.md, .claude/ (rules, hooks, memories, settings), .github/ (CI, PR template, repo scripts), openspec/config.yaml, comments
+INFRA    Changes to the infrastructure the app runs on: Vercel, Neon, Discord app, domain and DNS settings, and their record in infra/state.json
 TEST     Tests only, with no change to app behaviour

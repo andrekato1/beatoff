@@ -35,9 +35,9 @@ jobs:
         working-directory: .
         run: npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive
 
-      - name: Test the repo scripts
+      - name: Test the repo scripts and Claude hooks
         working-directory: .
-        run: node --test ".github/scripts/*.test.mjs"
+        run: node --test ".github/scripts/*.test.mjs" ".claude/hooks/*.test.mjs"
 
       - run: npm ci
       - run: npm run lint
