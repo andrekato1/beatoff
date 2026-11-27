@@ -28,7 +28,8 @@ This is the team's shared memory. Claude Code's own memory lives on each person'
 - 2026-11-23 (andrekato1): Neon instead of Supabase: Supabase's free projects pause after 7 days of low activity, which would take the archive offline between editions. Neon sleeps but wakes on the next request.
 - 2026-11-23 (andrekato1): Discord OAuth is written by hand (`web/src/app/auth/*`), because Auth.js support for Next 16 was still in beta.
 - 2026-11-23 (andrekato1): Voting isn't blind. Team names show on the ballot, as in past editions.
-- 2026-11-27 (andrekato1): The GitHub repo is private, on GitHub Free. GitHub only enforces rulesets on private repos from Pro up, so the rules on `main` (PRs only, 1 approval, green CI, no force-push) hold by agreement. The Claude hook blocks Claude, and the main-watch workflow opens an issue for any push to `main` that skipped them. See [infra/README.md](../infra/README.md#setting-up-github).
+- 2026-11-27 (andrekato1): Reviews aren't required: authors may merge their own PRs once CI passes. Main-watch no longer checks approvals (`REQUIRED_APPROVALS` is 0 in `.github/workflows/main-watch.yml`).
+- 2026-11-27 (andrekato1): The GitHub repo is private, on GitHub Free. GitHub only enforces rulesets on private repos from Pro up, so the rules on `main` (PRs only, green CI, no force-push) hold by agreement. The Claude hook blocks Claude, and the main-watch workflow opens an issue for any push to `main` that skipped them. See [infra/README.md](../infra/README.md#setting-up-github).
 - 2026-11-26 (andrekato1): Every change goes through OpenSpec (`/opsx:propose`, `/opsx:apply`, `/opsx:archive`), one change per PR. The CLI is installed globally on each machine, pinned to v2.2.0 when set up.
 
 ## Roadmap
