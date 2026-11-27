@@ -40,7 +40,7 @@ Then follow [web/README.md → Run it locally](web/README.md#run-it-locally). Yo
 
 ## How we work
 
-- `main` is production. Nobody pushes to it directly, Claude included. Changes go in through pull requests that pass CI and get one approval. GitHub doesn't enforce this on our free private repo, so it's on all of us. A workflow opens an issue if a push to `main` skips the rules.
+- `main` is production. Nobody pushes to it directly, Claude included. Changes go in through pull requests that pass CI. Asking a friend to review is welcome but not required, and you can merge your own PR once CI is green. GitHub doesn't enforce this on our free private repo, so it's on all of us. A workflow opens an issue if a push to `main` skips the rules.
 - Work on your own branch, named `<github-username>/<topic>`.
 - Every change to how the site behaves goes through OpenSpec, one change per PR. Ask Claude to `/opsx:propose` it, review the plan, then `/opsx:apply`, and `/opsx:archive` before merging.
 - Commit messages and PR titles start with a tag, like `[FIX] Summary` (see `.github/commit-tags.txt`).
