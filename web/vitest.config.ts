@@ -8,6 +8,9 @@ export default defineConfig({
   test: {
     // Stubs server-only and the Next.js request APIs (redirect, cookies, revalidatePath).
     setupFiles: ["./test/setup.ts"],
+    // Each database test file starts its own in-memory PGlite in its first beforeEach. With many
+    // files starting at once (or coverage on a slow runner) that can take longer than the 10s default.
+    hookTimeout: 30_000,
     coverage: {
       provider: "v8",
       // Every source file counts, tested or not, so the numbers show the real gap to 100%.
@@ -19,10 +22,10 @@ export default defineConfig({
       // Never lower them.
       thresholds: {
         autoUpdate: (value) => Math.floor(value),
-        statements: 70,
-        branches: 48,
-        functions: 55,
-        lines: 70,
+        statements: 80,
+        branches: 61,
+        functions: 74,
+        lines: 80,
       },
     },
   },
