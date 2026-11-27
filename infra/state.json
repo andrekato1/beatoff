@@ -1,0 +1,74 @@
+{
+  "$comment": "What is set up outside this repo, and how. Update it in the same PR as any change to these services. Record names, IDs, regions and which variables exist. NEVER put secret values here: this file is committed.",
+  "lastUpdated": "2026-11-26",
+  "updatedBy": "andrekato1",
+  "github": {
+    "status": "pending",
+    "repository": null,
+    "visibility": null,
+    "defaultBranch": "main",
+    "rulesets": {
+      "main": {
+        "status": "pending",
+        "requirePullRequest": true,
+        "requiredApprovals": 1,
+        "dismissStaleApprovals": true,
+        "requiredStatusChecks": ["checks"],
+        "requireBranchUpToDate": true,
+        "blockForcePush": true,
+        "blockDeletion": true
+      }
+    },
+    "collaborators": []
+  },
+  "vercel": {
+    "status": "pending",
+    "team": null,
+    "project": null,
+    "rootDirectory": "web",
+    "framework": "nextjs",
+    "productionBranch": "main",
+    "previewDeployments": "every pull request",
+    "domains": [],
+    "environmentVariables": {
+      "DATABASE_URL": { "production": false, "preview": false },
+      "APP_URL": { "production": false, "preview": false },
+      "DISCORD_CLIENT_ID": { "production": false, "preview": false },
+      "DISCORD_CLIENT_SECRET": { "production": false, "preview": false },
+      "DISCORD_GUILD_ID": { "production": false, "preview": false },
+      "OWNER_DISCORD_IDS": { "production": false, "preview": false }
+    }
+  },
+  "neon": {
+    "status": "pending",
+    "project": null,
+    "region": null,
+    "branches": {
+      "production": null
+    },
+    "plan": "free",
+    "lastMigration": null
+  },
+  "discord": {
+    "status": "pending",
+    "applicationName": null,
+    "applicationId": null,
+    "oauthScopes": ["identify", "guilds.members.read"],
+    "redirectUris": [],
+    "guild": {
+      "name": "JLR",
+      "id": null
+    }
+  },
+  "domain": {
+    "status": "pending",
+    "name": null,
+    "registrar": null,
+    "renews": null
+  },
+  "monthlyCostUsd": {
+    "budget": 10,
+    "current": 0,
+    "notes": "Everything is on free tiers. The domain is the only planned cost."
+  }
+}
