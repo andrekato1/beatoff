@@ -86,7 +86,7 @@ The stack is Next.js 16 (App Router, server actions), Drizzle on Postgres (Neon 
 - **Comments:** give exported functions a one-line `/** ... */` doc comment that says what they do. Add other comments only where the *why* isn't obvious.
 - **Formatting:** 2-space indent, double quotes, semicolons, trailing commas. ESLint (`npm run lint`) is the source of truth. Match the style of the file you're in.
 - **User-facing text:** plain, short sentences in sentence case, like `"Add the theme."` Error messages tell the person what to do next.
-- **Styles:** shared look in `src/app/globals.css`, app-specific styles in `app.css`. The visual direction is mockup A in `design/mockups/`.
+- **Styles:** shared look in `src/app/globals.css`, app-specific styles in `app.css`. The current look, ported from mockup A in `design/mockups/`, is a placeholder, not the final design. The frontend revamp is free to replace the whole visual identity. Don't build features that depend on the current look, and don't treat a difference from the mockups as a bug. See `.claude/memories/decision-design-not-final.md`.
 
 ## Memory
 
