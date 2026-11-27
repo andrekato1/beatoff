@@ -1,15 +1,19 @@
 {
   "$comment": "What is set up outside this repo, and how. Update it in the same PR as any change to these services. Record names, IDs, regions and which variables exist. NEVER put secret values here: this file is committed.",
-  "lastUpdated": "2026-11-26",
+  "lastUpdated": "2026-11-27",
   "updatedBy": "andrekato1",
   "github": {
     "status": "pending",
     "repository": null,
-    "visibility": null,
+    "owner": "personal account (not an organization)",
+    "visibility": "private",
+    "plan": "free",
+    "actionsMinutesPerMonth": 2000,
     "defaultBranch": "main",
+    "mainProtection": "Not enforced by GitHub: rulesets on private repos need GitHub Pro. Backstops: the Claude hook, CI, and the main-watch workflow, which opens an issue for any push to main that skipped the rules.",
     "rulesets": {
       "main": {
-        "status": "pending",
+        "status": "not set up: needs GitHub Pro or a public repo. These are the settings to use if that changes.",
         "requirePullRequest": true,
         "requiredApprovals": 1,
         "dismissStaleApprovals": true,
@@ -32,6 +36,7 @@
     "framework": "nextjs",
     "productionBranch": "main",
     "previewDeployments": "every pull request",
+    "collaboratorDeploys": "untested: Vercel's docs say Hobby's owner-only rule doesn't apply to collaborators on a personal account's private repo, but community threads report blocks. See docs/project-memory.md (Gotchas).",
     "domains": [],
     "environmentVariables": {
       "DATABASE_URL": { "production": false, "preview": false },

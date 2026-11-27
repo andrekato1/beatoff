@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  # The main ruleset requires this job by name ("checks"). Rename it there too if you change it.
+  # main-watch checks that merged PRs passed this job, by name ("checks"). Rename it in REQUIRED_CHECKS in .github/scripts/main-watch.mjs too if you change it.
   checks:
     name: checks
     runs-on: ubuntu-latest
@@ -34,6 +34,10 @@ jobs:
       - name: Validate OpenSpec
         working-directory: .
         run: npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive
+
+      - name: Test the repo scripts
+        working-directory: .
+        run: node --test ".github/scripts/*.test.mjs"
 
       - run: npm ci
       - run: npm run lint
