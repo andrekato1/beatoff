@@ -35,11 +35,13 @@
     "rootDirectory": "web",
     "framework": "nextjs",
     "productionBranch": "main",
-    "previewDeployments": "every pull request; previews have no environment variables yet, so pages that read the database fail there",
+    "previewDeployments": "every pull request. Previews use the Neon branch preview, which each preview build resets to the sample data; they have no sign-in yet. See web/README.md → Previews.",
+    "buildCommand": "npm run build:vercel (set in web/vercel.json): resets the preview database on preview builds only, then runs next build",
     "collaboratorDeploys": "untested: Vercel's docs say Hobby's owner-only rule doesn't apply to collaborators on a personal account's private repo, but community threads report blocks. See .claude/memories/gotcha-vercel-hobby-collaborator-deploys.md.",
     "domains": ["beatoff-ten.vercel.app"],
     "environmentVariables": {
-      "DATABASE_URL": { "production": true, "preview": false, "note": "Neon pooled connection string; marked Sensitive" },
+      "DATABASE_URL": { "production": true, "preview": true, "note": "Two entries, both marked Sensitive: Production has the pooled string of Neon branch production, Preview the pooled string of Neon branch preview" },
+      "DATABASE_URL_UNPOOLED": { "production": false, "preview": true, "note": "Direct string of Neon branch preview, used by preview builds to reset it; marked Sensitive" },
       "APP_URL": { "production": true, "preview": false },
       "DISCORD_CLIENT_ID": { "production": true, "preview": false },
       "DISCORD_CLIENT_SECRET": { "production": true, "preview": false, "note": "marked Sensitive" },
@@ -54,7 +56,8 @@
     "project": "Beatoff",
     "region": "unconfirmed: aws-us-east-1 was suggested at setup",
     "branches": {
-      "production": "production"
+      "production": "production",
+      "preview": "preview (schema only, so it never held production data; auto-delete off; reset by every preview build)"
     },
     "plan": "free",
     "lastMigration": "0001_member_order (applied 2026-11-27 with npm run db:migrate)",

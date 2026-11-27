@@ -28,7 +28,7 @@ The seed creates:
 - **Beatoff #3**, with results computed from real ballots.
 - **Beatoff #4**, with voting open. Kaede plays guitar on two of its teams, so the conflict check has something to flag.
 
-Run `npm run db:seed` again at any time to start over. It refuses to run when `DATABASE_URL` is set.
+Run `npm run db:seed` again at any time to start over. It refuses to run when `DATABASE_URL` is set. Previews load the same sample data in their own way; see [Previews](#previews).
 
 ## Checks
 
@@ -94,6 +94,37 @@ The whole setup fits in free tiers. The only cost is the domain.
 
    Then clear it with `Remove-Item Env:DATABASE_URL`, or close the terminal. Until then, everything run there, `npm run dev` and `db:seed` included, uses the production database.
 7. **Check sign-in.** If Discord refuses the sign-in, look at the redirect the site sends: `curl.exe -s -o NUL -w "%{redirect_url}" https://<your-domain>/auth/discord`. Its `redirect_uri` must match the Discord app's redirect exactly.
+
+## Previews
+
+Vercel builds a preview of every pull request. All previews share one Neon branch, `preview`, which holds only the sample data. Each preview build resets it: `web/vercel.json` runs `npm run build:vercel`, which runs `scripts/preview-db.ts` before `next build`. On a preview build (`VERCEL_ENV=preview`), that script:
+
+1. Refuses to go on, and fails the build, if the database holds any account that isn't a sample user. Then it isn't the preview database, and a variable points at the wrong one. Production always holds real accounts, so it can never be wiped this way.
+2. Drops and recreates the schema, then runs the migrations from the PR's branch. This also clears out migrations left by abandoned PRs.
+3. Loads the same sample data as `npm run db:seed`.
+
+Production and local builds skip it. Production migrations stay manual (step 6 above).
+
+What this means:
+- **Anything typed into a preview disappears** when anyone pushes to any PR, because every push rebuilds and reseeds it.
+- **The last preview built sets the schema.** An older preview can break if a newer PR changed the schema. Redeploy it to fix that.
+- **Sign-in doesn't work on previews yet.** The Discord variables are Production only, and the development login is off because Vercel runs previews as production. Previews are signed out for now.
+
+To set it up:
+
+1. **Neon.** Under **Branches**, choose **New branch**, with `production` as the parent.
+   - Name it `preview`.
+   - Choose **Schema only**, so no production data is copied.
+   - Untick **Automatically delete branch after**. The console ticks it for 1 day by default.
+   - Copy its **pooled** and **direct** connection strings.
+2. **Vercel.** Under Settings → Environment Variables, add these with **Preview only** ticked, and mark them **Sensitive**. Then redeploy a preview.
+
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | The `preview` branch's pooled connection string |
+   | `DATABASE_URL_UNPOOLED` | The `preview` branch's direct connection string, used by the build to reset it |
+
+3. **Check.** The preview's build log should end the reset with `Preview database reset and seeded.`, and its home page should show the sample editions.
 
 ## How it's built
 
