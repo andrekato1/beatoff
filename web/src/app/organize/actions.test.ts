@@ -1,0 +1,768 @@
+import {
+  addMember,
+  auditRows,
+  makeBallot,
+  makeCriterion,
+  makeEdition,
+  makeEntry,
+  makePerson,
+  makeUser,
+  schema,
+  signIn,
+  testDb,
+} from "../../../test/db";
+import { form } from "../../../test/form";
+import { parseRedirect, redirectOf, revalidatePath } from "../../../test/next";
+import { stubOEmbed } from "../../../test/youtube";
+import { asc, eq } from "drizzle-orm";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  addArchiveEntry,
+  addCriterion,
+  addManualAward,
+  approveConflict,
+  createEdition,
+  deleteEdition,
+  fixEntryLink,
+  mergePeople,
+  publishResults,
+  removeAward,
+  removeCriterion,
+  renamePerson,
+  setCommentHidden,
+  setEntryStatus,
+  setManualPlacement,
+  setSiteRole,
+  unpublishResults,
+  updateCriterion,
+  updateEdition,
+} from "./actions";
+
+/** Runs an action that should redirect, and returns where it went. */
+const go = async (run: () => unknown) => parseRedirect(await redirectOf(run));
+
+const page = (id: string) => `/organize/editions/${id}`;
+
+async function organizer(role: "organizer" | "owner" = "organizer") {
+  const user = await makeUser({ siteRole: role });
+  await signIn(user);
+  return user;
+}
+
+const db = testDb;
+const lastAudit = async () => (await auditRows()).at(-1);
+
+beforeEach(() => {
+  stubOEmbed();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("guards", () => {
+  it("keeps members out of organizer actions", async () => {
+    await signIn(await makeUser({ siteRole: "member" }));
+    expect((await go(() => createEdition(form({ number: "1", theme: "x" })))).path).toBe("/");
+    expect(await auditRows()).toEqual([]);
+  });
+
+  it("keeps organizers out of owner actions", async () => {
+    await organizer();
+    const e = await makeEdition();
+    expect((await go(() => deleteEdition(e.id, form({ confirm: `Beatoff #${e.number}` })))).path).toBe("/organize");
+    expect((await go(() => setSiteRole("u", form({ role: "member" })))).path).toBe("/organize");
+  });
+});
+
+describe("createEdition", () => {
+  it("creates a draft edition with the default rubric", async () => {
+    const user = await organizer();
+    const { path, params } = await go(() => createEdition(form({ number: "7", theme: " Ending credits " })));
+    const [edition] = await (await db()).select().from(schema.editions);
+    expect(edition).toMatchObject({ number: 7, slug: "beatoff-7", theme: "Ending credits", isArchiveImport: false });
+    expect(path).toBe(page(edition.id));
+    expect(params).toEqual({});
+    const criteria = await (await db()).select().from(schema.criteria).orderBy(asc(schema.criteria.position));
+    expect(criteria.map((c) => [c.name, c.position])).toEqual([
+      ["Originality", 0],
+      ["Execution", 1],
+      ["Use of the theme", 2],
+    ]);
+    expect(await lastAudit()).toMatchObject({
+      actorUserId: user.id,
+      action: "edition.create",
+      targetId: edition.id,
+      after: { number: 7, theme: "Ending credits", archive: false },
+    });
+  });
+
+  it("creates an archive edition with no rubric", async () => {
+    await organizer();
+    await go(() => createEdition(form({ number: "1", theme: "Old", archive: "on" })));
+    const [edition] = await (await db()).select().from(schema.editions);
+    expect(edition.isArchiveImport).toBe(true);
+    expect(await (await db()).select().from(schema.criteria)).toEqual([]);
+  });
+
+  it("rejects bad input and duplicate numbers", async () => {
+    await organizer();
+    expect(await go(() => createEdition(form({ number: "0", theme: "x" })))).toMatchObject({
+      path: "/organize",
+      params: { error: "Edition number must be 1 or more." },
+    });
+    expect((await go(() => createEdition(form({ number: "2", theme: " " })))).params.error).toBe("Add the theme.");
+    await makeEdition("draft", { number: 3, slug: "beatoff-3" });
+    expect((await go(() => createEdition(form({ number: "3", theme: "x" })))).params.error).toBe(
+      "Beatoff #3 already exists.",
+    );
+  });
+});
+
+describe("updateEdition", () => {
+  const dates = {
+    announcedAt: "2026-11-01T00:00",
+    submissionsOpenAt: "2026-11-02T00:00",
+    submissionsCloseAt: "2026-12-14T23:59",
+    votingOpenAt: "2026-12-18T00:00",
+    votingCloseAt: "",
+  };
+
+  it("saves the settings and records the change", async () => {
+    const user = await organizer();
+    const e = await makeEdition("draft", { theme: "Old" });
+    const res = await go(() =>
+      updateEdition(
+        e.id,
+        form({ theme: " New ", description: " About ", rules: " Rules ", exemptRoles: ["vocals", "bogus", "keys"], ...dates }),
+      ),
+    );
+    expect(res).toEqual({ path: page(e.id), hash: "settings", params: { ok: "Edition saved." } });
+    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
+
+    const [saved] = await (await db()).select().from(schema.editions);
+    expect(saved).toMatchObject({
+      theme: "New",
+      description: "About",
+      rules: "Rules",
+      exemptRoles: ["vocals", "keys"],
+      announcedAt: new Date("2026-11-01T00:00:00Z"),
+      submissionsCloseAt: new Date("2026-12-14T23:59:00Z"),
+      votingCloseAt: null,
+    });
+    expect(await lastAudit()).toMatchObject({
+      actorUserId: user.id,
+      action: "edition.update",
+      before: { theme: "Old", exemptRoles: ["vocals", "drums"] },
+      after: { theme: "New", exemptRoles: ["vocals", "keys"], votingCloseAt: null },
+    });
+  });
+
+  it("defaults missing text fields to empty and clears exempt roles", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { description: "x", rules: "y" });
+    await go(() => updateEdition(e.id, form({ theme: "T" })));
+    const [saved] = await (await db()).select().from(schema.editions);
+    expect(saved).toMatchObject({ description: "", rules: "", exemptRoles: [], announcedAt: null });
+  });
+
+  it("rejects a missing edition, an empty theme and dates out of order", async () => {
+    await organizer();
+    expect(await go(() => updateEdition("nope", form({ theme: "x" })))).toMatchObject({
+      path: "/organize",
+      params: { error: "That edition no longer exists." },
+    });
+    const e = await makeEdition("draft");
+    expect(await go(() => updateEdition(e.id, form()))).toEqual({
+      path: page(e.id),
+      hash: "settings",
+      params: { error: "The theme can't be empty." },
+    });
+    expect(
+      (await go(() => updateEdition(e.id, form({ theme: "x", ...dates, votingOpenAt: "2026-11-05T00:00" })))).params
+        .error,
+    ).toBe("Voting opens can't be earlier than submissions close.");
+  });
+});
+
+describe("deleteEdition", () => {
+  it("deletes once the owner types the edition's name", async () => {
+    const owner = await organizer("owner");
+    const e = await makeEdition("draft", { number: 9, slug: "beatoff-9", theme: "Gone" });
+    expect(await go(() => deleteEdition(e.id, form({ confirm: " Beatoff #9 " })))).toMatchObject({
+      path: "/organize",
+      params: { ok: "Beatoff #9 deleted." },
+    });
+    expect(await (await db()).select().from(schema.editions)).toEqual([]);
+    expect(await lastAudit()).toMatchObject({
+      actorUserId: owner.id,
+      action: "edition.delete",
+      before: { number: 9, theme: "Gone" },
+    });
+    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
+  });
+
+  it("asks for the confirmation text", async () => {
+    await organizer("owner");
+    const e = await makeEdition("draft", { number: 9, slug: "beatoff-9" });
+    for (const fd of [form({ confirm: "Beatoff 9" }), form()]) {
+      expect(await go(() => deleteEdition(e.id, fd))).toEqual({
+        path: page(e.id),
+        hash: "danger",
+        params: { error: "Type “Beatoff #9” to confirm." },
+      });
+    }
+    expect(await (await db()).select().from(schema.editions)).toHaveLength(1);
+  });
+
+  it("says when the edition is already gone", async () => {
+    await organizer("owner");
+    expect((await go(() => deleteEdition("nope", form()))).params.error).toBe("That edition no longer exists.");
+  });
+});
+
+describe("rubric", () => {
+  it("adds criteria at the end", async () => {
+    await organizer();
+    const e = await makeEdition("draft");
+    await makeCriterion(e.id, { position: 0 });
+    const res = await go(() => addCriterion(e.id, form({ name: " Groove ", description: " Feel " })));
+    expect(res).toEqual({ path: page(e.id), hash: "rubric", params: { ok: "Added “Groove”." } });
+    const [, added] = await (await db()).select().from(schema.criteria).orderBy(asc(schema.criteria.position));
+    expect(added).toMatchObject({ name: "Groove", description: "Feel", position: 1 });
+    expect(await lastAudit()).toMatchObject({ action: "criterion.add", after: { id: added.id, name: "Groove" } });
+  });
+
+  it("needs a criterion name", async () => {
+    await organizer();
+    const e = await makeEdition("draft");
+    expect((await go(() => addCriterion(e.id, form()))).params.error).toBe("Give the criterion a name.");
+    const c = await makeCriterion(e.id);
+    expect((await go(() => updateCriterion(e.id, c.id, form({ name: "" })))).params.error).toBe(
+      "A criterion needs a name.",
+    );
+    expect((await go(() => updateCriterion(e.id, c.id, form()))).params.error).toBe("A criterion needs a name.");
+  });
+
+  it("updates and removes criteria", async () => {
+    await organizer();
+    const e = await makeEdition("submissions");
+    const c = await makeCriterion(e.id, { name: "Old", description: "d" });
+    expect((await go(() => updateCriterion(e.id, c.id, form({ name: "New" })))).params.ok).toBe("Criterion saved.");
+    const [saved] = await (await db()).select().from(schema.criteria);
+    expect(saved).toMatchObject({ name: "New", description: "" });
+
+    expect((await go(() => removeCriterion(e.id, c.id))).params.ok).toBe("Criterion removed.");
+    expect(await (await db()).select().from(schema.criteria)).toEqual([]);
+    expect((await auditRows()).map((r) => r.action)).toEqual(["criterion.update", "criterion.remove"]);
+  });
+
+  it("only touches criteria of the given edition", async () => {
+    await organizer();
+    const e = await makeEdition("draft");
+    const other = await makeCriterion((await makeEdition("draft")).id, { name: "Keep" });
+    await go(() => updateCriterion(e.id, other.id, form({ name: "Changed" })));
+    await go(() => removeCriterion(e.id, other.id));
+    expect(await (await db()).select().from(schema.criteria)).toEqual([expect.objectContaining({ name: "Keep" })]);
+  });
+
+  it("locks the rubric once voting opens, except for archive editions", async () => {
+    await organizer();
+    const voting = await makeEdition("voting");
+    expect(await go(() => addCriterion(voting.id, form({ name: "Late" })))).toEqual({
+      path: page(voting.id),
+      hash: "rubric",
+      params: { error: "The rubric is locked once voting opens." },
+    });
+    const archive = await makeEdition("results", { isArchiveImport: true });
+    expect((await go(() => addCriterion(archive.id, form({ name: "Old" })))).params.ok).toBe("Added “Old”.");
+  });
+
+  it("says when the edition is gone", async () => {
+    await organizer();
+    expect((await go(() => removeCriterion("nope", "c"))).params.error).toBe("That edition no longer exists.");
+  });
+});
+
+describe("entries", () => {
+  it("changes an entry's status", async () => {
+    await organizer();
+    const e = await makeEdition("review");
+    const entry = await makeEntry(e.id, { title: "Song" });
+    const res = await go(() => setEntryStatus(e.id, entry.id, form({ status: "disqualified" })));
+    expect(res).toEqual({ path: page(e.id), hash: "entries", params: { ok: "“Song” is now disqualified." } });
+    const [saved] = await (await db()).select().from(schema.entries);
+    expect(saved.status).toBe("disqualified");
+    expect(await lastAudit()).toMatchObject({
+      action: "entry.status",
+      before: { status: "active" },
+      after: { status: "disqualified" },
+    });
+  });
+
+  it("rejects unknown statuses", async () => {
+    await organizer();
+    const e = await makeEdition("review");
+    expect((await go(() => setEntryStatus(e.id, "x", form({ status: "deleted" })))).params.error).toBe(
+      "Unknown status.",
+    );
+  });
+
+  it("changes nothing for an entry that doesn't exist", async () => {
+    await organizer();
+    const e = await makeEdition("review");
+    // Current behaviour: no error, and the message names an undefined entry.
+    expect((await go(() => setEntryStatus(e.id, "gone", form({ status: "hidden" })))).params.ok).toBe(
+      "“undefined” is now hidden.",
+    );
+    expect(await lastAudit()).toMatchObject({ before: {}, after: { status: "hidden" } });
+  });
+
+  it("fixes an entry's YouTube link", async () => {
+    await organizer();
+    const e = await makeEdition("review");
+    const entry = await makeEntry(e.id, { youtubeId: "dQw4w9WgXcQ" });
+    stubOEmbed(200, { title: "Fixed", author_name: "Chan", thumbnail_url: "https://img/t.jpg" });
+    const res = await go(() => fixEntryLink(e.id, entry.id, form({ youtube: "https://youtu.be/aqz-KE-bpKQ" })));
+    expect(res.params.ok).toBe("Link updated.");
+    const [saved] = await (await db()).select().from(schema.entries);
+    expect(saved).toMatchObject({
+      youtubeId: "aqz-KE-bpKQ",
+      ytTitle: "Fixed",
+      ytChannel: "Chan",
+      ytThumbnail: "https://img/t.jpg",
+      embeddable: true,
+    });
+    expect(await lastAudit()).toMatchObject({
+      action: "entry.link",
+      before: { youtubeId: "dQw4w9WgXcQ" },
+      after: { youtubeId: "aqz-KE-bpKQ" },
+    });
+  });
+
+  it("warns when YouTube can't find the new video, and rejects non-YouTube links", async () => {
+    await organizer();
+    const e = await makeEdition("review");
+    stubOEmbed(404);
+    expect((await go(() => fixEntryLink(e.id, "gone", form({ youtube: "aqz-KE-bpKQ" })))).params.ok).toBe(
+      "Link updated, but YouTube can't find that video.",
+    );
+    expect((await go(() => fixEntryLink(e.id, "x", form()))).params.error).toBe("That isn't a YouTube link.");
+  });
+
+  it("approves a conflict exception", async () => {
+    const user = await organizer();
+    const e = await makeEdition("review");
+    const m = await addMember((await makeEntry(e.id)).id, (await makePerson()).id);
+    expect(await go(() => approveConflict(e.id, m.id))).toEqual({
+      path: page(e.id),
+      hash: "conflicts",
+      params: { ok: "Exception approved." },
+    });
+    const [saved] = await (await db()).select().from(schema.entryMembers);
+    expect(saved.conflictApprovedBy).toBe(user.id);
+    expect(await lastAudit()).toMatchObject({ action: "member.approve-exception", targetId: m.id });
+  });
+});
+
+describe("addArchiveEntry", () => {
+  const archiveForm = (over: Record<string, string | undefined> = {}) =>
+    form({
+      youtube: "https://youtu.be/dQw4w9WgXcQ",
+      teamName: " Old Team ",
+      title: " Old Song ",
+      description: " Back then ",
+      placement: "2",
+      members: "Kaede: Guitar, vocals\n\n  Solo  \n: bass\nRuu:",
+      ...over,
+    });
+
+  it("adds a past entry with its credits and placement", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { isArchiveImport: true });
+    const res = await go(() => addArchiveEntry(e.id, archiveForm()));
+    expect(res).toEqual({
+      path: page(e.id),
+      hash: "entries",
+      params: { ok: "Added “Old Song”. Link the credits to Discord accounts under People." },
+    });
+
+    const [entry] = await (await db()).select().from(schema.entries);
+    expect(entry).toMatchObject({
+      editionId: e.id,
+      teamName: "Old Team",
+      title: "Old Song",
+      description: "Back then",
+      ytTitle: "Song",
+      captainUserId: null,
+    });
+    const team = await (await db())
+      .select({ name: schema.people.displayName, roles: schema.entryMembers.roles, userId: schema.people.userId })
+      .from(schema.entryMembers)
+      .innerJoin(schema.people, eq(schema.people.id, schema.entryMembers.personId))
+      .orderBy(asc(schema.entryMembers.createdAt), asc(schema.people.displayName));
+    expect(team.map((t) => [t.name, t.roles, t.userId]).sort()).toEqual([
+      ["Kaede", ["guitar", "vocals"], null],
+      ["Ruu", [], null],
+      ["Solo", [], null],
+    ]);
+    const [result] = await (await db()).select().from(schema.results);
+    expect(result).toMatchObject({ entryId: entry.id, placement: 2, source: "manual" });
+    expect(await lastAudit()).toMatchObject({
+      action: "archive.add-entry",
+      after: { teamName: "Old Team", title: "Old Song", placement: 2 },
+    });
+  });
+
+  it("allows an entry with no placement, credits or description", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { isArchiveImport: true });
+    await go(() => addArchiveEntry(e.id, archiveForm({ placement: " ", members: undefined, description: undefined })));
+    expect(await (await db()).select().from(schema.results)).toEqual([]);
+    expect(await (await db()).select().from(schema.entryMembers)).toEqual([]);
+    expect((await (await db()).select().from(schema.entries))[0].description).toBe("");
+  });
+
+  it("only works on archive editions", async () => {
+    await organizer();
+    const live = await makeEdition("draft");
+    for (const id of [live.id, "nope"]) {
+      expect(await go(() => addArchiveEntry(id, archiveForm()))).toEqual({
+        path: page(id),
+        hash: "",
+        params: { error: "Only archive editions take typed-in entries." },
+      });
+    }
+  });
+
+  it("checks the link, names and placement", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { isArchiveImport: true });
+    const err = async (over: Record<string, string | undefined>) =>
+      (await go(() => addArchiveEntry(e.id, archiveForm(over)))).params.error;
+    expect(await err({ youtube: "nope" })).toBe("Add the entry's YouTube link.");
+    expect(await err({ youtube: undefined })).toBe("Add the entry's YouTube link.");
+    expect(await err({ teamName: " " })).toBe("Add the team name and song title.");
+    expect(await err({ title: undefined })).toBe("Add the team name and song title.");
+    expect(await err({ teamName: undefined })).toBe("Add the team name and song title.");
+    for (const placement of ["0", "1.5", "first"]) expect(await err({ placement })).toBe("Placement must be 1 or more.");
+    expect(await (await db()).select().from(schema.entries)).toEqual([]);
+  });
+
+  it("treats a missing placement field as no placement", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { isArchiveImport: true });
+    await go(() => addArchiveEntry(e.id, archiveForm({ placement: undefined })));
+    expect(await (await db()).select().from(schema.results)).toEqual([]);
+  });
+});
+
+describe("manual results", () => {
+  it("sets, changes and clears a placement", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { isArchiveImport: true });
+    const entry = await makeEntry(e.id);
+    const placement = async () => (await (await db()).select().from(schema.results)).map((r) => r.placement);
+
+    expect(await go(() => setManualPlacement(e.id, entry.id, form({ placement: "3" })))).toEqual({
+      path: page(e.id),
+      hash: "results",
+      params: { ok: "Placement saved." },
+    });
+    expect(await placement()).toEqual([3]);
+    await go(() => setManualPlacement(e.id, entry.id, form({ placement: " 1 " })));
+    expect(await placement()).toEqual([1]);
+    await go(() => setManualPlacement(e.id, entry.id, form()));
+    expect(await placement()).toEqual([]);
+    expect((await auditRows()).map((r) => r.after)).toEqual([{ placement: "3" }, { placement: "1" }, { placement: null }]);
+  });
+
+  it("rejects bad placements", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { isArchiveImport: true });
+    expect((await go(() => setManualPlacement(e.id, "x", form({ placement: "-1" })))).params.error).toBe(
+      "Placement must be 1 or more.",
+    );
+  });
+
+  it("adds and removes awards", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { isArchiveImport: true });
+    const entry = await makeEntry(e.id);
+    expect((await go(() => addManualAward(e.id, form({ label: " Best vibes ", entryId: entry.id })))).params.ok).toBe(
+      "Added “Best vibes”.",
+    );
+    const [award] = await (await db()).select().from(schema.awards);
+    expect(award).toMatchObject({ editionId: e.id, entryId: entry.id, label: "Best vibes", criterionId: null });
+
+    // Awards from other editions are left alone.
+    const otherEdition = await makeEdition("draft");
+    await go(() => removeAward(otherEdition.id, award.id));
+    expect(await (await db()).select().from(schema.awards)).toHaveLength(1);
+
+    expect((await go(() => removeAward(e.id, award.id))).params.ok).toBe("Award removed.");
+    expect(await (await db()).select().from(schema.awards)).toEqual([]);
+  });
+
+  it("needs a label and an entry for an award", async () => {
+    await organizer();
+    const e = await makeEdition("draft", { isArchiveImport: true });
+    for (const fd of [form({ label: "x" }), form({ entryId: "e" }), form()]) {
+      expect((await go(() => addManualAward(e.id, fd))).params.error).toBe("Pick an entry and name the award.");
+    }
+  });
+});
+
+describe("publishResults", () => {
+  it("freezes the computed results and awards, then shows them", async () => {
+    const user = await organizer();
+    const e = await makeEdition("tallying");
+    const c = await makeCriterion(e.id, { name: "Mix" });
+    const a = await makeEntry(e.id, { teamName: "A" });
+    const b = await makeEntry(e.id, { teamName: "B" });
+    await makeBallot(e.id, (await makeUser()).id, [
+      { entryId: a.id, criterionId: c.id, value: 5 },
+      { entryId: b.id, criterionId: c.id, value: 3 },
+    ]);
+    // A stale snapshot from an earlier publish is replaced.
+    await (await db()).insert(schema.results).values({ editionId: e.id, entryId: b.id, placement: 1, source: "manual" });
+    await (await db()).insert(schema.awards).values({ editionId: e.id, entryId: b.id, label: "Old" });
+
+    expect(await go(() => publishResults(e.id, form()))).toEqual({
+      path: `/editions/${e.slug}/results`,
+      hash: "",
+      params: {},
+    });
+    const results = await (await db()).select().from(schema.results).orderBy(asc(schema.results.placement));
+    expect(results.map((r) => [r.entryId, r.placement, r.overall, r.source])).toEqual([
+      [a.id, 1, 5, "computed"],
+      [b.id, 2, 3, "computed"],
+    ]);
+    expect(results[0].criterionScores).toEqual({ [c.id]: 5 });
+    const awards = await (await db()).select().from(schema.awards);
+    expect(awards).toEqual([expect.objectContaining({ entryId: a.id, criterionId: c.id, label: "Best mix", score: 5 })]);
+    const [edition] = await (await db()).select().from(schema.editions);
+    expect(edition.resultsPublishedAt).toBeInstanceOf(Date);
+    expect(await lastAudit()).toMatchObject({
+      actorUserId: user.id,
+      action: "results.publish",
+      after: { voters: 1, winner: ["A"] },
+    });
+    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
+  });
+
+  it("publishes with no awards when nobody voted", async () => {
+    await organizer();
+    const e = await makeEdition("tallying");
+    await makeCriterion(e.id);
+    await makeEntry(e.id);
+    await go(() => publishResults(e.id, form()));
+    expect(await (await db()).select().from(schema.results)).toHaveLength(1);
+    expect(await (await db()).select().from(schema.awards)).toEqual([]);
+  });
+
+  it("waits until voting has closed, and needs entries", async () => {
+    await organizer();
+    const voting = await makeEdition("voting");
+    expect(await go(() => publishResults(voting.id, form()))).toEqual({
+      path: page(voting.id),
+      hash: "results",
+      params: { error: "Results can be published once voting has closed." },
+    });
+    const empty = await makeEdition("tallying");
+    expect((await go(() => publishResults(empty.id, form()))).params.error).toBe(
+      "There are no active entries to rank.",
+    );
+    expect((await go(() => publishResults("nope", form()))).params.error).toBe("That edition no longer exists.");
+  });
+
+  it("publishes archive editions as typed in, at the given date or now", async () => {
+    await organizer();
+    const dated = await makeEdition("draft", { isArchiveImport: true });
+    expect(await go(() => publishResults(dated.id, form({ publishedAt: "2021-06-01T12:00" })))).toEqual({
+      path: page(dated.id),
+      hash: "results",
+      params: { ok: "Archive edition published." },
+    });
+    const now = await makeEdition("draft", { isArchiveImport: true });
+    const before = Date.now();
+    await go(() => publishResults(now.id, form()));
+
+    const get = async (id: string) =>
+      (await (await db()).select().from(schema.editions).where(eq(schema.editions.id, id)))[0];
+    expect((await get(dated.id)).resultsPublishedAt).toEqual(new Date("2021-06-01T12:00:00Z"));
+    expect((await get(now.id)).resultsPublishedAt!.getTime()).toBeGreaterThanOrEqual(before);
+    expect(await (await db()).select().from(schema.results)).toEqual([]);
+  });
+
+  it("can hide published results again", async () => {
+    await organizer();
+    const e = await makeEdition("results");
+    expect((await go(() => unpublishResults(e.id))).params.ok).toBe(
+      "Results are hidden again. Publishing recomputes them.",
+    );
+    const [edition] = await (await db()).select().from(schema.editions);
+    expect(edition.resultsPublishedAt).toBeNull();
+    expect(await lastAudit()).toMatchObject({ action: "results.unpublish" });
+  });
+});
+
+describe("setCommentHidden", () => {
+  it("hides and shows a comment", async () => {
+    const user = await organizer();
+    const e = await makeEdition("tallying");
+    const entry = await makeEntry(e.id);
+    const ballot = await makeBallot(e.id, (await makeUser()).id);
+    await (await db()).insert(schema.comments).values({ ballotId: ballot.id, entryId: entry.id, body: "Hm" });
+    const hidden = async () => (await (await db()).select().from(schema.comments))[0].hiddenBy;
+
+    expect(await go(() => setCommentHidden(e.id, ballot.id, entry.id, true))).toEqual({
+      path: page(e.id),
+      hash: "comments",
+      params: { ok: "Comment hidden." },
+    });
+    expect(await hidden()).toBe(user.id);
+    expect((await go(() => setCommentHidden(e.id, ballot.id, entry.id, false))).params.ok).toBe(
+      "Comment visible again.",
+    );
+    expect(await hidden()).toBeNull();
+    expect((await auditRows()).map((r) => [r.action, r.targetId])).toEqual([
+      ["comment.hide", `${ballot.id}:${entry.id}`],
+      ["comment.show", `${ballot.id}:${entry.id}`],
+    ]);
+  });
+});
+
+describe("mergePeople", () => {
+  it("moves team credits over, combining roles on shared teams", async () => {
+    await organizer();
+    const e = await makeEdition("results");
+    const shared = await makeEntry(e.id);
+    const onlyFrom = await makeEntry(e.id);
+    const from = await makePerson({ displayName: "kaede (typed)" });
+    const into = await makePerson({ displayName: "Kaede" });
+    await addMember(shared.id, from.id, { roles: ["guitar", "vocals"] });
+    await addMember(shared.id, into.id, { roles: ["vocals", "mix"] });
+    await addMember(onlyFrom.id, from.id, { roles: ["bass"] });
+
+    expect(await go(() => mergePeople(form({ from: from.id, into: into.id })))).toEqual({
+      path: "/organize/people",
+      hash: "",
+      params: { ok: "Merged “kaede (typed)” into “Kaede”." },
+    });
+    const members = await (await db()).select().from(schema.entryMembers);
+    expect(members.map((m) => [m.entryId, m.personId, [...m.roles].sort()]).sort()).toEqual(
+      [
+        [shared.id, into.id, ["guitar", "mix", "vocals"]],
+        [onlyFrom.id, into.id, ["bass"]],
+      ].sort(),
+    );
+    expect((await (await db()).select().from(schema.people)).map((p) => p.id)).toEqual([into.id]);
+    expect(await lastAudit()).toMatchObject({
+      action: "people.merge",
+      targetId: into.id,
+      before: { from: "kaede (typed)" },
+      after: { into: "Kaede" },
+    });
+    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
+  });
+
+  it("keeps the Discord link when only the merged credit had one", async () => {
+    await organizer();
+    const u = await makeUser();
+    const from = await makePerson({ userId: u.id });
+    const into = await makePerson();
+    await go(() => mergePeople(form({ from: from.id, into: into.id })));
+    const [kept] = await (await db()).select().from(schema.people);
+    expect(kept).toMatchObject({ id: into.id, userId: u.id });
+  });
+
+  it("keeps the target's own Discord link", async () => {
+    await organizer();
+    const u = await makeUser();
+    const from = await makePerson();
+    const into = await makePerson({ userId: u.id });
+    await go(() => mergePeople(form({ from: from.id, into: into.id })));
+    const [kept] = await (await db()).select().from(schema.people);
+    expect(kept).toMatchObject({ id: into.id, userId: u.id });
+  });
+
+  it("refuses bad picks", async () => {
+    await organizer();
+    const a = await makePerson({ userId: (await makeUser()).id });
+    const b = await makePerson({ userId: (await makeUser()).id });
+    const err = async (fd: FormData) => (await go(() => mergePeople(fd))).params.error;
+    expect(await err(form())).toBe("Pick two different people.");
+    expect(await err(form({ from: a.id }))).toBe("Pick two different people.");
+    expect(await err(form({ from: a.id, into: a.id }))).toBe("Pick two different people.");
+    expect(await err(form({ from: a.id, into: "gone" }))).toBe("One of those people no longer exists.");
+    expect(await err(form({ from: "gone", into: a.id }))).toBe("One of those people no longer exists.");
+    expect(await err(form({ from: a.id, into: b.id }))).toBe(
+      "Both are linked to Discord accounts, so they're different people.",
+    );
+    expect(await (await db()).select().from(schema.people)).toHaveLength(2);
+  });
+});
+
+describe("renamePerson", () => {
+  it("renames a credit", async () => {
+    await organizer();
+    const p = await makePerson({ displayName: "Old" });
+    expect(await go(() => renamePerson(p.id, form({ name: " New " })))).toEqual({
+      path: "/organize/people",
+      hash: "",
+      params: { ok: "Name saved." },
+    });
+    expect((await (await db()).select().from(schema.people))[0].displayName).toBe("New");
+    expect(await lastAudit()).toMatchObject({ action: "people.rename", before: { name: "Old" }, after: { name: "New" } });
+  });
+
+  it("needs a name", async () => {
+    await organizer();
+    expect((await go(() => renamePerson("p", form()))).params.error).toBe("A name can't be empty.");
+  });
+
+  it("changes nothing for a credit that doesn't exist", async () => {
+    await organizer();
+    // Current behaviour: no error, though nothing was renamed.
+    expect((await go(() => renamePerson("gone", form({ name: "x" })))).params.ok).toBe("Name saved.");
+    expect(await lastAudit()).toMatchObject({ before: {}, after: { name: "x" } });
+  });
+});
+
+describe("setSiteRole", () => {
+  it("makes members organizers and back", async () => {
+    const owner = await organizer("owner");
+    const u = await makeUser({ displayName: "Mio" });
+    expect(await go(() => setSiteRole(u.id, form({ role: "organizer" })))).toEqual({
+      path: "/organize/team",
+      hash: "",
+      params: { ok: "Mio is now an organizer." },
+    });
+    expect((await go(() => setSiteRole(u.id, form({ role: "member" })))).params.ok).toBe("Mio is now a member.");
+    const [saved] = await (await db()).select().from(schema.users).where(eq(schema.users.id, u.id));
+    expect(saved.siteRole).toBe("member");
+    expect((await auditRows()).map((r) => [r.actorUserId, r.before, r.after])).toEqual([
+      [owner.id, { role: "member" }, { role: "organizer" }],
+      [owner.id, { role: "organizer" }, { role: "member" }],
+    ]);
+  });
+
+  it("refuses unknown roles, self-changes and other owners", async () => {
+    const owner = await organizer("owner");
+    const other = await makeUser({ siteRole: "owner" });
+    const err = async (id: string, role?: string) => (await go(() => setSiteRole(id, form({ role })))).params.error;
+    expect(await err(other.id, "owner")).toBe("Unknown role.");
+    expect(await err(other.id)).toBe("Unknown role.");
+    expect(await err(owner.id, "member")).toBe("You can't change your own role.");
+    expect(await err(other.id, "member")).toBe("Owners are set in OWNER_DISCORD_IDS.");
+  });
+
+  it("changes nothing for a user that doesn't exist", async () => {
+    await organizer("owner");
+    // Current behaviour: no error, and the message names an undefined user.
+    expect((await go(() => setSiteRole("gone", form({ role: "member" })))).params.ok).toBe(
+      "undefined is now a member.",
+    );
+  });
+});
