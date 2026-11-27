@@ -30,7 +30,7 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
-      # Specs and in-progress changes must be well formed. Pinned to the version in docs/project-memory.md.
+      # Specs and in-progress changes must be well formed. Pinned to the version in .claude/memories/decision-openspec-workflow.md.
       - name: Validate OpenSpec
         working-directory: .
         run: npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive

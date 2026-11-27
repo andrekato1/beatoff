@@ -4,5 +4,4 @@
 *.ico binary
 *.svg text
 
-docs/claude-mistakes.md merge=union
-docs/project-memory.md merge=union
+.claude/memories/MEMORY.md merge=union

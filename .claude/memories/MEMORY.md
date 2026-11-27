@@ -1,0 +1,89 @@
+# Memory index
+
+The team's shared memory for Claude. Each entry is its own Markdown file in this folder, listed below with one line. It's committed, so it goes with the repo to every machine and survives compacting and new sessions. Nothing is saved in Claude Code's own per-machine memory. See [CLAUDE.md](../../CLAUDE.md) → Memory.
+
+**Read this index at the start of each session, and again after compacting. Open any entry that bears on the task.** Save important findings the moment they happen, not at the end of the task.
+
+## How to add a memory
+
+1. Create one file per entry, named `<type>-<short-slug>.md`. Use one of these types:
+   - `fact`: what's set up and where, accounts and addresses, the current state.
+   - `decision`: a choice and the reason for it.
+   - `plan`: roadmap items, and what's still needed from someone.
+   - `gotcha`: a surprise or trap worth knowing before you hit it.
+   - `gap`: a gap, defect or risk in what we shipped.
+   - `mistake`: a mistake Claude made here, and the rule that prevents it.
+2. Start the file with this frontmatter, then write the entry in a few sentences:
+
+   ```markdown
+   ---
+   type: decision
+   date: 2026-11-27
+   author: github-username
+   summary: "One line, the same as its line in this index"
+   ---
+
+   The fact or decision. For a decision, add **Why:** with the reason.
+   ```
+
+   - A `gap` body uses three bullets: **What**, **Risk** and **To close**.
+   - A `mistake` body uses two: **What happened** and **Rule**.
+3. Add its line to this index under the matching heading, in the same edit: `- [file.md](file.md): summary`.
+
+## Rules
+
+- **No secrets.** Never write passwords, API keys, tokens, client secrets or connection strings. Everyone with repo access can read these files. Write *where* a secret lives ("in Vercel → Environment Variables as `DISCORD_CLIENT_SECRET`"), never its value.
+- **Personal details:** only write down a person's own email address or other personal details if they agreed to it. Service addresses, such as a sender address, are fine.
+- **Stale entries:** when an entry stops being true, update or delete its file and its index line in the same PR as the change.
+- **Gaps:** when a PR fixes a gap, delete that gap's file and index line in that PR.
+- **Mistakes:** never edit or delete someone else's `mistake` entry. If one is obsolete, add a new entry saying so. If the same mistake shows up twice, suggest turning its rule into a rule in CLAUDE.md.
+- **Where detail lives:** detailed service settings go in [infra/state.json](../../infra/state.json), and how the product behaves in [openspec/specs/](../../openspec/specs/). An entry states the fact and links to the detail.
+- **Merging:** this index uses git's `union` merge driver, so index lines added on different branches merge without conflicts. Check that it still reads cleanly after a merge.
+
+## Facts
+
+- [fact-deploy-status.md](fact-deploy-status.md): v1 is built but not deployed; only the GitHub repo exists so far
+
+## Decisions
+
+- [decision-specs-from-original-spec.md](decision-specs-from-original-spec.md): The approved product spec became the OpenSpec specs; docs/SPEC.md is gone
+- [decision-mockup-a.md](decision-mockup-a.md): Visual direction is mockup A, "concert night"; B was rejected
+- [decision-results-show-avatars.md](decision-results-show-avatars.md): Results show each team member's Discord avatar
+- [decision-youtube-links-only.md](decision-youtube-links-only.md): Entries are YouTube links only, on purpose
+- [decision-main-only-branch.md](decision-main-only-branch.md): main is the only long-lived branch; PR previews stand in for staging
+- [decision-coverage-ratchet.md](decision-coverage-ratchet.md): 100% unit-test coverage, enforced by a ratchet in vitest.config.ts
+- [decision-free-hosting.md](decision-free-hosting.md): Vercel Hobby and Neon's free plan; about $1/month for the domain
+- [decision-neon-over-supabase.md](decision-neon-over-supabase.md): Neon, not Supabase, because Supabase's free projects pause
+- [decision-hand-written-discord-oauth.md](decision-hand-written-discord-oauth.md): Discord sign-in is written by hand, not with Auth.js
+- [decision-voting-not-blind.md](decision-voting-not-blind.md): Voting isn't blind: team names show on the ballot
+- [decision-self-merge-prs.md](decision-self-merge-prs.md): Reviews aren't required; authors may merge their own PRs once CI passes
+- [decision-private-repo-github-free.md](decision-private-repo-github-free.md): The repo is private on GitHub Free, so the rules on main hold by agreement
+- [decision-openspec-workflow.md](decision-openspec-workflow.md): Every behaviour change goes through OpenSpec; CLI pinned to v2.2.0
+- [decision-memory-in-repo.md](decision-memory-in-repo.md): Claude's memory is one file per entry in .claude/memories, never per-machine
+
+## Plans
+
+- [plan-v1-scope.md](plan-v1-scope.md): v1 (built): the full loop for one edition
+- [plan-next-polish.md](plan-next-polish.md): Next: results reveal, branding, Discord webhook, OG images
+- [plan-not-planned.md](plan-not-planned.md): Not planned: file uploads, other languages, blind voting
+- [plan-needed-from-owner.md](plan-needed-from-owner.md): Still needed from the owner: guild ID, Discord app, past data, domain
+
+## Gotchas
+
+- [gotcha-vercel-hobby-collaborator-deploys.md](gotcha-vercel-hobby-collaborator-deploys.md): Untested: whether Vercel Hobby deploys teammates' commits from our private repo
+
+## Known gaps
+
+- [gap-main-rules-not-enforced.md](gap-main-rules-not-enforced.md): GitHub doesn't enforce the rules on main; main-watch only flags afterwards
+- [gap-merge-before-ci-finishes.md](gap-merge-before-ci-finishes.md): Nothing stops merging a PR while its CI is still running
+- [gap-commit-hook-multiline-messages.md](gap-commit-hook-multiline-messages.md): The commit hook rejects multi-line -m messages
+- [gap-guards-only-bind-claude.md](gap-guards-only-bind-claude.md): The hook and deny rules only bind Claude Code, and can be sidestepped
+- [gap-nothing-deployed.md](gap-nothing-deployed.md): Nothing is deployed yet, so nothing has run outside tests
+- [gap-no-browser-tests.md](gap-no-browser-tests.md): Coverage is 100% but unit tests only; nothing runs in a real browser
+- [gap-tests-mock-own-modules.md](gap-tests-mock-own-modules.md): A few tests mock the app's own modules, which can drift
+- [gap-unscored-entries-tie.md](gap-unscored-entries-tie.md): Unscored entries share a placement with each other
+- [gap-esbuild-scripts-and-font-warning.md](gap-esbuild-scripts-and-font-warning.md): esbuild's install scripts don't run, and the build warns about a font
+
+## Claude's mistakes
+
+- [mistake-plan-limit-from-forums.md](mistake-plan-limit-from-forums.md): Stated a Vercel plan limit as fact from forum threads

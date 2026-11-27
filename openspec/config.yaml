@@ -1,7 +1,7 @@
 schema: spec-driven
 
 # Fed into every OpenSpec artifact. Only constraints an agent can't infer from the code belong here.
-# The full working rules are in CLAUDE.md; shared facts and decisions are in docs/project-memory.md.
+# The full working rules are in CLAUDE.md; shared memory is in .claude/memories/ (see MEMORY.md).
 context: |
   Beatoff is the web app for a music-making event run by the JLR Discord community: submissions, voting,
   results and an archive of past editions. Several friends develop it with Claude, each on their own branch.
@@ -21,7 +21,7 @@ rules:
   proposal:
     - State the problem first, then the change. Say what is out of scope.
     - If the change contradicts an existing requirement in openspec/specs/, say so plainly and ask the user before going on.
-    - End with a "Manual change set" section listing anything outside the repo (Vercel, Neon, Discord, GitHub, DNS) that must be applied, by whom and when, or "None".
+    - Say what has to change outside the repo (Vercel, Neon, Discord, GitHub, DNS), if anything, and who applies it.
     - Flag anything that adds cost, a new external service or a new dependency, and ask the user first.
   specs:
     - Use SHALL for requirements, and give every requirement at least one WHEN/THEN scenario.
@@ -31,7 +31,7 @@ rules:
     - Note any schema migration and whether it must run against Neon before or after merging.
   tasks:
     - Include tasks that bring every file added or changed to 100% test coverage, and commit the raised thresholds in web/vitest.config.ts.
-    - Include tasks to update docs/project-memory.md and infra/state.json when the change adds lasting facts or touches outside services.
+    - Include tasks to add or update entries in .claude/memories/ (one file each, listed in MEMORY.md) and infra/state.json when the change adds lasting facts, leaves a known gap or touches outside services.
     - End with a task to run npm run lint, npm run typecheck, npm run test:coverage and npm run build in web/.
     - End with a task to run /opsx:archive before the PR is merged.
 

@@ -36,7 +36,7 @@
     "framework": "nextjs",
     "productionBranch": "main",
     "previewDeployments": "every pull request",
-    "collaboratorDeploys": "untested: Vercel's docs say Hobby's owner-only rule doesn't apply to collaborators on a personal account's private repo, but community threads report blocks. See docs/project-memory.md (Gotchas).",
+    "collaboratorDeploys": "untested: Vercel's docs say Hobby's owner-only rule doesn't apply to collaborators on a personal account's private repo, but community threads report blocks. See .claude/memories/gotcha-vercel-hobby-collaborator-deploys.md.",
     "domains": [],
     "environmentVariables": {
       "DATABASE_URL": { "production": false, "preview": false },
