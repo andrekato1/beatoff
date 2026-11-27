@@ -16,10 +16,14 @@ The site for Beatoff, the JLR Discord community's music-making event: submission
 
 ## Getting started
 
-You need [Node.js 24](https://nodejs.org/) and git. On Windows, install [Git for Windows](https://git-scm.com/download/win), which includes Git Bash. The Claude hooks in this repo run through it.
+You need [Node.js 24](https://nodejs.org/) and git. On Windows, install [Git for Windows](https://git-scm.com/download/win), which includes Git Bash. The Claude hooks in this repo run through it. If Node or Git Bash is missing, the hooks quietly do nothing.
+
+We build with [Claude Code](https://claude.com/claude-code), in the terminal, the desktop app or your editor. Install it and sign in. It reads the rules in `CLAUDE.md` and loads the hooks and `/opsx:*` commands from `.claude/` automatically when you start it in the repo folder.
+
+The repository is private. Ask the owner to add your GitHub account as a collaborator, accept the invite, then clone it:
 
 ```powershell
-git clone https://github.com/<owner>/<repo>.git
+git clone https://github.com/andrekato1/beatoff.git
 ```
 
 Install the [OpenSpec](https://github.com/Fission-AI/OpenSpec) command-line tool, which the `/opsx:*` commands use. Turn off its usage reporting while you're at it. Claude's runs in this repo already have it off.
