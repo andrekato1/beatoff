@@ -3,8 +3,8 @@
   "lastUpdated": "2026-11-27",
   "updatedBy": "andrekato1",
   "github": {
-    "status": "pending",
-    "repository": null,
+    "status": "live",
+    "repository": "andrekato1/beatoff",
     "owner": "personal account (not an organization)",
     "visibility": "private",
     "plan": "free",
@@ -26,6 +26,7 @@
     "mergeMethods": ["squash"],
     "squashCommitMessage": "pull request title and description",
     "deleteBranchOnMerge": true,
+    "wiki": false,
     "collaborators": []
   },
   "vercel": {
