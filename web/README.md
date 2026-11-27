@@ -36,13 +36,19 @@ Run `npm run db:seed` again at any time to start over. It refuses to run when `D
 npm test
 ```
 
-The tests cover the rules: phases, scoring, ties, awards, ballot completeness, team conflicts and YouTube links.
+The tests cover every file in `src/`. They sit next to the code as `*.test.ts(x)`. Shared helpers are in `test/`, which doesn't count toward coverage:
+
+- **Database:** import `test/db.ts` first. It gives each test file an in-memory PGlite database with the real migrations, empties every table before each test, and has factories (`makeUser`, `makeEdition`, `makeEntry` and so on) and `signIn(user)`. Don't mock Drizzle.
+- **Next.js:** `test/setup.ts` runs before every file. It stubs `server-only`, `cookies()` and `revalidatePath`, and makes `redirect()` and `notFound()` throw. Use `redirectOf()` and `parseRedirect()` from `test/next.ts` to check where an action or page redirected.
+- **Pages and layouts:** `renderPage()` from `test/render.ts` renders a server component to HTML, async components included, and returns Testing Library queries for it. `formActions()` finds the server actions bound to its forms.
+- **Client components:** start the file with `// @vitest-environment jsdom` and use Testing Library. Call `cleanup()` after each test.
+- **YouTube:** `stubOEmbed()` from `test/youtube.ts` fakes the video lookup.
 
 ```powershell
 npm run test:coverage
 ```
 
-This runs the tests and prints coverage for every file in `src/`. CI runs it and fails if coverage drops below the thresholds in `vitest.config.ts`. When coverage goes up, the command raises those thresholds itself, so commit the change. The goal is 100%.
+This runs the tests and prints coverage for every file in `src/`. CI runs it and fails if coverage drops below the thresholds in `vitest.config.ts`. Coverage is at 100%, and the thresholds are too, so every new line needs a test.
 
 ```powershell
 npm run typecheck
