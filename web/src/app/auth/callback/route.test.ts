@@ -117,6 +117,16 @@ describe("GET /auth/callback", () => {
     expect((await users())[0]).toMatchObject({ displayName: "ruu", avatar: null, isGuildMember: true });
   });
 
+  it("ignores trailing slashes on APP_URL", async () => {
+    for (const value of ["https://beatoff.example/", "https://beatoff.example///"]) {
+      vi.stubEnv("APP_URL", value);
+      const fetchMock = stubDiscord();
+      await callback("code=c&state=s1");
+      const body = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as URLSearchParams;
+      expect(body.get("redirect_uri")).toBe("https://beatoff.example/auth/callback");
+    }
+  });
+
   it("treats an empty APP_URL as unset", async () => {
     vi.stubEnv("APP_URL", "");
     const fetchMock = stubDiscord();

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createSession, discordConfigured, safeNext, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
+import { appUrl, createSession, discordConfigured, safeNext, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
 import { upsertUserFromDiscord } from "@/lib/users";
 
 type DiscordUser = { id: string; username: string; global_name: string | null; avatar: string | null };
@@ -15,8 +15,6 @@ export async function GET(req: NextRequest) {
   const expected = req.cookies.get("beatoff_oauth_state")?.value;
   if (!code || !state || !expected || state !== expected) return fail("state");
 
-  // An unset or empty APP_URL falls back to the address the request came in on.
-  const appUrl = process.env.APP_URL || req.nextUrl.origin;
   const tokenRes = await fetch("https://discord.com/api/oauth2/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -25,7 +23,7 @@ export async function GET(req: NextRequest) {
       client_secret: process.env.DISCORD_CLIENT_SECRET!,
       grant_type: "authorization_code",
       code,
-      redirect_uri: `${appUrl}/auth/callback`,
+      redirect_uri: `${appUrl(req.nextUrl.origin)}/auth/callback`,
     }),
   });
   if (!tokenRes.ok) return fail("token");

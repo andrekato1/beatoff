@@ -11,7 +11,7 @@ People sign in with their Discord account, and that's the only way in. Each sign
    - It redirects to `/signin?error=not-configured` if Discord isn't configured.
    - Otherwise it sets two short-lived (10 minutes), httpOnly cookies: a random `beatoff_oauth_state` and `beatoff_oauth_next`.
    - Then it sends the person to Discord's authorize page. The scope is `identify`, plus `guilds.members.read` when a server ID is set.
-   - The redirect URI is `<APP_URL>/auth/callback`. If `APP_URL` is empty, it uses the address the request came in on.
+   - The redirect URI is `<APP_URL>/auth/callback`. `appUrl()` in `web/src/lib/auth.ts` drops any trailing slashes from `APP_URL`, so `https://x.vercel.app/` works too. If `APP_URL` is empty, it uses the address the request came in on.
 3. **Callback** (`GET /auth/callback`).
    - It checks `discordConfigured()` again, so sign-in can't finish in production without the server check.
    - It checks that `state` matches the cookie. Any mismatch fails with `?error=state`.
@@ -47,7 +47,7 @@ People sign in with their Discord account, and that's the only way in. Each sign
 - `people`: one linked row per account, created at its first sign-in.
 
 ## Tests
-- `web/src/lib/auth.test.ts` covers sessions, the guards, owner IDs, the development login and when Discord counts as configured.
+- `web/src/lib/auth.test.ts` covers sessions, the guards, owner IDs, the development login, when Discord counts as configured and how `appUrl()` reads `APP_URL`.
 - Each route has a `route.test.ts` next to it. The callback tests fake Discord's endpoints with a stubbed `fetch` and use the in-memory PGlite database.
 - `web/src/app/signin/page.test.tsx` covers the page.
 - **Not covered by tests:** a real round trip to Discord. Sign-in was checked by hand on production on 2026-11-27.
