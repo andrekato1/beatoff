@@ -9,7 +9,7 @@ One page per feature, saying how it works *as built* and where its code lives. T
 | Feature | Page | Spec | Main code |
 |---|---|---|---|
 | Edition phases and timeline | *not written yet* | [edition-lifecycle](../openspec/specs/edition-lifecycle/spec.md) | `web/src/lib/phase.ts`, `web/src/components/Timeline.tsx`, `Countdown.tsx` |
-| Discord sign-in and roles | *not written yet* | [accounts-and-roles](../openspec/specs/accounts-and-roles/spec.md) | `web/src/app/auth/*`, `web/src/lib/auth.ts`, `roles.ts`, `users.ts` |
+| Discord sign-in and roles | [sign-in.md](sign-in.md) (roles not written yet) | [accounts-and-roles](../openspec/specs/accounts-and-roles/spec.md) | `web/src/app/auth/*`, `web/src/lib/auth.ts`, `roles.ts`, `users.ts` |
 | Submissions, teams and invites | *not written yet* | [submissions](../openspec/specs/submissions/spec.md) | `web/src/app/editions/[slug]/submit/`, `web/src/app/invite/[token]/`, `web/src/lib/youtube.ts`, `entry-access.ts` |
 | Team conflict flags | *not written yet* | [submissions](../openspec/specs/submissions/spec.md) | `web/src/lib/conflicts.ts` |
 | Voting and ballots | *not written yet* | [voting](../openspec/specs/voting/spec.md) | `web/src/app/editions/[slug]/vote/`, `web/src/lib/voting.ts` |

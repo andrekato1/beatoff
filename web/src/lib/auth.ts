@@ -86,7 +86,14 @@ export function isConfiguredOwner(discordId: string) {
 
 export const devLoginEnabled = () => process.env.NODE_ENV !== "production" && process.env.DEV_LOGIN === "true";
 
-export const discordConfigured = () => !!process.env.DISCORD_CLIENT_ID && !!process.env.DISCORD_CLIENT_SECRET;
+/**
+ * Whether Discord sign-in can run: needs the client ID and secret, and in production also the
+ * server ID, so the membership check is never skipped there.
+ */
+export const discordConfigured = () =>
+  !!process.env.DISCORD_CLIENT_ID &&
+  !!process.env.DISCORD_CLIENT_SECRET &&
+  (process.env.NODE_ENV !== "production" || !!process.env.DISCORD_GUILD_ID);
 
 /** Only same-site paths are allowed as post-login destinations. */
 export function safeNext(next: string | null | undefined) {

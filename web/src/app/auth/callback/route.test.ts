@@ -57,6 +57,16 @@ describe("GET /auth/callback", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("refuses in production when no server is configured", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const fetchMock = stubDiscord();
+    const res = await callback("code=c&state=s1");
+    expect(res.headers.get("location")).toBe("http://localhost:3000/signin?error=not-configured");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await users()).toEqual([]);
+    expect(await (await testDb()).select().from(schema.sessions)).toEqual([]);
+  });
+
   it("signs the user in and returns them where they were going", async () => {
     vi.stubEnv("APP_URL", "https://beatoff.example");
     const fetchMock = stubDiscord();

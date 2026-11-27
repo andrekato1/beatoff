@@ -83,7 +83,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [gap-tests-mock-own-modules.md](gap-tests-mock-own-modules.md): A few tests mock the app's own modules, which can drift
 - [gap-unscored-entries-tie.md](gap-unscored-entries-tie.md): Unscored entries share a placement with each other
 - [gap-esbuild-scripts-and-font-warning.md](gap-esbuild-scripts-and-font-warning.md): esbuild's install scripts don't run, and the build warns about a font
-- [gap-feature-docs-not-written.md](gap-feature-docs-not-written.md): No feature pages in docs/ are written yet; only the index and template exist
+- [gap-feature-docs-not-written.md](gap-feature-docs-not-written.md): Most feature pages in docs/ aren't written yet; only Discord sign-in has one
 - [gap-db-tests-time-out-under-load.md](gap-db-tests-time-out-under-load.md): Database tests time out when the machine is busy; the suite passes with fewer workers
 
 ## Claude's mistakes

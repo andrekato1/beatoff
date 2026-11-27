@@ -9,7 +9,7 @@ const ERRORS: Record<string, string> = {
   state: "That sign-in link expired. Try again.",
   token: "Discord didn't accept the sign-in. Try again.",
   profile: "Couldn't read your Discord profile. Try again.",
-  "not-configured": "Discord sign-in isn't set up on this server yet. An organizer needs to add the Discord app keys.",
+  "not-configured": "Discord sign-in isn't set up on this server yet. An organizer needs to add the Discord settings.",
 };
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
