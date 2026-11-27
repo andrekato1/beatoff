@@ -75,7 +75,7 @@ The whole setup fits in free tiers. The only cost is the domain.
    | `DATABASE_URL` | Neon connection string |
    | `APP_URL` | `https://<your-domain>` |
    | `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` | From step 1 |
-   | `DISCORD_GUILD_ID` | The JLR server ID |
+   | `DISCORD_GUILD_ID` | The JLR server ID. Required: without it, Discord sign-in stays off in production. |
    | `OWNER_DISCORD_IDS` | Your Discord user ID (comma-separate several) |
 
    Leave `DEV_LOGIN` unset in production. It's ignored there anyway.

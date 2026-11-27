@@ -156,6 +156,21 @@ describe("configuration", () => {
     vi.stubEnv("DISCORD_CLIENT_SECRET", "secret");
     expect(discordConfigured()).toBe(true);
   });
+
+  it("needs the server ID in production only", () => {
+    vi.stubEnv("DISCORD_CLIENT_ID", "id");
+    vi.stubEnv("DISCORD_CLIENT_SECRET", "secret");
+    vi.stubEnv("DISCORD_GUILD_ID", "");
+    vi.stubEnv("NODE_ENV", "production");
+    expect(discordConfigured()).toBe(false);
+    vi.stubEnv("DISCORD_GUILD_ID", "g1");
+    expect(discordConfigured()).toBe(true);
+    vi.stubEnv("DISCORD_GUILD_ID", "");
+    vi.stubEnv("NODE_ENV", "development");
+    expect(discordConfigured()).toBe(true);
+    vi.stubEnv("NODE_ENV", "test");
+    expect(discordConfigured()).toBe(true);
+  });
 });
 
 describe("safeNext", () => {

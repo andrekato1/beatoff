@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createSession, safeNext, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
+import { createSession, discordConfigured, safeNext, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
 import { upsertUserFromDiscord } from "@/lib/users";
 
 type DiscordUser = { id: string; username: string; global_name: string | null; avatar: string | null };
@@ -7,6 +7,8 @@ type DiscordUser = { id: string; username: string; global_name: string | null; a
 /** Finishes Discord sign-in: exchanges the code, reads the profile and server membership. */
 export async function GET(req: NextRequest) {
   const fail = (reason: string) => NextResponse.redirect(new URL(`/signin?error=${reason}`, req.url));
+  // Checked again here, so sign-in can't finish in production without the server check.
+  if (!discordConfigured()) return fail("not-configured");
 
   const code = req.nextUrl.searchParams.get("code");
   const state = req.nextUrl.searchParams.get("state");

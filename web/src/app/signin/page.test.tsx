@@ -48,6 +48,16 @@ describe("SignInPage", () => {
     expect(withError.body.querySelector(".notice-error")!.textContent).toMatch(/isn't set up on this server yet/);
   });
 
+  it("says Discord isn't set up in production without a server ID", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("DISCORD_GUILD_ID", "");
+    const { queryByRole, body } = await signin();
+    expect(queryByRole("link", { name: "Sign in with Discord" })).toBeNull();
+    expect(body.querySelector(".notice")!.textContent).toBe(
+      "Discord sign-in isn't set up on this server yet. An organizer needs to add the Discord settings.",
+    );
+  });
+
   it("lists sample users for development sign-in", async () => {
     vi.stubEnv("DEV_LOGIN", "true");
     vi.stubEnv("NODE_ENV", "development");

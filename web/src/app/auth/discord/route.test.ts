@@ -21,6 +21,11 @@ describe("GET /auth/discord", () => {
     expect((await get()).headers.get("location")).toBe("http://localhost:3000/signin?error=not-configured");
   });
 
+  it("says so in production when no server is configured", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect((await get()).headers.get("location")).toBe("http://localhost:3000/signin?error=not-configured");
+  });
+
   it("sends the visitor to Discord with a state cookie", async () => {
     const res = await get("?next=/editions/x/vote");
     const url = new URL(res.headers.get("location")!);
