@@ -22,10 +22,10 @@ export default defineConfig({
       // Never lower them.
       thresholds: {
         autoUpdate: (value) => Math.floor(value),
-        statements: 97,
-        branches: 92,
-        functions: 94,
-        lines: 97,
+        statements: 100,
+        branches: 100,
+        functions: 100,
+        lines: 100,
       },
     },
   },
