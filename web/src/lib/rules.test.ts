@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PHASE_LABEL, PHASE_ORDER, getPhase, phaseAtLeast, validateDates } from "./phase";
+import { PHASE_LABEL, PHASE_ORDER, getPhase, phaseAtLeast, readDeadlines, validateDates } from "./phase";
 import { computeResults, isBallotComplete, ordinal } from "./results";
 import { findConflicts } from "./conflicts";
 import { parseYouTubeId } from "./youtube";
@@ -40,6 +40,35 @@ describe("getPhase", () => {
     expect(
       validateDates({ ...e, submissionsCloseAt: null, votingOpenAt: d("2026-11-01T12:00:00Z") }),
     ).toBe("Voting opens can't be earlier than submissions open.");
+  });
+  it("reads the deadlines from a form, leaving empty ones unset", () => {
+    const values: Record<string, string> = {
+      announcedAt: "2026-11-01T00:00",
+      submissionsOpenAt: "",
+      submissionsCloseAt: "2026-12-14T23:59:30",
+    };
+    expect(readDeadlines((field) => values[field] ?? null)).toEqual({
+      dates: {
+        announcedAt: d("2026-11-01T00:00:00Z"),
+        submissionsOpenAt: null,
+        submissionsCloseAt: d("2026-12-14T23:59:30Z"),
+        votingOpenAt: null,
+        votingCloseAt: null,
+      },
+    });
+  });
+  it("names the first deadline that isn't a real date and time", () => {
+    const values: Record<string, string> = {
+      announcedAt: "2026-11-01T00:00",
+      submissionsCloseAt: "tomorrow",
+      votingOpenAt: "2026-02-30T18:00",
+    };
+    expect(readDeadlines((field) => values[field] ?? null)).toEqual({
+      error: "Pick a real date and time for submissions close.",
+    });
+    expect(readDeadlines((field) => (field === "votingOpenAt" ? "2026-02-30T18:00" : null))).toEqual({
+      error: "Pick a real date and time for voting opens.",
+    });
   });
   it("is announced before submissions open", () => {
     expect(getPhase({ ...e, submissionsOpenAt: null }, d("2026-11-20T00:00:00Z"))).toBe("announced");

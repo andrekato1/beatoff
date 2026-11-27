@@ -56,33 +56,41 @@ describe("datetime-local in UTC", () => {
     expect(toInputUtc(null)).toBe("");
     expect(toInputUtc(undefined)).toBe("");
   });
+  const iso = (v: string) => {
+    const parsed = fromInputUtc(v);
+    return parsed instanceof Date ? parsed.toISOString() : parsed;
+  };
   it("parses the input as UTC", () => {
-    expect(fromInputUtc("2026-11-26T09:05")?.toISOString()).toBe("2026-11-26T09:05:00.000Z");
-    expect(fromInputUtc("2026-11-26T10:00")?.toISOString()).toBe("2026-11-26T10:00:00.000Z");
-    expect(fromInputUtc("2026-11-26T10:00:00")?.toISOString()).toBe("2026-11-26T10:00:00.000Z");
-    expect(fromInputUtc(" 2026-11-26T09:05 ")?.toISOString()).toBe("2026-11-26T09:05:00.000Z");
+    expect(iso("2026-11-26T09:05")).toBe("2026-11-26T09:05:00.000Z");
+    expect(iso("2026-11-26T10:00")).toBe("2026-11-26T10:00:00.000Z");
+    expect(iso("2026-11-26T10:00:00")).toBe("2026-11-26T10:00:00.000Z");
+    expect(iso(" 2026-11-26T09:05 ")).toBe("2026-11-26T09:05:00.000Z");
   });
   it("keeps seconds and milliseconds when the browser sends them", () => {
-    expect(fromInputUtc("2026-11-26T10:00:30")?.toISOString()).toBe("2026-11-26T10:00:30.000Z");
-    expect(fromInputUtc("2026-11-26T10:00:30.5")?.toISOString()).toBe("2026-11-26T10:00:30.500Z");
+    expect(iso("2026-11-26T10:00:30")).toBe("2026-11-26T10:00:30.000Z");
+    expect(iso("2026-11-26T10:00:30.5")).toBe("2026-11-26T10:00:30.500Z");
   });
-  it("rejects free text and impossible dates instead of guessing", () => {
-    expect(fromInputUtc("tomorrow")).toBeNull();
-    expect(fromInputUtc("2026-11-26")).toBeNull();
-    expect(fromInputUtc("2026-11-26 10:00")).toBeNull();
-    expect(fromInputUtc("2026-02-30T10:00")).toBeNull();
-    expect(fromInputUtc("2026-11-26T24:00")).toBeNull();
-    expect(fromInputUtc("2026-11-26T10:00:60")).toBeNull();
+  it("calls free text and impossible dates invalid instead of guessing", () => {
+    for (const v of [
+      "tomorrow",
+      "2026-11-26",
+      "2026-11-26 10:00",
+      "2026-02-30T10:00",
+      "2026-13-45T10:30",
+      "2026-11-26T24:00",
+      "2026-11-26T10:00:60",
+    ]) {
+      expect(fromInputUtc(v)).toBe("invalid");
+    }
+    expect(fromInputUtc(new File([], "x.txt"))).toBe("invalid");
   });
   it("round-trips", () => {
     const x = d("2026-12-18T18:30:00Z");
     expect(fromInputUtc(toInputUtc(x))).toEqual(x);
   });
-  it("treats empty, blank, invalid or non-text values as unset", () => {
+  it("treats a missing, empty or blank value as unset", () => {
     expect(fromInputUtc(null)).toBeNull();
     expect(fromInputUtc("")).toBeNull();
     expect(fromInputUtc("   ")).toBeNull();
-    expect(fromInputUtc("2026-13-45T10:30")).toBeNull();
-    expect(fromInputUtc(new File([], "x.txt"))).toBeNull();
   });
 });

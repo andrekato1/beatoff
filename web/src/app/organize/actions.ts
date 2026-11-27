@@ -9,7 +9,7 @@ import { audit } from "@/lib/audit";
 import { requireOrganizer, requireOwner } from "@/lib/auth";
 import { getEditionById } from "@/lib/data";
 import { fromInputUtc } from "@/lib/format";
-import { phaseAtLeast, validateDates } from "@/lib/phase";
+import { type Deadlines, phaseAtLeast, readDeadlines, validateDates } from "@/lib/phase";
 import { MEMBER_ROLES } from "@/lib/roles";
 import { tallyEdition } from "@/lib/tally";
 import { fetchVideoInfo, parseYouTubeId } from "@/lib/youtube";
@@ -68,13 +68,9 @@ export async function updateEdition(editionId: string, fd: FormData) {
 
   const theme = String(fd.get("theme") ?? "").trim();
   if (!theme) go(editionPage(editionId, "settings"), "error", "The theme can't be empty.");
-  const dates = {
-    announcedAt: fromInputUtc(fd.get("announcedAt")),
-    submissionsOpenAt: fromInputUtc(fd.get("submissionsOpenAt")),
-    submissionsCloseAt: fromInputUtc(fd.get("submissionsCloseAt")),
-    votingOpenAt: fromInputUtc(fd.get("votingOpenAt")),
-    votingCloseAt: fromInputUtc(fd.get("votingCloseAt")),
-  };
+  const read = readDeadlines((field) => fd.get(field));
+  if ("error" in read) go(editionPage(editionId, "settings"), "error", read.error);
+  const { dates } = read as { dates: Deadlines };
   const bad = validateDates(dates);
   if (bad) go(editionPage(editionId, "settings"), "error", bad);
 
@@ -356,7 +352,11 @@ export async function publishResults(editionId: string, fd: FormData) {
   const back = editionPage(editionId, "results");
 
   if (edition!.isArchiveImport) {
-    const when = fromInputUtc(fd.get("publishedAt")) ?? new Date();
+    const typed = fromInputUtc(fd.get("publishedAt"));
+    if (typed === "invalid") {
+      go(back, "error", "Pick a real date and time for the original results date, or leave it empty.");
+    }
+    const when = typed instanceof Date ? typed : new Date();
     await db.update(schema.editions).set({ resultsPublishedAt: when }).where(eq(schema.editions.id, editionId));
     await audit(user.id, "results.publish", "edition", editionId, null, { archive: true, at: when });
     done(editionId, "Archive edition published.", "results");

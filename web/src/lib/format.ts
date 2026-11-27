@@ -29,12 +29,13 @@ export function toInputUtc(d: Date | null | undefined) {
 // What <input type="datetime-local"> sends: minutes, optionally seconds and milliseconds.
 const DATETIME_LOCAL = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(:\d{2}(?:\.\d{1,3})?)?$/;
 
-/** Parses a datetime-local value as UTC. Empty or malformed means unset. */
-export function fromInputUtc(v: FormDataEntryValue | null): Date | null {
-  if (typeof v !== "string") return null;
+/** Parses a datetime-local value as UTC: null when missing or empty, "invalid" when it isn't a real date and time. */
+export function fromInputUtc(v: FormDataEntryValue | null): Date | null | "invalid" {
+  if (v === null || (typeof v === "string" && !v.trim())) return null;
+  if (typeof v !== "string") return "invalid";
   const m = DATETIME_LOCAL.exec(v.trim());
-  if (!m) return null;
+  if (!m) return "invalid";
   const d = new Date(`${m[1]}${m[2] ?? ":00"}Z`);
   // Date rolls impossible values over (30 February becomes 2 March), so check nothing moved.
-  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(m[1]) ? d : null;
+  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(m[1]) ? d : "invalid";
 }
