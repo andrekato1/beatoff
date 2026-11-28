@@ -163,6 +163,7 @@ describe("Reveal and friends", () => {
     render(
       <>
         <Reveal>Hi</Reveal>
+        <Reveal immediate>Hero</Reveal>
         <SplitHeading text="Solo" />
         <RevealLetters text="OFF" accentFrom={1} accentClassName="pink" />
         <RevealLetters text="BEAT" />

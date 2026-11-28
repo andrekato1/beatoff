@@ -6,25 +6,29 @@ import { useIntroReady } from "./Intro";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** Fades and slides its content up the first time it scrolls into view, after the intro. */
+/** Fades and slides its content up after the intro (on scroll, or immediately for hero content). */
 export function Reveal({
   children,
   className,
   delay = 0,
   y = 32,
+  immediate = false,
 }: {
   children: React.ReactNode;
   className?: string;
   delay?: number;
   y?: number;
+  immediate?: boolean;
 }) {
   const ready = useIntroReady();
+  const target = ready ? { opacity: 1, y: 0 } : undefined;
   return (
     <motion.div
       className={className}
       initial={{ opacity: 0, y }}
-      whileInView={ready ? { opacity: 1, y: 0 } : undefined}
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+      animate={immediate ? target : undefined}
+      whileInView={immediate ? undefined : target}
+      viewport={immediate ? undefined : { once: true, margin: "0px 0px -10% 0px" }}
       transition={{ duration: 0.8, delay, ease: EASE }}
     >
       {children}

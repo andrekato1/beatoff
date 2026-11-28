@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils";
 // Shared page rhythm: every block uses the same side padding and the same thin white rules.
 const pad = "px-4 md:px-10";
 const sectionTitle = "font-display text-5xl leading-[0.9] uppercase md:text-7xl";
-const heroTitle = "max-w-3xl font-display text-[clamp(1.75rem,3.6vw,3.5rem)] leading-[0.94] text-balance uppercase";
+const heroTitle = "max-w-3xl font-display text-[clamp(1.65rem,3.2vw,3.25rem)] leading-[0.95] text-balance uppercase";
 const action =
   "inline-flex h-12 items-center px-6 font-display text-sm uppercase no-underline transition-colors md:h-14 md:px-8 md:text-base";
 const primaryAction = cn(action, "bg-primary text-primary-foreground hover:bg-foreground hover:text-background");
@@ -322,10 +322,19 @@ function Hero({ edition: e, stage }: { edition: EditionWithPhase; stage: StageDa
   const countdownTo = field ? (e[field] as Date | null) : null;
 
   return (
-    <HeroFrame labelledBy="theme">
-      <div className={cn(pad, "flex flex-col justify-between gap-5 border-foreground py-6 md:py-7 lg:border-r")}>
+    <HeroFrame
+      labelledBy="theme"
+      aside={
+        countdownTo && (
+          <Reveal immediate delay={0.35} className="shrink-0 lg:pb-1">
+            <Countdown to={countdownTo.toISOString()} label={`${countdownLabel} ${formatDate(countdownTo, true)}`} />
+          </Reveal>
+        )
+      }
+    >
+      <div className={cn(pad, "flex flex-col justify-center gap-6 border-foreground py-6 md:py-8 lg:border-r")}>
         <div className="flex flex-col items-start gap-4">
-          <Reveal y={12} className="flex flex-wrap items-center gap-4">
+          <Reveal immediate y={12} className="flex flex-wrap items-center gap-4">
             <Tag>Beatoff #{e.number}</Tag>
             <span
               data-live={live || undefined}
@@ -340,7 +349,7 @@ function Hero({ edition: e, stage }: { edition: EditionWithPhase; stage: StageDa
           </Reveal>
           <SplitHeading id="theme" text={e.theme} delay={0.15} className={heroTitle} />
           {e.description && (
-            <Reveal delay={0.3}>
+            <Reveal immediate delay={0.3}>
               <p data-brief className="max-w-xl text-base text-muted-foreground md:text-lg">
                 {e.description}
               </p>
@@ -348,49 +357,44 @@ function Hero({ edition: e, stage }: { edition: EditionWithPhase; stage: StageDa
           )}
         </div>
 
-        <Reveal delay={0.4} className="flex flex-col gap-6 pt-2">
-          {countdownTo && (
-            <Countdown to={countdownTo.toISOString()} label={`${countdownLabel} ${formatDate(countdownTo, true)}`} />
+        <Reveal immediate delay={0.4} className="flex flex-wrap gap-3">
+          {e.phase === "submissions" && (
+            <Link data-action className={primaryAction} href={`/editions/${e.slug}/submit`}>
+              Submit your entry
+            </Link>
           )}
-
-          <div className="flex flex-wrap gap-3">
-            {e.phase === "submissions" && (
-              <Link data-action className={primaryAction} href={`/editions/${e.slug}/submit`}>
-                Submit your entry
-              </Link>
-            )}
-            {e.phase === "voting" && (
-              <Link data-action className={primaryAction} href={`/editions/${e.slug}/vote`}>
-                Vote now
-              </Link>
-            )}
-            {e.phase === "results" && (
-              <Link data-action className={primaryAction} href={`/editions/${e.slug}/results`}>
-                See the results
-              </Link>
-            )}
-            {(e.phase === "voting" || e.phase === "tallying") && (
-              <Link data-action className={ghostAction} href={`/editions/${e.slug}`}>
-                Listen to the entries
-              </Link>
-            )}
-            {(e.phase === "announced" || e.phase === "submissions" || e.phase === "review") && (
-              <Link data-action className={ghostAction} href={`/editions/${e.slug}`}>
-                Read the rules
-              </Link>
-            )}
-            {e.phase === "results" && (
-              <Link data-action className={ghostAction} href={`/editions/${e.slug}`}>
-                View edition
-              </Link>
-            )}
-          </div>
+          {e.phase === "voting" && (
+            <Link data-action className={primaryAction} href={`/editions/${e.slug}/vote`}>
+              Vote now
+            </Link>
+          )}
+          {e.phase === "results" && (
+            <Link data-action className={primaryAction} href={`/editions/${e.slug}/results`}>
+              See the results
+            </Link>
+          )}
+          {(e.phase === "voting" || e.phase === "tallying") && (
+            <Link data-action className={ghostAction} href={`/editions/${e.slug}`}>
+              Listen to the entries
+            </Link>
+          )}
+          {(e.phase === "announced" || e.phase === "submissions" || e.phase === "review") && (
+            <Link data-action className={ghostAction} href={`/editions/${e.slug}`}>
+              Read the rules
+            </Link>
+          )}
+          {e.phase === "results" && (
+            <Link data-action className={ghostAction} href={`/editions/${e.slug}`}>
+              View edition
+            </Link>
+          )}
         </Reveal>
       </div>
 
       <Reveal
+        immediate
         delay={0.45}
-        className={cn(pad, "flex flex-col justify-center border-foreground py-6 max-lg:border-t md:py-7")}
+        className={cn(pad, "flex flex-col justify-center border-foreground py-6 max-lg:border-t md:py-8")}
       >
         <HeroStageModule edition={e} stage={stage} />
       </Reveal>
@@ -631,38 +635,56 @@ function NoEdition() {
 }
 
 /**
- * The first screen, laid out like a gig flyer: the name set bold at the top with a hand-written
- * accent, then the edition's details paired with the active stage's signature artifact.
+ * The first screen, laid out like a gig flyer: the name set bold at the top alongside the active
+ * countdown (or spanning full width when there is none), then the edition's details paired with
+ * the active stage's signature artifact.
  */
-function HeroFrame({ children, labelledBy }: { children: React.ReactNode; labelledBy?: string }) {
+function HeroFrame({
+  children,
+  aside,
+  labelledBy,
+}: {
+  children: React.ReactNode;
+  aside?: React.ReactNode;
+  labelledBy?: string;
+}) {
   return (
     <section
       className="flex min-h-[calc(100svh-3.5rem)] flex-col border-b border-foreground lg:min-h-svh"
       aria-labelledby={labelledBy}
     >
-      {/* Sized to the column (viewport minus the menu) and capped by height so the stage module fits above the fold. */}
+      {/* Top logo band sits right at the top without excess dead space; bottom grid fills the rest of 100svh. */}
       <div
         className={cn(
           pad,
-          "flex flex-col pt-4 font-display md:pt-6",
-          "[--col:calc(100vw-2rem)] md:[--col:calc(100vw-5rem)] lg:[--col:calc(100vw-var(--sidebar-width)-5rem)]",
-          "text-[min(calc(var(--col)/4.4),15svh)] leading-[0.84]",
+          "flex flex-col justify-between gap-6 py-5 md:py-7 lg:flex-row lg:items-end lg:justify-between",
         )}
       >
-        <RevealLetters text="BEAT" delay={0.05} />
-        <div className="flex items-end gap-6">
-          <RevealLetters text="OFF" delay={0.25} className="text-primary" />
-          <Reveal delay={0.8} y={0} className="mb-[0.12em] -rotate-6">
-            <p aria-hidden className="font-script text-[0.16em] leading-none text-pop">
-              make some
-              <br />
-              noise!
-            </p>
-          </Reveal>
+        <div
+          className={cn(
+            "flex flex-col font-display",
+            "[--col:calc(100vw-2rem)] md:[--col:calc(100vw-5rem)] lg:[--col:calc(100vw-var(--sidebar-width)-5rem)]",
+            aside
+              ? "text-[min(calc(var(--col)/5.2),17svh)] leading-[0.83]"
+              : "text-[min(calc(var(--col)/4.0),18svh)] leading-[0.83]",
+          )}
+        >
+          <RevealLetters text="BEAT" delay={0.05} />
+          <div className="flex items-end gap-6">
+            <RevealLetters text="OFF" delay={0.25} className="text-primary" />
+            <Reveal immediate delay={0.8} y={0} className="mb-[0.12em] -rotate-6">
+              <p aria-hidden className="font-script text-[0.16em] leading-none text-pop">
+                make some
+                <br />
+                noise!
+              </p>
+            </Reveal>
+          </div>
         </div>
+        {aside}
       </div>
 
-      <div className="mt-auto grid border-t border-foreground lg:grid-cols-[1.15fr_1fr]">{children}</div>
+      <div className="grid flex-1 border-t border-foreground lg:grid-cols-[1.15fr_1fr]">{children}</div>
     </section>
   );
 }
