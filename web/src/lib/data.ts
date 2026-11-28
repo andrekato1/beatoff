@@ -235,6 +235,50 @@ export async function getArchive() {
   return out;
 }
 
+export type ReelEntry = {
+  id: string;
+  title: string;
+  teamName: string;
+  youtubeId: string;
+  embeddable: boolean;
+  editionNumber: number;
+  editionSlug: string;
+  editionTheme: string;
+  placement: number | null;
+  members: Member[];
+};
+
+/** Active entries from published editions (for the home page video feed), excluding an optional current edition. */
+export async function getPastEntries(excludeEditionId?: string): Promise<ReelEntry[]> {
+  const published = (await listEditions()).filter((e) => e.phase === "results" && e.id !== excludeEditionId);
+  if (published.length === 0) return [];
+  const byId = new Map(published.map((e) => [e.id, e]));
+  const db = await getDb();
+  const rows = await db
+    .select({ entry: schema.entries, placement: schema.results.placement })
+    .from(schema.entries)
+    .leftJoin(schema.results, eq(schema.results.entryId, schema.entries.id))
+    .where(and(inArray(schema.entries.editionId, [...byId.keys()]), eq(schema.entries.status, "active")))
+    .orderBy(asc(schema.entries.createdAt));
+
+  const withTeams = await attachMembers(rows.map((r) => r.entry));
+  return withTeams.map((entry, i) => {
+    const edition = byId.get(entry.editionId)!;
+    return {
+      id: entry.id,
+      title: entry.title,
+      teamName: entry.teamName,
+      youtubeId: entry.youtubeId,
+      embeddable: entry.embeddable,
+      editionNumber: edition.number,
+      editionSlug: edition.slug,
+      editionTheme: edition.theme,
+      placement: rows[i].placement,
+      members: entry.members,
+    };
+  });
+}
+
 /** A person's profile and credits on public editions, or null. */
 export async function getPerson(personId: string) {
   const db = await getDb();

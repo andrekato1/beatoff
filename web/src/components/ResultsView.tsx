@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Criterion } from "@/db/schema";
 import type { PublicComment, ResultRow } from "@/lib/data";
 import { formatDate } from "@/lib/format";
-import { ordinal } from "@/lib/results";
+import { categoryStandouts, ordinal } from "@/lib/results";
 import { formatRoles } from "@/lib/roles";
 import { score } from "@/lib/format";
 import { Avatar, AvatarStack } from "./Avatar";
@@ -37,6 +37,7 @@ export function ResultsView({
   const byId = new Map(ranked.map((r) => [r.id, r]));
   const cols = `56px minmax(0, 1fr) repeat(${criteria.length}, 84px) 96px 28px`;
   const criterionOrder = new Map(criteria.map((c, i) => [c.id, i]));
+  const standouts = categoryStandouts(ranked, criteria);
   const sortedAwards = [...awards].sort(
     (a, b) => (criterionOrder.get(a.criterionId ?? "") ?? 99) - (criterionOrder.get(b.criterionId ?? "") ?? 99),
   );
@@ -163,6 +164,10 @@ export function ResultsView({
           <div className="scoreboard">
             {ranked.map((r) => {
               const entryComments = comments.filter((c) => c.entryId === r.id);
+              const entryStandouts = standouts.get(r.id) ?? [];
+              const standoutCriteria = new Set(entryStandouts.map((s) => s.criterionId));
+              const highlightBeyondOverall = r.placement > 1 && entryStandouts.length > 0;
+              const entryTipId = `standout-entry-${r.id}`;
               return (
                 <details
                   key={r.id}
@@ -174,15 +179,53 @@ export function ResultsView({
                     <span className="sr-entry">
                       <AvatarStack team={r.teamName} members={r.members} />
                       <span>
-                        <span className="sr-title">{r.title}</span>
+                        <span className="sr-title">
+                          {r.title}
+                          {highlightBeyondOverall && (
+                            <span
+                              className="sr-standout-wrap"
+                              tabIndex={0}
+                              aria-describedby={entryTipId}
+                              style={{ marginLeft: 6 }}
+                            >
+                              <span className="sr-star" aria-label="Category standout">
+                                ★
+                              </span>
+                              <span id={entryTipId} role="tooltip" className="sr-tooltip">
+                                Top score in {entryStandouts.map((s) => s.criterionName).join(", ")}
+                              </span>
+                            </span>
+                          )}
+                        </span>
                         <span className="sr-team">{r.teamName}</span>
                       </span>
                     </span>
-                    {criteria.map((c) => (
-                      <span key={c.id} className="sr-num">
-                        {score(r.criterionScores[c.id])}
-                      </span>
-                    ))}
+                    {criteria.map((c) => {
+                      const val = score(r.criterionScores[c.id]);
+                      if (!standoutCriteria.has(c.id)) {
+                        return (
+                          <span key={c.id} className="sr-num">
+                            {val}
+                          </span>
+                        );
+                      }
+                      const tipId = `standout-${r.id}-${c.id}`;
+                      return (
+                        <span key={c.id} className="sr-num">
+                          <span className="sr-standout-wrap" tabIndex={0} aria-describedby={tipId}>
+                            <span className="sr-standout-score">
+                              <span className="sr-star" aria-hidden="true">
+                                ★
+                              </span>
+                              {val}
+                            </span>
+                            <span id={tipId} role="tooltip" className="sr-tooltip">
+                              Highest {c.name} score
+                            </span>
+                          </span>
+                        </span>
+                      );
+                    })}
                     <span className="sr-overall">{score(r.overall)}</span>
                     <span className="sr-toggle" aria-hidden="true" />
                   </summary>
@@ -213,7 +256,13 @@ export function ResultsView({
                         </>
                       )}
                       <p className="small">
-                        <Link href={`/entries/${r.id}`}>Open the entry page</Link>
+                        <Link
+                          href={`/entries/${r.id}`}
+                          data-transition-title={r.title}
+                          data-transition-subtitle={r.teamName}
+                        >
+                          Open the entry page
+                        </Link>
                       </p>
                     </div>
                   </div>

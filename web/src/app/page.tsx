@@ -1,20 +1,33 @@
 import Link from "next/link";
+import { AvatarStack } from "@/components/Avatar";
 import { Countdown } from "@/components/Countdown";
 import { IntroGate } from "@/components/home/Intro";
+import { PastReel } from "@/components/home/PastReel";
+import { PhasePreviewBar } from "@/components/home/PhasePreviewBar";
 import { Reveal, RevealLetters, SplitHeading } from "@/components/home/Reveal";
 import { Marquee } from "@/components/Marquee";
 import { Timeline } from "@/components/Timeline";
-import { type EditionWithPhase, getArchive, getCurrentEdition, getEditionEntries } from "@/lib/data";
-import { formatDate, formatMonthYear } from "@/lib/format";
+import { Video } from "@/components/Video";
+import type { Criterion } from "@/db/schema";
+import {
+  type EditionWithPhase,
+  type EntryWithTeam,
+  getCriteria,
+  getCurrentEdition,
+  getEditionEntries,
+  getPastEntries,
+  getPublishedResults,
+  type ResultRow,
+} from "@/lib/data";
+import { formatDate } from "@/lib/format";
+import { applyPhasePreview, parsePreviewPhase, shuffleItems } from "@/lib/home-preview";
 import { type Phase, PHASE_LABEL } from "@/lib/phase";
 import { cn } from "@/lib/utils";
-import { thumbnailUrl } from "@/lib/youtube";
 
 // Shared page rhythm: every block uses the same side padding and the same thin white rules.
 const pad = "px-4 md:px-10";
-const label = "font-mono text-[0.7rem] font-medium tracking-[0.25em] uppercase";
 const sectionTitle = "font-display text-5xl leading-[0.9] uppercase md:text-7xl";
-const heroTitle = "max-w-4xl font-display text-[clamp(2rem,4.6vw,4.5rem)] leading-[0.95] text-balance uppercase";
+const heroTitle = "max-w-3xl font-display text-[clamp(1.75rem,3.6vw,3.5rem)] leading-[0.94] text-balance uppercase";
 const action =
   "inline-flex h-12 items-center px-6 font-display text-sm uppercase no-underline transition-colors md:h-14 md:px-8 md:text-base";
 const primaryAction = cn(action, "bg-primary text-primary-foreground hover:bg-foreground hover:text-background");
@@ -26,6 +39,13 @@ const STEPS = [
   { title: "Make the track", text: "Put it on YouTube and submit the link before submissions close." },
   { title: "Vote", text: "Members of the JLR server score every entry. Results drop when voting closes." },
 ];
+
+type StageData = {
+  criteria: Criterion[];
+  entries: EntryWithTeam[];
+  ranked: ResultRow[];
+  awards: { id: string; label: string }[];
+};
 
 /** A tilted sticker label, like the section tags on an anime site. */
 function Tag({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -41,20 +61,162 @@ function Tag({ children, className }: { children: React.ReactNode; className?: s
   );
 }
 
-export default async function HomePage() {
-  const [current, archive] = await Promise.all([getCurrentEdition(), getArchive()]);
-  const past = archive.filter((a) => a.edition.id !== current?.id || current.phase === "results");
+/** Loads only the edition data needed by the active stage's hero module and below-the-fold sections. */
+async function loadStageData(edition: EditionWithPhase, previewing: boolean): Promise<StageData> {
+  if (edition.phase === "announced") {
+    return { criteria: await getCriteria(edition.id), entries: [], ranked: [], awards: [] };
+  }
+  if (edition.phase === "results") {
+    const published = await getPublishedResults(edition.id);
+    let ranked = published.ranked;
+    if (ranked.length === 0 && previewing) {
+      const entries = await getEditionEntries(edition.id);
+      ranked = entries.map((entry, i) => ({
+        ...entry,
+        placement: i + 1,
+        overall: Number((4.8 - i * 0.3).toFixed(2)),
+        criterionScores: {},
+      }));
+    }
+    return { criteria: [], entries: [], ranked, awards: published.awards };
+  }
+  return { criteria: [], entries: await getEditionEntries(edition.id), ranked: [], awards: [] };
+}
+
+export default async function HomePage({ searchParams }: { searchParams?: Promise<{ phase?: string }> } = {}) {
+  const isDev = process.env.NODE_ENV === "development";
+  const sp = searchParams ? await searchParams : {};
+  const previewPhase = isDev ? parsePreviewPhase(sp.phase) : null;
+
+  const liveCurrent = await getCurrentEdition();
+  const pastEntries = await getPastEntries(liveCurrent?.id);
+  const current = liveCurrent && previewPhase ? applyPhasePreview(liveCurrent, previewPhase) : liveCurrent;
+  const stage = current ? await loadStageData(current, previewPhase !== null) : null;
+  const shuffledPast = shuffleItems(pastEntries);
+  const showHowItWorks = !current || current.phase === "announced" || current.phase === "submissions";
+
+  const extraWinners = stage ? stage.ranked.filter((r) => r.placement === 1).slice(1) : [];
+  const runnersUp = stage ? stage.ranked.filter((r) => r.placement > 1 && r.placement <= 3) : [];
+  const showPodiumBand =
+    current?.phase === "results" &&
+    stage !== null &&
+    (extraWinners.length > 0 || runnersUp.length > 0 || stage.awards.length > 0);
 
   return (
     <IntroGate>
       <main>
-        {current ? <Hero edition={current} /> : <NoEdition />}
+        {isDev && liveCurrent && <PhasePreviewBar active={previewPhase} livePhase={liveCurrent.phase} />}
+
+        {current && stage ? <Hero edition={current} stage={stage} /> : <NoEdition />}
 
         <Marquee
           duration={70}
           className="border-b border-foreground bg-primary py-3 font-display text-xl text-primary-foreground uppercase md:text-3xl"
           items={tapeItems(current)}
         />
+
+        {current?.phase === "voting" && stage && stage.entries.length > 0 && (
+          <section className={cn(pad, "border-b border-foreground py-16 md:py-24")} aria-label="Entries in voting">
+            <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-6">
+              <div className="flex flex-col items-start gap-4">
+                <Tag>Listen & judge</Tag>
+                <h2 className={sectionTitle}>
+                  {stage.entries.length} {stage.entries.length === 1 ? "track" : "tracks"} on the ballot
+                </h2>
+              </div>
+              <Link className={primaryAction} href={`/editions/${current.slug}/vote`}>
+                Open the ballot →
+              </Link>
+            </Reveal>
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {stage.entries.map((entry) => (
+                <EntryShowcaseCard key={entry.id} entry={entry} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {showPodiumBand && current && stage && (
+          <section className={cn(pad, "border-b border-foreground py-16 md:py-24")} aria-label="Results podium">
+            <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-6">
+              <div className="flex flex-col items-start gap-4">
+                <Tag>Podium & awards</Tag>
+                <h2 className={sectionTitle}>Beatoff #{current.number} standings</h2>
+              </div>
+              <Link className={primaryAction} href={`/editions/${current.slug}/results`}>
+                See full rankings →
+              </Link>
+            </Reveal>
+            <div className="flex flex-col gap-6">
+              {extraWinners.length > 0 && (
+                <div className="grid gap-6 md:grid-cols-2">
+                  {extraWinners.map((w) => (
+                    <article key={w.id} className="flex flex-col gap-4 border border-foreground p-5">
+                      <span className="self-start bg-pop px-2.5 py-1 font-display text-xs text-pop-foreground uppercase">
+                        #1 Joint winner
+                      </span>
+                      <div className="border border-foreground/40">
+                        <Video id={w.youtubeId} title={w.title} embeddable={w.embeddable} />
+                      </div>
+                      <Link
+                        href={`/entries/${w.id}`}
+                        data-transition-title={w.title}
+                        data-transition-subtitle={w.teamName}
+                        className="font-display text-2xl uppercase no-underline transition-colors hover:text-primary"
+                      >
+                        {w.title}
+                      </Link>
+                      <div className="flex items-center gap-3">
+                        <AvatarStack team={w.teamName} members={w.members} />
+                        <span className="font-mono text-xs text-muted-foreground">{w.teamName}</span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+
+              {runnersUp.length > 0 && (
+                <div className="grid gap-4 md:grid-cols-2">
+                  {runnersUp.map((r) => (
+                    <Link
+                      key={r.id}
+                      href={`/entries/${r.id}`}
+                      data-transition-title={r.title}
+                      data-transition-subtitle={r.teamName}
+                      className="group flex items-center justify-between gap-4 border border-foreground p-5 no-underline transition-colors hover:bg-primary hover:text-primary-foreground"
+                    >
+                      <div className="flex min-w-0 items-center gap-4">
+                        <span className="font-display text-3xl leading-none">#{r.placement}</span>
+                        <div className="min-w-0">
+                          <p className="truncate font-display text-lg uppercase">{r.title}</p>
+                          <p className="font-mono text-xs text-muted-foreground group-hover:text-primary-foreground">
+                            {r.teamName}
+                          </p>
+                        </div>
+                      </div>
+                      {r.overall !== null && (
+                        <span className="font-mono text-xs tracking-wider uppercase">{r.overall.toFixed(2)}</span>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              {stage.awards.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {stage.awards.map((a) => (
+                    <span
+                      key={a.id}
+                      className="border border-primary px-3 py-1 font-mono text-xs tracking-wider text-primary uppercase"
+                    >
+                      ✦ {a.label}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
 
         {current && current.phase !== "results" && (
           <section
@@ -72,108 +234,70 @@ export default async function HomePage() {
           </section>
         )}
 
-        <section className="border-b border-foreground bg-primary text-primary-foreground" aria-labelledby="how-title">
-          <Reveal className={cn(pad, "flex flex-col items-start gap-5 py-16 md:py-20")}>
-            <Tag className="bg-background text-foreground">How it works</Tag>
-            <h2 className={sectionTitle} id="how-title">
-              Four steps to the stage
-            </h2>
-          </Reveal>
-          <ol className="grid border-t border-primary-foreground sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((step, i) => (
-              <li
-                key={step.title}
-                className="group border-b border-primary-foreground transition-colors duration-300 hover:bg-background hover:text-foreground sm:odd:border-r lg:border-r lg:border-b-0 lg:last:border-r-0"
-              >
-                <Reveal delay={i * 0.08} className="flex h-full flex-col gap-6 p-6 sm:min-h-72 sm:gap-10 md:p-8">
-                  <span className="text-outline font-display text-7xl leading-none transition-colors group-hover:text-primary">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div className="mt-auto flex flex-col gap-3">
-                    <h3 className="font-display text-2xl leading-tight uppercase">{step.title}</h3>
-                    <p className="text-sm font-medium">{step.text}</p>
-                  </div>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className={cn(pad, "py-20 md:py-28")} id="past" aria-labelledby="past-title">
-          <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-6">
-            <div className="flex flex-col items-start gap-5">
-              <Tag>The archive</Tag>
-              <h2 className={sectionTitle} id="past-title">
-                Past editions
+        {showHowItWorks && (
+          <section
+            className="border-b border-foreground bg-primary text-primary-foreground"
+            aria-labelledby="how-title"
+          >
+            <Reveal className={cn(pad, "flex flex-col items-start gap-5 py-16 md:py-20")}>
+              <Tag className="bg-background text-foreground">How it works</Tag>
+              <h2 className={sectionTitle} id="how-title">
+                Four steps to the stage
               </h2>
-            </div>
-            <Link
-              className="font-display text-sm uppercase underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary"
-              href="/archive"
-            >
-              See the full archive
-            </Link>
-          </Reveal>
-          {past.length === 0 ? (
-            <Reveal>
-              <p className="border border-foreground p-10 text-center text-muted-foreground">
-                <b className="block font-display text-2xl text-foreground uppercase">No results yet.</b>Editions show up
-                here once their results are published.
-              </p>
             </Reveal>
-          ) : (
-            <ul className="flex flex-col border-t border-foreground">
-              {past.slice(0, 4).map(({ edition, winners, entryCount }, i) => (
-                <li key={edition.id} className="border-b border-foreground">
-                  <Reveal delay={i * 0.06} y={20}>
-                    <Link
-                      className="past-row group relative isolate grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 py-5 no-underline lg:grid-cols-[5rem_12rem_1fr_auto] lg:gap-8"
-                      href={`/editions/${edition.slug}/results`}
-                    >
-                      {/* Fuchsia wipe on hover. */}
-                      <span className="absolute inset-0 -z-10 origin-left scale-x-0 bg-primary transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
-                      <span className="hidden font-display text-4xl transition-colors group-hover:text-primary-foreground lg:block lg:pl-3">
-                        {String(edition.number).padStart(2, "0")}
-                      </span>
-                      <div className="past-thumb relative aspect-video w-28 overflow-hidden border border-foreground bg-muted md:w-48">
-                        {winners[0] && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={thumbnailUrl(winners[0].youtubeId)}
-                            alt=""
-                            loading="lazy"
-                            className="absolute inset-0 size-full object-cover grayscale transition duration-500 group-hover:grayscale-0"
-                          />
-                        )}
-                      </div>
-                      <div className="flex min-w-0 flex-col gap-1 transition-colors group-hover:text-primary-foreground">
-                        <p className="past-meta font-mono text-xs tracking-wide text-muted-foreground group-hover:text-primary-foreground">
-                          Beatoff #{edition.number}, {formatMonthYear(edition.resultsPublishedAt)}. {entryCount} entries
-                        </p>
-                        <p className="font-display text-xl uppercase md:text-3xl">{edition.theme}</p>
-                        {winners.length > 0 && (
-                          <p className="past-winner text-sm text-muted-foreground group-hover:text-primary-foreground">
-                            Won by{" "}
-                            {winners.map((w, j) => (
-                              <span key={w.id}>
-                                {j > 0 && " and "}
-                                <b className="text-foreground group-hover:text-primary-foreground">{w.teamName}</b> with
-                                “{w.title}”
-                              </span>
-                            ))}
-                          </p>
-                        )}
-                      </div>
-                      <span className="col-span-2 font-display text-xs uppercase transition-colors group-hover:text-primary-foreground lg:col-span-1 lg:pr-4">
-                        See results →
-                      </span>
-                    </Link>
+            <ol className="grid border-t border-primary-foreground sm:grid-cols-2 lg:grid-cols-4">
+              {STEPS.map((step, i) => (
+                <li
+                  key={step.title}
+                  className="group border-b border-primary-foreground transition-colors duration-300 hover:bg-background hover:text-foreground sm:odd:border-r lg:border-r lg:border-b-0 lg:last:border-r-0"
+                >
+                  <Reveal delay={i * 0.08} className="flex h-full flex-col gap-6 p-6 sm:min-h-72 sm:gap-10 md:p-8">
+                    <span className="text-outline font-display text-7xl leading-none transition-colors group-hover:text-primary">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div className="mt-auto flex flex-col gap-3">
+                      <h3 className="font-display text-2xl leading-tight uppercase">{step.title}</h3>
+                      <p className="text-sm font-medium">{step.text}</p>
+                    </div>
                   </Reveal>
                 </li>
               ))}
-            </ul>
-          )}
-        </section>
+            </ol>
+          </section>
+        )}
+
+        {shuffledPast.length === 0 ? (
+          <section
+            className={cn(pad, "scroll-mt-14 py-20 md:py-28 lg:scroll-mt-0")}
+            id="past"
+            aria-labelledby="past-title"
+          >
+            <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-6">
+              <div className="flex flex-col items-start gap-5">
+                <Tag>The archive</Tag>
+                <h2 className={sectionTitle} id="past-title">
+                  From the archive
+                </h2>
+              </div>
+              <Link
+                className="font-display text-sm uppercase underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary"
+                href="/archive"
+              >
+                See the full archive
+              </Link>
+            </Reveal>
+            <Reveal>
+              <p className="border border-foreground p-10 text-center text-muted-foreground">
+                <b className="block font-display text-2xl text-foreground uppercase">No results yet.</b>Entries from
+                past editions show up here once their results are published.
+              </p>
+            </Reveal>
+          </section>
+        ) : (
+          <section className="scroll-mt-14 lg:scroll-mt-0" id="past" aria-label="From the archive">
+            <PastReel initialEntries={shuffledPast} />
+          </section>
+        )}
       </main>
     </IntroGate>
   );
@@ -192,96 +316,308 @@ const COUNTDOWNS: Partial<Record<Phase, [keyof EditionWithPhase, string]>> = {
   voting: ["votingCloseAt", "Voting closes on"],
 };
 
-async function Hero({ edition: e }: { edition: EditionWithPhase }) {
-  const entries = e.phase === "submissions" ? await getEditionEntries(e.id) : [];
+function Hero({ edition: e, stage }: { edition: EditionWithPhase; stage: StageData }) {
   const live = e.phase === "submissions" || e.phase === "voting";
   const [field, countdownLabel] = COUNTDOWNS[e.phase] ?? [];
   const countdownTo = field ? (e[field] as Date | null) : null;
 
   return (
-    <HeroFrame
-      labelledBy="theme"
-      strip={
-        <>
-          <span className="font-display">Beatoff #{e.number}</span>
-          <span
-            data-live={live || undefined}
-            className={cn("inline-flex items-center gap-2", live ? "text-pop" : "text-muted-foreground")}
-          >
-            {live && <span className="size-2 animate-pulse bg-pop" />}
-            {PHASE_LABEL[e.phase]}
-          </span>
-        </>
-      }
-    >
-      <div className={cn(pad, "flex flex-col items-start gap-6 border-foreground py-8 md:py-10 lg:border-r")}>
-        <Reveal y={12}>
-          <Tag>This edition’s theme</Tag>
-        </Reveal>
-        <SplitHeading id="theme" text={e.theme} delay={0.15} className={heroTitle} />
-        {e.description && (
-          <Reveal delay={0.35}>
-            <p data-brief className="max-w-xl text-base text-muted-foreground md:text-lg">
-              {e.description}
-            </p>
+    <HeroFrame labelledBy="theme">
+      <div className={cn(pad, "flex flex-col justify-between gap-5 border-foreground py-6 md:py-7 lg:border-r")}>
+        <div className="flex flex-col items-start gap-4">
+          <Reveal y={12} className="flex flex-wrap items-center gap-4">
+            <Tag>Beatoff #{e.number}</Tag>
+            <span
+              data-live={live || undefined}
+              className={cn(
+                "inline-flex items-center gap-2 font-mono text-xs font-medium tracking-[0.25em] uppercase",
+                live ? "text-pop" : "text-muted-foreground",
+              )}
+            >
+              {live && <span className="size-2 animate-pulse bg-pop" />}
+              {PHASE_LABEL[e.phase]}
+            </span>
           </Reveal>
-        )}
-      </div>
-
-      <Reveal delay={0.45} className={cn(pad, "flex flex-col justify-between gap-8 py-8 md:py-10")}>
-        {countdownTo && (
-          <Countdown to={countdownTo.toISOString()} label={`${countdownLabel} ${formatDate(countdownTo, true)}`} />
-        )}
-
-        <div className="flex flex-wrap gap-3">
-          {e.phase === "submissions" && (
-            <Link data-action className={primaryAction} href={`/editions/${e.slug}/submit`}>
-              Submit your entry
-            </Link>
-          )}
-          {e.phase === "voting" && (
-            <Link data-action className={primaryAction} href={`/editions/${e.slug}/vote`}>
-              Vote now
-            </Link>
-          )}
-          {e.phase === "results" && (
-            <Link data-action className={primaryAction} href={`/editions/${e.slug}/results`}>
-              See the results
-            </Link>
-          )}
-          {(e.phase === "review" || e.phase === "voting" || e.phase === "tallying") && (
-            <Link data-action className={ghostAction} href={`/editions/${e.slug}`}>
-              Listen to the entries
-            </Link>
-          )}
-          {(e.phase === "announced" || e.phase === "submissions") && (
-            <Link data-action className={ghostAction} href={`/editions/${e.slug}`}>
-              Read the rules
-            </Link>
+          <SplitHeading id="theme" text={e.theme} delay={0.15} className={heroTitle} />
+          {e.description && (
+            <Reveal delay={0.3}>
+              <p data-brief className="max-w-xl text-base text-muted-foreground md:text-lg">
+                {e.description}
+              </p>
+            </Reveal>
           )}
         </div>
 
-        {e.phase === "submissions" && (
-          <p className="font-mono text-xs text-muted-foreground">
-            {entries.length === 0
-              ? "No teams have submitted yet."
-              : `${entries.length} ${entries.length === 1 ? "team has" : "teams have"} submitted so far.`}{" "}
-            Entries go public when submissions close.
-          </p>
-        )}
-        {e.phase === "tallying" && (
-          <p className="font-mono text-xs text-muted-foreground">
-            Voting is closed. The organizers are getting the results ready.
-          </p>
-        )}
+        <Reveal delay={0.4} className="flex flex-col gap-6 pt-2">
+          {countdownTo && (
+            <Countdown to={countdownTo.toISOString()} label={`${countdownLabel} ${formatDate(countdownTo, true)}`} />
+          )}
+
+          <div className="flex flex-wrap gap-3">
+            {e.phase === "submissions" && (
+              <Link data-action className={primaryAction} href={`/editions/${e.slug}/submit`}>
+                Submit your entry
+              </Link>
+            )}
+            {e.phase === "voting" && (
+              <Link data-action className={primaryAction} href={`/editions/${e.slug}/vote`}>
+                Vote now
+              </Link>
+            )}
+            {e.phase === "results" && (
+              <Link data-action className={primaryAction} href={`/editions/${e.slug}/results`}>
+                See the results
+              </Link>
+            )}
+            {(e.phase === "voting" || e.phase === "tallying") && (
+              <Link data-action className={ghostAction} href={`/editions/${e.slug}`}>
+                Listen to the entries
+              </Link>
+            )}
+            {(e.phase === "announced" || e.phase === "submissions" || e.phase === "review") && (
+              <Link data-action className={ghostAction} href={`/editions/${e.slug}`}>
+                Read the rules
+              </Link>
+            )}
+            {e.phase === "results" && (
+              <Link data-action className={ghostAction} href={`/editions/${e.slug}`}>
+                View edition
+              </Link>
+            )}
+          </div>
+        </Reveal>
+      </div>
+
+      <Reveal
+        delay={0.45}
+        className={cn(pad, "flex flex-col justify-center border-foreground py-6 max-lg:border-t md:py-7")}
+      >
+        <HeroStageModule edition={e} stage={stage} />
       </Reveal>
     </HeroFrame>
   );
 }
 
+/** The stage-specific artifact rendered directly inside the hero's right column (Option A). */
+function HeroStageModule({ edition: e, stage }: { edition: EditionWithPhase; stage: StageData }) {
+  if (e.phase === "announced") {
+    return (
+      <section aria-label="Edition brief and rules" className="flex flex-col gap-5">
+        <p className="font-mono text-xs tracking-[0.25em] text-pop uppercase">Theme drop · Rules & rubric</p>
+        {e.rules && <p className="whitespace-pre-line text-sm text-foreground md:text-base">{e.rules}</p>}
+        {stage.criteria.length > 0 && (
+          <div className="flex flex-col gap-2.5">
+            <p className="font-mono text-[0.7rem] tracking-[0.2em] text-primary uppercase">Judging rubric (0–5)</p>
+            <ul className="flex flex-wrap gap-2">
+              {stage.criteria.map((c) => (
+                <li key={c.id} className="border border-foreground/40 px-3 py-1.5 font-display text-xs uppercase">
+                  {c.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {!e.rules && stage.criteria.length === 0 && (
+          <p className="font-mono text-xs text-muted-foreground">
+            The theme is live. Organizers will post the rules and rubric ahead of submissions opening.
+          </p>
+        )}
+      </section>
+    );
+  }
+
+  if (e.phase === "submissions") {
+    const count = stage.entries.length;
+    return (
+      <section aria-label="Submissions status" className="flex flex-col items-start gap-4">
+        <p className="font-mono text-xs tracking-[0.25em] text-pop uppercase">The stage is open</p>
+        <div className="flex items-baseline gap-4">
+          <span className="text-outline font-display text-7xl leading-none text-pop md:text-8xl">
+            {String(count).padStart(2, "0")}
+          </span>
+          <span className="font-mono text-xs tracking-[0.25em] text-pop uppercase">
+            {count === 1 ? "Team in" : "Teams in"}
+          </span>
+        </div>
+        <p className="font-mono text-xs text-muted-foreground md:text-sm">
+          {count === 0
+            ? "No teams have submitted yet."
+            : `${count} ${count === 1 ? "team has" : "teams have"} submitted so far.`}{" "}
+          Entries go public when submissions close.
+        </p>
+      </section>
+    );
+  }
+
+  if (e.phase === "review") {
+    const count = stage.entries.length;
+    return (
+      <section aria-label="Review status" className="flex flex-col items-start gap-4">
+        <p className="font-mono text-xs tracking-[0.25em] text-primary uppercase">Backstage review</p>
+        <div className="flex items-baseline gap-4">
+          <span className="font-display text-7xl leading-none text-primary md:text-8xl">
+            {String(count).padStart(2, "0")}
+          </span>
+          <span className="font-mono text-xs tracking-[0.2em] uppercase">
+            {count === 1 ? "Entry in review" : "Entries in review"}
+          </span>
+        </div>
+        <p className="max-w-md text-sm text-muted-foreground">
+          Submissions are sealed while organizers check YouTube links and resolve team conflicts. Every track drops here
+          as soon as voting opens.
+        </p>
+      </section>
+    );
+  }
+
+  if (e.phase === "voting") {
+    const featured = shuffleItems(stage.entries)[0];
+    if (!featured) {
+      return (
+        <section aria-label="Featured track in voting" className="border border-foreground/40 p-6">
+          <p className="font-mono text-xs text-muted-foreground uppercase">No active entries to score yet.</p>
+        </section>
+      );
+    }
+    return (
+      <section aria-label="Featured track in voting" className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono text-xs tracking-[0.25em] text-pop uppercase">Now on the ballot</span>
+          <span className="font-mono text-xs text-muted-foreground uppercase">
+            {stage.entries.length} {stage.entries.length === 1 ? "track" : "tracks"}
+          </span>
+        </div>
+        <div className="border border-foreground/40">
+          <Video id={featured.youtubeId} title={featured.title} embeddable={featured.embeddable} />
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <Link
+              href={`/entries/${featured.id}`}
+              data-transition-title={featured.title}
+              data-transition-subtitle={featured.teamName}
+              className="block truncate font-display text-lg uppercase no-underline transition-colors hover:text-primary"
+            >
+              {featured.title}
+            </Link>
+            <div className="mt-1 flex items-center gap-2">
+              <AvatarStack team={featured.teamName} members={featured.members} />
+              <span className="truncate font-mono text-xs text-muted-foreground">{featured.teamName}</span>
+            </div>
+          </div>
+          <Link
+            href={`/entries/${featured.id}`}
+            data-transition-title={featured.title}
+            data-transition-subtitle={featured.teamName}
+            className="shrink-0 font-display text-xs uppercase underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:text-primary"
+          >
+            Open →
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  if (e.phase === "tallying") {
+    const count = stage.entries.length;
+    return (
+      <section aria-label="Tallying status" className="flex flex-col items-start gap-4">
+        <p className="font-mono text-xs tracking-[0.25em] text-primary uppercase">Ballots locked</p>
+        <div className="flex items-baseline gap-4">
+          <span className="text-outline font-display text-7xl leading-none text-foreground md:text-8xl">
+            {String(count).padStart(2, "0")}
+          </span>
+          <span className="font-mono text-xs tracking-[0.2em] uppercase">
+            {count === 1 ? "Entry in the running" : "Entries in the running"}
+          </span>
+        </div>
+        <p className="max-w-md font-mono text-xs text-muted-foreground md:text-sm">
+          Voting is closed. The organizers are getting the results ready.
+        </p>
+      </section>
+    );
+  }
+
+  // Results phase: highlight the #1 winner's playable video directly inside the hero.
+  const winner = stage.ranked.find((r) => r.placement === 1);
+  if (!winner) {
+    return (
+      <section aria-label="Winning entry" className="border border-foreground/40 p-6">
+        <p className="font-mono text-xs text-muted-foreground uppercase">
+          Results are live on the edition results page.
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <section aria-label="Winning entry" className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="bg-pop px-2.5 py-1 font-display text-xs text-pop-foreground uppercase">#1 Winner</span>
+        {winner.overall !== null && (
+          <span className="font-mono text-xs tracking-widest text-primary uppercase">
+            Overall {winner.overall.toFixed(2)} / 5
+          </span>
+        )}
+      </div>
+      <div className="border border-foreground/40">
+        <Video id={winner.youtubeId} title={winner.title} embeddable={winner.embeddable} />
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <Link
+            href={`/entries/${winner.id}`}
+            data-transition-title={winner.title}
+            data-transition-subtitle={winner.teamName}
+            className="block truncate font-display text-xl uppercase no-underline transition-colors hover:text-primary"
+          >
+            {winner.title}
+          </Link>
+          <div className="mt-1 flex items-center gap-2">
+            <AvatarStack team={winner.teamName} members={winner.members} />
+            <span className="truncate font-mono text-xs text-muted-foreground">{winner.teamName}</span>
+          </div>
+        </div>
+        <Link
+          href={`/entries/${winner.id}`}
+          data-transition-title={winner.title}
+          data-transition-subtitle={winner.teamName}
+          className="shrink-0 font-display text-xs uppercase underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:text-primary"
+        >
+          Open →
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function EntryShowcaseCard({ entry }: { entry: EntryWithTeam }) {
+  return (
+    <article className="flex flex-col gap-4 border border-foreground p-4">
+      <div className="border border-foreground/30">
+        <Video id={entry.youtubeId} title={entry.title} embeddable={entry.embeddable} />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Link
+          href={`/entries/${entry.id}`}
+          data-transition-title={entry.title}
+          data-transition-subtitle={entry.teamName}
+          className="font-display text-xl leading-tight uppercase no-underline transition-colors hover:text-primary"
+        >
+          {entry.title}
+        </Link>
+        <div className="flex items-center gap-3">
+          <AvatarStack team={entry.teamName} members={entry.members} />
+          <span className="font-mono text-xs text-muted-foreground">{entry.teamName}</span>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 function NoEdition() {
   return (
-    <HeroFrame strip={<span className="font-display">Beatoff</span>}>
+    <HeroFrame>
       <div className={cn(pad, "flex flex-col items-start gap-6 py-8 md:py-10 lg:col-span-2")}>
         <SplitHeading text="The next Beatoff is on its way" className={heroTitle} />
         <Reveal delay={0.35}>
@@ -295,42 +631,22 @@ function NoEdition() {
 }
 
 /**
- * The first screen, laid out like a gig flyer: a strip of labels, the name set as large as the
- * column allows with a hand-written accent, then the edition's details in ruled cells.
+ * The first screen, laid out like a gig flyer: the name set bold at the top with a hand-written
+ * accent, then the edition's details paired with the active stage's signature artifact.
  */
-function HeroFrame({
-  children,
-  strip,
-  labelledBy,
-}: {
-  children: React.ReactNode;
-  strip: React.ReactNode;
-  labelledBy?: string;
-}) {
+function HeroFrame({ children, labelledBy }: { children: React.ReactNode; labelledBy?: string }) {
   return (
     <section
       className="flex min-h-[calc(100svh-3.5rem)] flex-col border-b border-foreground lg:min-h-svh"
       aria-labelledby={labelledBy}
     >
+      {/* Sized to the column (viewport minus the menu) and capped by height so the stage module fits above the fold. */}
       <div
         className={cn(
           pad,
-          label,
-          "flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-foreground py-3",
-        )}
-      >
-        {strip}
-        <span className="hidden text-muted-foreground sm:inline">A JLR community event</span>
-      </div>
-
-      {/* The name stacked on two lines, sized to the column (viewport minus the menu) so BEAT
-          spans it edge to edge, and capped by height so the details still fit on screen. */}
-      <div
-        className={cn(
-          pad,
-          "flex flex-col pt-6 font-display md:pt-8",
+          "flex flex-col pt-4 font-display md:pt-6",
           "[--col:calc(100vw-2rem)] md:[--col:calc(100vw-5rem)] lg:[--col:calc(100vw-var(--sidebar-width)-5rem)]",
-          "text-[min(calc(var(--col)/3.6),27svh)] leading-[0.82]",
+          "text-[min(calc(var(--col)/4.4),15svh)] leading-[0.84]",
         )}
       >
         <RevealLetters text="BEAT" delay={0.05} />
@@ -346,7 +662,7 @@ function HeroFrame({
         </div>
       </div>
 
-      <div className="mt-auto grid border-t border-foreground lg:grid-cols-[1.6fr_1fr]">{children}</div>
+      <div className="mt-auto grid border-t border-foreground lg:grid-cols-[1.15fr_1fr]">{children}</div>
     </section>
   );
 }

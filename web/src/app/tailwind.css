@@ -99,13 +99,80 @@
   html {
     @apply bg-background font-sans text-foreground;
     color-scheme: dark;
+    scrollbar-width: none;
   }
   body {
     overflow-x: clip;
+    scrollbar-width: none;
   }
   ::selection {
     @apply bg-pop text-pop-foreground;
   }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@supports not (scrollbar-width: none) {
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Standout category score and tooltip in the Results "Every entry" scoreboard. */
+.sr-standout-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.sr-standout-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  text-decoration: underline;
+  text-decoration-color: var(--pop);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  color: var(--foreground);
+}
+.sr-star {
+  display: inline-flex;
+  align-items: center;
+  color: var(--pop);
+  font-size: 0.85em;
+  line-height: 1;
+}
+.sr-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--pop);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+.sr-standout-wrap:hover .sr-tooltip,
+.sr-standout-wrap:focus-within .sr-tooltip {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 /* Intro overlay: hidden before first paint for visitors who've seen it, and never left

@@ -64,7 +64,13 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                       <div className="muted small">{c.edition.theme}</div>
                     </td>
                     <td>
-                      <Link href={`/entries/${c.entry.id}`}>{c.entry.title}</Link>
+                      <Link
+                        href={`/entries/${c.entry.id}`}
+                        data-transition-title={c.entry.title}
+                        data-transition-subtitle={c.entry.teamName}
+                      >
+                        {c.entry.title}
+                      </Link>
                       <div className="muted small">{c.entry.teamName}</div>
                       {c.awards.map((a) => (
                         <span key={a.id} className="tag tag-ok" style={{ marginTop: 6, marginRight: 6 }}>

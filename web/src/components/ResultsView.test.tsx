@@ -172,7 +172,10 @@ describe("ResultsView", () => {
       ["score-row podium", true],
       ["score-row", false],
     ]);
-    expect([...rows[0].querySelectorAll(".sr-num")].map((n) => n.textContent)).toEqual(["4.00", "3.50"]);
+    expect([...rows[0].querySelectorAll(".sr-num")].map((n) => n.textContent)).toEqual([
+      "★4.00Highest Mix score",
+      "★3.50Highest Vibe score",
+    ]);
     expect([...rows[1].querySelectorAll(".sr-num, .sr-overall")].map((n) => n.textContent)).toEqual(["2.00", "–", "–"]);
 
     const team = [...rows[0].querySelectorAll(".sr-member")].map((m) => m.textContent);
@@ -196,5 +199,25 @@ describe("ResultsView", () => {
   it("leaves out the publish date when there isn't one", () => {
     view({ ranked: [row("a", 1)], edition: { ...edition, resultsPublishedAt: null } });
     expect(document.querySelector(".results-facts")!.textContent).toBe("1 entry. ");
+  });
+
+  it("highlights lower-ranked category standouts with a star, underlined score, and tooltip, breaking ties by overall", () => {
+    const ranked = [
+      row("a", 1, { overall: 4.5, criterionScores: { c1: 4.5, c2: 4.5 } }),
+      row("b", 2, { overall: 4.0, criterionScores: { c1: 4.5, c2: 3.5 } }),
+      row("c", 3, { overall: 3.8, criterionScores: { c1: 3.0, c2: 4.9 } }),
+    ];
+    view({ ranked });
+    const rows = [...document.querySelectorAll<HTMLDetailsElement>(".score-row")];
+    // Row a wins c1 tie-break via higher overall, but is already #1 overall so gets no extra title star.
+    expect(rows[0].querySelector(".sr-title .sr-star")).toBeNull();
+    expect(rows[0].querySelector(".sr-standout-score")!.textContent).toBe("★4.50");
+    // Row b tied on c1 with lower overall -> no standout highlight.
+    expect(rows[1].querySelector(".sr-star")).toBeNull();
+    // Row c finished 3rd overall but led c2 -> star next to title + underlined score + tooltips.
+    expect(rows[2].querySelector(".sr-title .sr-star")).toBeTruthy();
+    expect(rows[2].querySelector(".sr-title [role='tooltip']")!.textContent).toBe("Top score in Vibe");
+    expect(rows[2].querySelector(".sr-standout-score")!.textContent).toBe("★4.90");
+    expect(rows[2].querySelector(".sr-num [role='tooltip']")!.textContent).toBe("Highest Vibe score");
   });
 });

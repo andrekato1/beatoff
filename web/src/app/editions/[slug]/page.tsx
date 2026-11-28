@@ -123,7 +123,12 @@ export default async function EditionPage({ params }: { params: Promise<{ slug: 
             {entries.map((e) => (
               <article key={e.id} className="flex flex-col gap-3">
                 <Video id={e.youtubeId} title={e.title} embeddable={e.embeddable} />
-                <Link className="entry-card" href={`/entries/${e.id}`}>
+                <Link
+                  className="entry-card"
+                  href={`/entries/${e.id}`}
+                  data-transition-title={e.title}
+                  data-transition-subtitle={e.teamName}
+                >
                   <h3>{e.title}</h3>
                   <div className="row">
                     <AvatarStack team={e.teamName} members={e.members} />

@@ -162,11 +162,15 @@ describe("Ballot", () => {
     expect(screen.queryByText("Ballot submitted")).toBeNull();
   });
 
-  it("saves comments after a pause in typing, keeping the anonymous choice", async () => {
+  it("saves comments as anonymous by default, with an opt-in to show the voter's name", async () => {
     vi.useFakeTimers();
-    ballot({ initialComments: { b: { body: "Old", anonymous: true } } });
+    ballot({ initialComments: { b: { body: "Old", anonymous: false } } });
     const box = within(entry("Song A")).getByLabelText("Comment for the team (optional)") as HTMLTextAreaElement;
     expect(box.value).toBe("");
+    const showName = within(entry("Song A")).getByRole("checkbox", {
+      name: "Show my name on this comment",
+    }) as HTMLInputElement;
+    expect(showName.checked).toBe(false);
 
     fireEvent.change(box, { target: { value: "Gr" } });
     fireEvent.change(box, { target: { value: "Great" } });
@@ -175,35 +179,36 @@ describe("Ballot", () => {
       vi.advanceTimersByTime(700);
     });
     expect(saveComment).toHaveBeenCalledTimes(1);
-    expect(saveComment).toHaveBeenCalledWith("beatoff-7", "a", "Great", false);
+    expect(saveComment).toHaveBeenCalledWith("beatoff-7", "a", "Great", true);
     expect(status()).toBe("Comment saved.");
 
-    const anon = within(entry("Song A")).getByRole("checkbox", { name: "Post anonymously" });
-    fireEvent.click(anon);
+    fireEvent.click(showName);
     await act(async () => {
       vi.advanceTimersByTime(700);
     });
-    expect(saveComment).toHaveBeenLastCalledWith("beatoff-7", "a", "Great", true);
+    expect(saveComment).toHaveBeenLastCalledWith("beatoff-7", "a", "Great", false);
 
-    // Starting from a saved comment.
+    // Starting from a saved signed comment.
     const bBox = within(entry("Song B")).getByLabelText("Comment for the team (optional)") as HTMLTextAreaElement;
     expect(bBox.value).toBe("Old");
-    const bAnon = within(entry("Song B")).getByRole("checkbox", { name: "Post anonymously" }) as HTMLInputElement;
-    expect(bAnon.checked).toBe(true);
+    const bShowName = within(entry("Song B")).getByRole("checkbox", {
+      name: "Show my name on this comment",
+    }) as HTMLInputElement;
+    expect(bShowName.checked).toBe(true);
     fireEvent.change(bBox, { target: { value: "Older" } });
     await act(async () => {
       vi.advanceTimersByTime(700);
     });
-    expect(saveComment).toHaveBeenLastCalledWith("beatoff-7", "b", "Older", true);
+    expect(saveComment).toHaveBeenLastCalledWith("beatoff-7", "b", "Older", false);
   });
 
-  it("ticks anonymous before any comment is written", async () => {
+  it("toggles showing name before any comment is written", async () => {
     vi.useFakeTimers();
     ballot();
-    fireEvent.click(within(entry("Song B")).getByRole("checkbox", { name: "Post anonymously" }));
+    fireEvent.click(within(entry("Song B")).getByRole("checkbox", { name: "Show my name on this comment" }));
     await act(async () => {
       vi.advanceTimersByTime(700);
     });
-    expect(saveComment).toHaveBeenCalledWith("beatoff-7", "b", "", true);
+    expect(saveComment).toHaveBeenCalledWith("beatoff-7", "b", "", false);
   });
 });

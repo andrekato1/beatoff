@@ -92,3 +92,35 @@ export function ordinal(n: number): string {
   const v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
+
+export type CategoryStandout = {
+  criterionId: string;
+  criterionName: string;
+  score: number;
+};
+
+/**
+ * Picks the standout entry for each criterion in the results table: highest score in that
+ * category, breaking ties by highest overall score (entries still tied on overall share it).
+ */
+export function categoryStandouts(
+  ranked: readonly { id: string; overall: number | null; criterionScores: Record<string, number> }[],
+  criteria: readonly { id: string; name: string }[],
+): Map<string, CategoryStandout[]> {
+  const byEntry = new Map<string, CategoryStandout[]>();
+  for (const c of criteria) {
+    const scored = ranked.filter((r) => typeof r.criterionScores[c.id] === "number");
+    if (scored.length === 0) continue;
+    const maxScore = Math.max(...scored.map((r) => r.criterionScores[c.id]));
+    const topByCriterion = scored.filter((r) => r.criterionScores[c.id] === maxScore);
+    const maxOverall = Math.max(...topByCriterion.map((r) => r.overall ?? -Infinity));
+    for (const winner of topByCriterion) {
+      if ((winner.overall ?? -Infinity) === maxOverall) {
+        const list = byEntry.get(winner.id) ?? [];
+        list.push({ criterionId: c.id, criterionName: c.name, score: maxScore });
+        byEntry.set(winner.id, list);
+      }
+    }
+  }
+  return byEntry;
+}

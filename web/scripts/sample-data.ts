@@ -108,7 +108,7 @@ export async function seedSampleData(db: DB) {
     {
       slug: "beatoff-3",
       number: 3,
-      theme: "A song for the last train home",
+      theme: "Last Train",
       description: "Write the song that plays as the last train pulls out.",
       announcedAt: at(-200),
       submissionsOpenAt: at(-199),
@@ -266,8 +266,8 @@ export async function seedSampleData(db: DB) {
     {
       slug: "beatoff-4",
       number: 4,
-      theme: "The opening theme for an anime that doesn’t exist",
-      description: "Invent the show, then write its opening. Up to 90 seconds, any genre, any lineup.",
+      theme: "Midnight",
+      description: "Make a track for the hours after midnight. Any genre, any lineup.",
       rules:
         "One entry per team. YouTube links only (public or unlisted).\nOne team per person, except vocals and drums.",
       announcedAt: at(-30),
