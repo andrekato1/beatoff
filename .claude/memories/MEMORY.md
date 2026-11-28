@@ -42,7 +42,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 
 ## Facts
 
-- [fact-deploy-status.md](fact-deploy-status.md): Production is live at beatoff-ten.vercel.app (Vercel, Neon, Discord app); previews aren't configured
+- [fact-deploy-status.md](fact-deploy-status.md): Production is live at beatoff-ten.vercel.app (Vercel, Neon, Discord app); previews use a sample-data database
 
 ## Decisions
 
@@ -53,6 +53,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [decision-main-only-branch.md](decision-main-only-branch.md): main is the only long-lived branch; PR previews stand in for staging
 - [decision-coverage-ratchet.md](decision-coverage-ratchet.md): 100% unit-test coverage, enforced by a ratchet in vitest.config.ts
 - [decision-free-hosting.md](decision-free-hosting.md): Vercel Hobby and Neon's free plan; about $1/month for the domain
+- [decision-shared-preview-database.md](decision-shared-preview-database.md): Previews share one schema-only Neon branch, wiped and reseeded with sample data on every preview build
 - [decision-neon-over-supabase.md](decision-neon-over-supabase.md): Neon, not Supabase, because Supabase's free projects pause
 - [decision-hand-written-discord-oauth.md](decision-hand-written-discord-oauth.md): Discord sign-in is written by hand, not with Auth.js
 - [decision-voting-not-blind.md](decision-voting-not-blind.md): Voting isn't blind: team names show on the ballot
@@ -79,7 +80,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [gap-main-rules-not-enforced.md](gap-main-rules-not-enforced.md): GitHub doesn't enforce the rules on main; main-watch only flags afterwards
 - [gap-merge-before-ci-finishes.md](gap-merge-before-ci-finishes.md): Nothing stops merging a PR while its CI is still running
 - [gap-guards-only-bind-claude.md](gap-guards-only-bind-claude.md): The hook and deny rules only bind Claude Code, and can be sidestepped
-- [gap-previews-not-configured.md](gap-previews-not-configured.md): Vercel previews have no database or sign-in, so PRs can't be tried there yet
+- [gap-preview-limits.md](gap-preview-limits.md): Previews are signed out only, and share one database that every push resets
 - [gap-no-browser-tests.md](gap-no-browser-tests.md): Coverage is 100% but unit tests only; nothing runs in a real browser
 - [gap-tests-mock-own-modules.md](gap-tests-mock-own-modules.md): A few tests mock the app's own modules, which can drift
 - [gap-unscored-entries-tie.md](gap-unscored-entries-tie.md): Unscored entries share a placement with each other
@@ -94,3 +95,4 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [mistake-plan-limit-from-forums.md](mistake-plan-limit-from-forums.md): Stated a Vercel plan limit as fact from forum threads
 - [mistake-removed-feature-docs.md](mistake-removed-feature-docs.md): Removed docs/ and its feature pages without asking, when OpenSpec came in
 - [mistake-commit-without-branch-check.md](mistake-commit-without-branch-check.md): Tried to commit without checking the branch; the checkout had been switched to main
+- [mistake-pr-before-all-checks.md](mistake-pr-before-all-checks.md): Opened a PR before running openspec validate and the harness tests, and wrote "see CI" instead
