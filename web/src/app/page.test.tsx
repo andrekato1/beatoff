@@ -40,12 +40,10 @@ describe("HomePage", () => {
     expect(getByRole("timer").textContent).toContain(countdown);
     expect(
       getAllByRole("link")
-        .filter((a) => a.className.startsWith("btn"))
+        .filter((a) => a.hasAttribute("data-action"))
         .map((a) => a.textContent),
     ).toEqual(actions);
-    expect(body.querySelector(".hero-edition span")!.className).toBe(
-      phase === "submissions" || phase === "voting" ? "live-dot" : "tag",
-    );
+    expect(body.querySelector("[data-live]") !== null).toBe(phase === "submissions" || phase === "voting");
     expect(getByRole("region", { name: `Beatoff #${e.number} schedule` })).toBeTruthy();
   });
 
@@ -61,7 +59,7 @@ describe("HomePage", () => {
       await makeEdition(phase, over);
       const { queryByRole, body } = await home();
       expect(queryByRole("timer")).toBeNull();
-      expect(body.querySelector(".hero-brief")).toBeNull();
+      expect(body.querySelector("[data-brief]")).toBeNull();
     }
   });
 
@@ -88,16 +86,16 @@ describe("HomePage", () => {
       resultsPublishedAt: new Date("2026-11-20T00:00:00Z"),
     });
     await withWinners(e.id, "Song A", "Song B");
-    const { getByRole, getAllByRole, queryByRole, body } = await home();
+    const { getByRole, queryByRole, body } = await home();
     expect(getByRole("link", { name: "See the results" }).getAttribute("href")).toBe(`/editions/${e.slug}/results`);
     expect(queryByRole("region", { name: /schedule/ })).toBeNull();
-    const rows = getAllByRole("listitem");
+    const rows = [...body.querySelectorAll("#past li")];
     expect(rows).toHaveLength(1);
-    expect(rows[0].querySelector(".edition-meta")!.textContent).toBe("Beatoff #5, November 2026. 2 entries");
-    expect(rows[0].querySelector(".edition-winner")!.textContent).toBe(
+    expect(rows[0].querySelector(".past-meta")!.textContent).toBe("Beatoff #5, November 2026. 2 entries");
+    expect(rows[0].querySelector(".past-winner")!.textContent).toBe(
       "Won by Song A team with “Song A” and Song B team with “Song B”",
     );
-    expect(body.querySelector(".thumb img")!.getAttribute("src")).toBe(
+    expect(body.querySelector(".past-thumb img")!.getAttribute("src")).toBe(
       "https://i.ytimg.com/vi/vid0xxxxxxx/hqdefault.jpg",
     );
   });
@@ -107,11 +105,11 @@ describe("HomePage", () => {
     await withWinners((await makeEdition("results", { number: 6, isArchiveImport: true })).id, "Old");
     await makeEdition("voting", { number: 9 });
     const { body } = await home();
-    const metas = [...body.querySelectorAll(".edition-meta")].map((m) => m.textContent!.split(",")[0]);
+    const metas = [...body.querySelectorAll(".past-meta")].map((m) => m.textContent!.split(",")[0]);
     expect(metas).toEqual(["Beatoff #6", "Beatoff #5", "Beatoff #4", "Beatoff #3"]);
     // An edition with no winners has no thumbnail or winner line.
-    const noWinner = body.querySelectorAll(".edition-row")[1];
+    const noWinner = body.querySelectorAll(".past-row")[1];
     expect(noWinner.querySelector("img")).toBeNull();
-    expect(noWinner.querySelector(".edition-winner")).toBeNull();
+    expect(noWinner.querySelector(".past-winner")).toBeNull();
   });
 });

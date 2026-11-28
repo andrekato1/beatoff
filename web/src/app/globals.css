@@ -1,16 +1,17 @@
-/* Beatoff: "concert night" (ported from design/mockups, version A) */
+/* Beatoff shared look. The tokens below keep the older page styles in step with the dark,
+   fuchsia-and-yellow identity defined in tailwind.css. */
 :root {
-  --backstage: #170f20; /* page background, deep aubergine */
-  --haze: #241832; /* raised surfaces */
-  --rig: #3a2a4d; /* borders, rules */
-  --tungsten: #ffb13b; /* follow-spot amber, primary accent */
-  --tungsten-dim: #c98a2e;
-  --gel: #e0467c; /* magenta gel, only for live/now states */
-  --spot: #f6ebdc; /* main text, warm white */
-  --house: #a897b8; /* muted text */
+  --backstage: #000000; /* page background, pure black */
+  --haze: #111111; /* raised surfaces */
+  --rig: #3a3a3a; /* borders, rules */
+  --tungsten: #c45aff; /* fuchsia, primary accent */
+  --tungsten-dim: #9a3fd1;
+  --gel: #fff559; /* yellow pop, only for live/now states */
+  --spot: #ffffff; /* main text */
+  --house: #b8b8b8; /* muted text */
 
-  --display: var(--font-display), "Arial Narrow", sans-serif;
-  --body: var(--font-body), system-ui, sans-serif;
+  --display: var(--font-display), "Arial Black", sans-serif;
+  --body: var(--font-sans), system-ui, sans-serif;
 
   --measure: 68ch;
   --gutter: clamp(16px, 4vw, 48px);
@@ -881,7 +882,7 @@ img {
   width: var(--size);
   height: var(--size);
   border-radius: 50%;
-  border: 2px solid var(--ring, var(--backstage));
+  border: 2px solid var(--avatar-ring, var(--backstage));
   background: var(--bg, var(--rig));
   color: var(--spot);
   font: 600 calc(var(--size) * 0.4) / 1 var(--body);
@@ -914,7 +915,7 @@ img {
 }
 .headliner .avatar {
   --size: 48px;
-  --ring: #22162f;
+  --avatar-ring: #22162f;
 }
 
 .support .avatars {
@@ -923,7 +924,7 @@ img {
 }
 .support .avatar {
   --size: 34px;
-  --ring: #1d1329;
+  --avatar-ring: #1d1329;
 }
 
 .sr-entry {
@@ -950,7 +951,7 @@ img {
 }
 .sr-team-list .avatar {
   --size: 36px;
-  --ring: var(--backstage);
+  --avatar-ring: var(--backstage);
   color: var(--spot);
 }
 .sr-team-list .avatar-guest {

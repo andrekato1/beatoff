@@ -6,6 +6,10 @@ import { PHASE_LABEL, phaseAtLeast } from "@/lib/phase";
 import { AvatarStack } from "@/components/Avatar";
 import { Timeline } from "@/components/Timeline";
 import { Video } from "@/components/Video";
+import { cn } from "@/lib/utils";
+
+const pad = "px-4 md:px-10";
+const sectionTitle = "font-display text-4xl leading-[0.9] uppercase md:text-5xl";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const e = await getEditionBySlug((await params).slug);
@@ -23,62 +27,87 @@ export default async function EditionPage({ params }: { params: Promise<{ slug: 
     getCriteria(edition.id),
   ]);
 
+  const hasRules = Boolean(edition.rules) || criteria.length > 0;
+  const hasSchedule = !edition.isArchiveImport;
+
   return (
-    <main className="page wrap">
-      <p className="hero-edition">
+    <main className="pb-24 md:pb-32">
+      <p className={cn(pad, "hero-edition mb-0! flex flex-wrap items-center border-b border-foreground py-3")}>
         Beatoff #{edition.number} <span className="tag">{PHASE_LABEL[edition.phase]}</span>
       </p>
-      <h1 className="page-title">{edition.theme}</h1>
-      {edition.description && <p className="page-lede">{edition.description}</p>}
 
-      <div className="hero-actions">
-        {edition.phase === "submissions" && (
-          <Link className="btn btn-primary" href={`/editions/${slug}/submit`}>
-            Submit your entry
-          </Link>
+      <header className={cn(pad, "flex flex-col items-start gap-6 border-b border-foreground py-12 md:py-16")}>
+        <h1 className="max-w-5xl font-display text-[clamp(2.5rem,6vw,5.5rem)] leading-[0.92] text-balance uppercase">
+          {edition.theme}
+        </h1>
+        {edition.description && <p className="page-lede mt-0! max-w-2xl">{edition.description}</p>}
+        {(edition.phase === "submissions" || edition.phase === "voting" || edition.phase === "results") && (
+          <div className="flex flex-wrap gap-3 pt-2">
+            {edition.phase === "submissions" && (
+              <Link className="btn btn-primary" href={`/editions/${slug}/submit`}>
+                Submit your entry
+              </Link>
+            )}
+            {edition.phase === "voting" && (
+              <Link className="btn btn-primary" href={`/editions/${slug}/vote`}>
+                Vote now
+              </Link>
+            )}
+            {edition.phase === "results" && (
+              <Link className="btn btn-primary" href={`/editions/${slug}/results`}>
+                See the results
+              </Link>
+            )}
+          </div>
         )}
-        {edition.phase === "voting" && (
-          <Link className="btn btn-primary" href={`/editions/${slug}/vote`}>
-            Vote now
-          </Link>
-        )}
-        {edition.phase === "results" && (
-          <Link className="btn btn-primary" href={`/editions/${slug}/results`}>
-            See the results
-          </Link>
-        )}
-      </div>
+      </header>
 
-      {!edition.isArchiveImport && (
-        <section className="section">
-          <Timeline edition={edition} />
-        </section>
-      )}
-
-      {(edition.rules || criteria.length > 0) && (
-        <section className="section" aria-labelledby="rules-title">
-          <h2 className="section-title" id="rules-title">
-            Rules
-          </h2>
-          {edition.rules && <p className="prose">{edition.rules}</p>}
-          {criteria.length > 0 && (
-            <>
-              <p className="prose">Every entry is scored from 0 to 5 on:</p>
-              <ul className="prose">
-                {criteria.map((c) => (
-                  <li key={c.id}>
-                    <b>{c.name}</b>
-                    {c.description && `: ${c.description}`}
-                  </li>
-                ))}
-              </ul>
-            </>
+      {(hasSchedule || hasRules) && (
+        <div className={cn("grid border-b border-foreground", hasSchedule && hasRules && "lg:grid-cols-2")}>
+          {hasSchedule && (
+            <section
+              className={cn(pad, "flex flex-col gap-8 py-12 md:py-16", hasRules && "lg:border-r lg:border-foreground")}
+              aria-labelledby="schedule-title"
+            >
+              <h2 className={sectionTitle} id="schedule-title">
+                Schedule
+              </h2>
+              <Timeline edition={edition} />
+            </section>
           )}
-        </section>
+          {hasRules && (
+            <section
+              className={cn(
+                pad,
+                "flex flex-col gap-6 border-foreground py-12 md:py-16",
+                hasSchedule && "max-lg:border-t",
+              )}
+              aria-labelledby="rules-title"
+            >
+              <h2 className={sectionTitle} id="rules-title">
+                Rules
+              </h2>
+              {edition.rules && <p className="prose whitespace-pre-line">{edition.rules}</p>}
+              {criteria.length > 0 && (
+                <>
+                  <p className="prose">Every entry is scored from 0 to 5 on:</p>
+                  <ul className="prose">
+                    {criteria.map((c) => (
+                      <li key={c.id}>
+                        <b>{c.name}</b>
+                        {c.description && `: ${c.description}`}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </section>
+          )}
+        </div>
       )}
 
-      <section className="section" aria-labelledby="entries-title">
-        <h2 className="section-title" id="entries-title">
+      <section className={cn(pad, "flex flex-col gap-8 pt-12 md:pt-16")} aria-labelledby="entries-title">
+        <h2 className={sectionTitle} id="entries-title">
           Entries
         </h2>
         {!showEntries ? (
@@ -90,11 +119,11 @@ export default async function EditionPage({ params }: { params: Promise<{ slug: 
             <b>No entries.</b>This edition has no entries yet.
           </p>
         ) : (
-          <div className="entry-grid" style={{ marginTop: 24 }}>
+          <div className="entry-grid">
             {entries.map((e) => (
-              <article key={e.id}>
+              <article key={e.id} className="flex flex-col gap-3">
                 <Video id={e.youtubeId} title={e.title} embeddable={e.embeddable} />
-                <Link className="entry-card" href={`/entries/${e.id}`} style={{ marginTop: 12 }}>
+                <Link className="entry-card" href={`/entries/${e.id}`}>
                   <h3>{e.title}</h3>
                   <div className="row">
                     <AvatarStack team={e.teamName} members={e.members} />

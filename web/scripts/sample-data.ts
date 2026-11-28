@@ -12,16 +12,17 @@ const DAY = 24 * 3600 * 1000;
 const now = Date.now();
 const at = (days: number) => new Date(now + days * DAY);
 
-// Sample YouTube IDs of public, embeddable videos (Creative Commons / long-lived).
+// Sample YouTube IDs: official, embeddable anime band videos (Bocchi the Rock!, Girls Band Cry,
+// MyGO!!!!!, Ave Mujica), so local and preview data looks like the real event.
 const VIDEOS = [
-  "aqz-KE-bpKQ",
-  "eRsGyueVLvQ",
-  "YE7VzlLtp-4",
-  "TLkA0RELQ1g",
-  "WhWc3b3KhnY",
-  "R6MlUcmOul8",
-  "SkVqJ1SGeL0",
-  "1La4QzGeaaQ",
+  "Yd8kUoB72xU", // Bocchi the Rock! opening, "Seishun Complex"
+  "p2augTPjtYM", // Togenashi Togeari, "Hurtful & Painful"
+  "EyowWigzhIY", // MyGO!!!!!, "Seitensai"
+  "0YNMV7xljD4", // Ave Mujica, "Imprisoned XII"
+  "wYmNq-2bLsI", // Togenashi Togeari, "Piercing the dawn of time"
+  "lkS9XIzWObc", // Ave Mujica, "The Whole Blue World"
+  "8eFicWRSgT8", // Togenashi Togeari, "Answer to Extreme"
+  "TuaqYVDguXM", // Togenashi Togeari, "Butterflies that can't fly dream"
 ];
 
 /** Empties every table, then fills them with the sample data. */

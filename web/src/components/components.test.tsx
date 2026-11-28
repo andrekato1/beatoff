@@ -94,8 +94,9 @@ describe("Countdown", () => {
       vi.advanceTimersByTime(24 * 3600 * 1000 + 15000);
     });
     expect(timer.textContent).toBe("Voting closes in1day03hours04minutes");
+    const clear = vi.spyOn(globalThis, "clearInterval");
     unmount();
-    expect(vi.getTimerCount()).toBe(0);
+    expect(clear).toHaveBeenCalledTimes(1);
   });
 
   it("stops at zero once the moment has passed", () => {
