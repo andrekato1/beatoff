@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 
 function parts(target: number) {
@@ -21,20 +22,34 @@ export function Countdown({ to, label }: { to: string; label: string }) {
   }, [target]);
 
   return (
-    <div className="countdown" role="timer" aria-live="off">
-      <p className="countdown-label">{label}</p>
-      <span className="countdown-unit">
-        <b suppressHydrationWarning>{p.d}</b>
-        <span>{p.d === 1 ? "day" : "days"}</span>
-      </span>
-      <span className="countdown-unit">
-        <b suppressHydrationWarning>{String(p.h).padStart(2, "0")}</b>
-        <span>hours</span>
-      </span>
-      <span className="countdown-unit">
-        <b suppressHydrationWarning>{String(p.m).padStart(2, "0")}</b>
-        <span>minutes</span>
-      </span>
+    <div className="flex flex-col gap-3" role="timer" aria-live="off">
+      <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{label}</p>
+      <div className="flex">
+        <Unit value={String(p.d)} unit={p.d === 1 ? "day" : "days"} />
+        <Unit value={String(p.h).padStart(2, "0")} unit="hours" />
+        <Unit value={String(p.m).padStart(2, "0")} unit="minutes" />
+      </div>
     </div>
+  );
+}
+
+function Unit({ value, unit }: { value: string; unit: string }) {
+  return (
+    <span className="flex min-w-22 flex-col items-start gap-2 border border-foreground px-3 pt-3 pb-2.5 not-first:border-l-0">
+      <b className="relative block overflow-hidden font-display text-5xl leading-none tabular-nums md:text-6xl">
+        {/* A new key remounts the digits, so each change drops in from above. */}
+        <motion.span
+          key={value}
+          className="block"
+          suppressHydrationWarning
+          initial={{ y: "-100%" }}
+          animate={{ y: "0%" }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {value}
+        </motion.span>
+      </b>
+      <span className="font-mono text-[0.65rem] tracking-widest text-muted-foreground uppercase">{unit}</span>
+    </span>
   );
 }

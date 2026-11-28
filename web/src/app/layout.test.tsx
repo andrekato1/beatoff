@@ -5,8 +5,17 @@ import RootLayout, { dynamic, metadata } from "./layout";
 
 // next/font needs the Next compiler; in tests each font is just a CSS variable name.
 vi.mock("next/font/google", () => ({
-  Big_Shoulders: () => ({ variable: "font-display" }),
-  Schibsted_Grotesk: () => ({ variable: "font-body" }),
+  Dela_Gothic_One: () => ({ variable: "font-display" }),
+  Permanent_Marker: () => ({ variable: "font-script" }),
+  Inter: () => ({ variable: "font-sans" }),
+  JetBrains_Mono: () => ({ variable: "font-mono" }),
+}));
+
+// The page transition reads the App Router, which only exists inside a running Next app.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => "/",
 }));
 
 const page = <main>Page body</main>;
@@ -16,7 +25,7 @@ describe("RootLayout", () => {
     expect(metadata.title).toEqual({ default: "Beatoff", template: "%s · Beatoff" });
     expect(dynamic).toBe("force-dynamic");
     const { html } = await renderPage(RootLayout({ children: page }));
-    expect(html).toMatch(/<html lang="en" class="font-display font-body">/);
+    expect(html).toMatch(/<html lang="en" class="dark antialiased font-display font-script font-sans font-mono">/);
   });
 
   it("offers sign-in to visitors, with no current edition", async () => {

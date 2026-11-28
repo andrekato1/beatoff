@@ -77,7 +77,7 @@ html {
 }
 .user-chip .avatar {
   --size: 30px;
-  --ring: transparent;
+  --avatar-ring: transparent;
 }
 .signout-form {
   display: inline;
@@ -256,7 +256,7 @@ html {
 }
 .members .avatar {
   --size: 36px;
-  --ring: transparent;
+  --avatar-ring: transparent;
 }
 .members .who {
   flex: 1;
@@ -530,7 +530,7 @@ html {
 }
 .profile-head .avatar {
   --size: 88px;
-  --ring: transparent;
+  --avatar-ring: transparent;
 }
 
 /* avatars rendered as images */
@@ -550,4 +550,241 @@ html {
     width: 40px;
     height: 40px;
   }
+}
+
+/* ---------- New identity for the shared page pieces ----------
+   Flat and high contrast: square corners, thin white rules, display type in caps. These come
+   last, so they restyle the older classes on every page without touching their markup. */
+.page {
+  padding-top: clamp(40px, 6vw, 80px);
+  padding-bottom: clamp(80px, 10vw, 128px);
+}
+.page-title,
+.section-title,
+.panel-title {
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 0.95;
+}
+.page-title {
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+}
+.page-lede {
+  margin-top: 20px;
+  color: var(--house);
+  font-size: 1.0625rem;
+}
+.section {
+  padding-top: clamp(56px, 7vw, 96px);
+}
+.section-title {
+  margin-bottom: 24px;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.btn {
+  gap: 10px;
+  height: 52px;
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  font: 400 0.9375rem/1 var(--display);
+  text-transform: uppercase;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+.btn-primary {
+  background: var(--tungsten);
+  color: #000;
+  box-shadow: none;
+}
+.btn-primary:hover {
+  background: var(--spot);
+  color: #000;
+  box-shadow: none;
+}
+.btn-ghost,
+.btn-discord {
+  border-color: var(--spot);
+  color: var(--spot);
+}
+.btn-ghost:hover,
+.btn-discord:hover {
+  background: var(--spot);
+  color: #000;
+}
+/* A plain .btn with no variant reads as an outlined button. */
+.btn:not(.btn-primary, .btn-danger) {
+  border-color: var(--spot);
+  color: var(--spot);
+}
+.btn:not(.btn-primary, .btn-danger):hover {
+  background: var(--spot);
+  color: #000;
+}
+.btn-danger {
+  border-color: var(--destructive);
+  color: var(--destructive);
+}
+.btn-danger:hover {
+  background: var(--destructive);
+  color: #000;
+}
+.btn-small {
+  height: 38px;
+  padding: 0 16px;
+  font-size: 0.75rem;
+}
+
+.hero-edition {
+  gap: 12px;
+  margin-bottom: 24px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--spot);
+}
+.tag {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 0;
+  background: var(--gel);
+  color: #000;
+  font: 400 0.75rem/1.2 var(--display);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.tag-warn {
+  background: var(--destructive);
+}
+.tag-ok,
+.tag-live {
+  background: var(--tungsten);
+  color: #000;
+}
+
+.notice {
+  border: 1px solid var(--spot);
+  border-radius: 0;
+  background: transparent;
+  color: var(--spot);
+}
+.notice-error {
+  border-color: var(--destructive);
+  color: var(--destructive);
+}
+.notice-ok {
+  border-color: var(--gel);
+  color: var(--gel);
+}
+.panel {
+  border: 1px solid var(--spot);
+  border-radius: 0;
+  background: transparent;
+}
+.empty {
+  padding: 40px;
+  border: 1px solid var(--rig);
+  text-align: center;
+}
+.empty b {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+
+/* The schedule as a ruled list: done steps struck through, the current one on a yellow band,
+   later ones in outline. */
+.timeline,
+.timeline li {
+  margin: 0;
+}
+.timeline {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--spot);
+  border-left: 0;
+}
+.timeline li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--spot);
+}
+.timeline li::before {
+  display: none;
+}
+.timeline h3 {
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--spot);
+}
+.timeline .done h3 {
+  color: var(--house);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--tungsten);
+}
+.timeline .later h3 {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--spot);
+}
+.timeline .now {
+  padding-left: 16px;
+  padding-right: 16px;
+  background: var(--gel);
+}
+.timeline .now h3,
+.timeline .now p {
+  color: #000;
+}
+.timeline p {
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--house);
+}
+
+.prose {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--house);
+}
+ul.prose {
+  padding-left: 1.25em;
+  list-style: square;
+}
+ul.prose li + li {
+  margin-top: 6px;
+}
+ul.prose li::marker {
+  color: var(--tungsten);
+}
+ul.prose b {
+  color: var(--spot);
+}
+
+.video-frame {
+  border: 1px solid var(--spot);
+  border-radius: 0;
+  background: #000;
+}
+.entry-grid {
+  gap: 40px 24px;
+}
+.entry-card h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.25rem;
+  text-transform: uppercase;
 }

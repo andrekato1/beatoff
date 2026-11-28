@@ -164,21 +164,24 @@ export function Ballot({
                 maxLength={1000}
                 value={comments[e.id]?.body ?? ""}
                 onChange={(ev) =>
-                  editComment(e.id, { body: ev.target.value, anonymous: comments[e.id]?.anonymous ?? false })
+                  editComment(e.id, { body: ev.target.value, anonymous: comments[e.id]?.anonymous ?? true })
                 }
                 placeholder="What landed for you?"
               />
               <label className="check" style={{ justifySelf: "start" }}>
                 <input
                   type="checkbox"
-                  checked={comments[e.id]?.anonymous ?? false}
+                  checked={!(comments[e.id]?.anonymous ?? true)}
                   onChange={(ev) =>
-                    editComment(e.id, { body: comments[e.id]?.body ?? "", anonymous: ev.target.checked })
+                    editComment(e.id, { body: comments[e.id]?.body ?? "", anonymous: !ev.target.checked })
                   }
                 />
-                Post anonymously
+                Show my name on this comment
               </label>
-              <p className="hint">Comments go public on the results page. Scores are never shown individually.</p>
+              <p className="hint">
+                Comments are anonymous by default and go public on the results page. Scores are never shown
+                individually.
+              </p>
             </div>
           </div>
         </article>

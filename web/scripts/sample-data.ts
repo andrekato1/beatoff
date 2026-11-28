@@ -12,16 +12,17 @@ const DAY = 24 * 3600 * 1000;
 const now = Date.now();
 const at = (days: number) => new Date(now + days * DAY);
 
-// Sample YouTube IDs of public, embeddable videos (Creative Commons / long-lived).
+// Sample YouTube IDs: official, embeddable anime band videos (Bocchi the Rock!, Girls Band Cry,
+// MyGO!!!!!, Ave Mujica), so local and preview data looks like the real event.
 const VIDEOS = [
-  "aqz-KE-bpKQ",
-  "eRsGyueVLvQ",
-  "YE7VzlLtp-4",
-  "TLkA0RELQ1g",
-  "WhWc3b3KhnY",
-  "R6MlUcmOul8",
-  "SkVqJ1SGeL0",
-  "1La4QzGeaaQ",
+  "Yd8kUoB72xU", // Bocchi the Rock! opening, "Seishun Complex"
+  "p2augTPjtYM", // Togenashi Togeari, "Hurtful & Painful"
+  "EyowWigzhIY", // MyGO!!!!!, "Seitensai"
+  "0YNMV7xljD4", // Ave Mujica, "Imprisoned XII"
+  "wYmNq-2bLsI", // Togenashi Togeari, "Piercing the dawn of time"
+  "lkS9XIzWObc", // Ave Mujica, "The Whole Blue World"
+  "8eFicWRSgT8", // Togenashi Togeari, "Answer to Extreme"
+  "TuaqYVDguXM", // Togenashi Togeari, "Butterflies that can't fly dream"
 ];
 
 /** Empties every table, then fills them with the sample data. */
@@ -107,7 +108,7 @@ export async function seedSampleData(db: DB) {
     {
       slug: "beatoff-3",
       number: 3,
-      theme: "A song for the last train home",
+      theme: "Last Train",
       description: "Write the song that plays as the last train pulls out.",
       announcedAt: at(-200),
       submissionsOpenAt: at(-199),
@@ -265,8 +266,8 @@ export async function seedSampleData(db: DB) {
     {
       slug: "beatoff-4",
       number: 4,
-      theme: "The opening theme for an anime that doesn’t exist",
-      description: "Invent the show, then write its opening. Up to 90 seconds, any genre, any lineup.",
+      theme: "Midnight",
+      description: "Make a track for the hours after midnight. Any genre, any lineup.",
       rules:
         "One entry per team. YouTube links only (public or unlisted).\nOne team per person, except vocals and drums.",
       announcedAt: at(-30),

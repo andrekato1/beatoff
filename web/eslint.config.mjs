@@ -34,7 +34,14 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**/*.{ts,tsx}"],
     // Tests, and Next.js convention files whose exports the framework names (pages, layouts, route handlers).
-    ignores: ["src/**/*.test.{ts,tsx}", "src/**/page.tsx", "src/**/layout.tsx", "src/**/route.ts"],
+    // shadcn/ui primitives in src/components/ui are vendor code, kept as generated.
+    ignores: [
+      "src/**/*.test.{ts,tsx}",
+      "src/**/page.tsx",
+      "src/**/layout.tsx",
+      "src/**/route.ts",
+      "src/components/ui/**",
+    ],
     plugins: { jsdoc },
     rules: {
       "jsdoc/require-jsdoc": [

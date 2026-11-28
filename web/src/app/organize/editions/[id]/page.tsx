@@ -325,7 +325,13 @@ export default async function EditionAdminPage({
                 {entries.map((e) => (
                   <tr key={e.id}>
                     <td>
-                      <Link href={`/entries/${e.id}`}>{e.title}</Link>
+                      <Link
+                        href={`/entries/${e.id}`}
+                        data-transition-title={e.title}
+                        data-transition-subtitle={e.teamName}
+                      >
+                        {e.title}
+                      </Link>
                       <div className="small">
                         <a href={watchUrl(e.youtubeId)} target="_blank" rel="noreferrer">
                           YouTube

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PHASE_LABEL, PHASE_ORDER, getPhase, phaseAtLeast, readDeadlines, validateDates } from "./phase";
-import { computeResults, isBallotComplete, ordinal } from "./results";
+import { categoryStandouts, computeResults, isBallotComplete, ordinal } from "./results";
 import { findConflicts } from "./conflicts";
 import { parseYouTubeId } from "./youtube";
 
@@ -260,5 +260,39 @@ describe("ordinal", () => {
       "22nd",
       "101st",
     ]);
+  });
+});
+
+describe("categoryStandouts", () => {
+  const criteria = [
+    { id: "c1", name: "Originality" },
+    { id: "c2", name: "Execution" },
+    { id: "c3", name: "Theme" },
+  ];
+
+  it("picks the highest scorer per category and breaks ties by highest overall", () => {
+    const ranked = [
+      { id: "a", overall: 4.5, criterionScores: { c1: 4.5, c2: 5.0 } },
+      { id: "b", overall: 4.0, criterionScores: { c1: 4.5, c2: 4.0 } },
+      { id: "c", overall: 3.5, criterionScores: { c1: 4.0, c2: 4.0 } },
+    ];
+    const map = categoryStandouts(ranked, criteria);
+    // a and b tied on c1 at 4.5 -> a wins tie-break on higher overall; a also wins c2; c3 has no scores.
+    expect(map.get("a")).toEqual([
+      { criterionId: "c1", criterionName: "Originality", score: 4.5 },
+      { criterionId: "c2", criterionName: "Execution", score: 5.0 },
+    ]);
+    expect(map.has("b")).toBe(false);
+    expect(map.has("c")).toBe(false);
+  });
+
+  it("lets a lower-overall entry stand out when it holds the sole top score and handles null overall", () => {
+    const ranked = [
+      { id: "a", overall: 4.5, criterionScores: { c1: 4.0 } },
+      { id: "b", overall: null, criterionScores: { c1: 4.8 } },
+    ];
+    const map = categoryStandouts(ranked, [criteria[0]]);
+    expect(map.get("b")).toEqual([{ criterionId: "c1", criterionName: "Originality", score: 4.8 }]);
+    expect(map.has("a")).toBe(false);
   });
 });

@@ -89,6 +89,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [gap-db-tests-time-out-under-load.md](gap-db-tests-time-out-under-load.md): Database tests time out when the machine is busy; the suite passes with fewer workers
 - [gap-conventions-prose-only.md](gap-conventions-prose-only.md): Some CLAUDE.md conventions are prose only; the server action pattern and user-facing text matter most
 - [gap-local-migrate-hangs.md](gap-local-migrate-hangs.md): npm run db:migrate on local PGlite prints "Migrations applied." but never exits
+- [gap-inner-pages-old-look.md](gap-inner-pages-old-look.md): Home, edition page and site chrome have the new look; other inner pages use the old markup with restyled shared classes
 
 ## Claude's mistakes
 

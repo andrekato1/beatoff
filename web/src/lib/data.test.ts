@@ -20,6 +20,7 @@ import {
   getEditionEntries,
   getEntry,
   getMyEntries,
+  getPastEntries,
   getPerson,
   getPersonForUser,
   getPublishedResults,
@@ -259,6 +260,40 @@ describe("getArchive", () => {
     expect(archive[0]).toMatchObject({ edition: { id: recent.id }, winners: [], entryCount: 0 });
     expect(archive[1].winners.map((w) => w.teamName).sort()).toEqual(["Old winner", "Tied winner"]);
     expect(archive[1].entryCount).toBe(3);
+  });
+});
+
+describe("getPastEntries", () => {
+  it("returns active entries from published editions with team members and placements", async () => {
+    expect(await getPastEntries()).toEqual([]);
+
+    const db = await testDb();
+    const done = await makeEdition("results", { number: 2, theme: "Last Train" });
+    const live = await makeEdition("voting", { number: 3 });
+
+    const first = await makeEntry(done.id, { title: "Track 1", teamName: "Alpha" });
+    const unranked = await makeEntry(done.id, { title: "Track 2", teamName: "Beta" });
+    await makeEntry(done.id, { status: "hidden" });
+    await makeEntry(live.id, { title: "Live Track" });
+
+    await addMember(first.id, (await makePerson({ displayName: "Kaede" })).id, { roles: ["guitar"] });
+    await db.insert(schema.results).values({ editionId: done.id, entryId: first.id, placement: 1, source: "manual" });
+
+    const past = await getPastEntries();
+    expect(past).toHaveLength(2);
+    expect(past[0]).toMatchObject({
+      id: first.id,
+      title: "Track 1",
+      teamName: "Alpha",
+      editionNumber: 2,
+      editionSlug: done.slug,
+      editionTheme: "Last Train",
+      placement: 1,
+    });
+    expect(past[0].members.map((m) => m.displayName)).toEqual(["Kaede"]);
+    expect(past[1]).toMatchObject({ id: unranked.id, title: "Track 2", placement: null, members: [] });
+    // Excluding the edition filters out all of its entries.
+    expect(await getPastEntries(done.id)).toEqual([]);
   });
 });
 
