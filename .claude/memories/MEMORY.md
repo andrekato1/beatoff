@@ -58,7 +58,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [decision-hand-written-discord-oauth.md](decision-hand-written-discord-oauth.md): Discord sign-in is written by hand, not with Auth.js
 - [decision-voting-not-blind.md](decision-voting-not-blind.md): Voting isn't blind: team names show on the ballot
 - [decision-self-merge-prs.md](decision-self-merge-prs.md): Reviews aren't required; authors may merge their own PRs once CI passes
-- [decision-private-repo-github-free.md](decision-private-repo-github-free.md): The repo is private on GitHub Free, so the rules on main hold by agreement
+- [decision-public-repo.md](decision-public-repo.md): The repo is public, so Vercel Hobby deploys teammates' commits; rules on main aren't enforced yet
 - [decision-openspec-workflow.md](decision-openspec-workflow.md): Every behaviour change goes through OpenSpec; CLI pinned to v2.2.0
 - [decision-memory-in-repo.md](decision-memory-in-repo.md): Claude's memory is one file per entry in .claude/memories, never per-machine
 - [decision-commit-tag-meanings.md](decision-commit-tag-meanings.md): DOCS covers docs and the dev harness; INFRA is only for the infrastructure the app runs on
@@ -73,7 +73,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 
 ## Gotchas
 
-- [gotcha-vercel-hobby-collaborator-deploys.md](gotcha-vercel-hobby-collaborator-deploys.md): Untested: whether Vercel Hobby deploys teammates' commits from our private repo
+- [gotcha-vercel-hobby-collaborator-deploys.md](gotcha-vercel-hobby-collaborator-deploys.md): Vercel Hobby only deploys teammates' commits because the repo is public
 
 ## Known gaps
 

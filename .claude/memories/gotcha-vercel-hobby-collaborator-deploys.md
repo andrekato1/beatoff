@@ -1,15 +1,16 @@
 ---
 type: gotcha
-date: 2026-11-27
+date: 2026-11-28
 author: andrekato1
-summary: "Untested: whether Vercel Hobby deploys teammates' commits from our private repo"
+summary: "Vercel Hobby only deploys teammates' commits because the repo is public"
 ---
 
-Not yet tested: whether Vercel Hobby deploys teammates' commits from our private repo. Vercel's Git docs say the rule that the commit author must own the Hobby account "only applies to" GitHub organizations, and "does not apply to collaborators on personal Git accounts". Our repo is under a personal account. But community threads report teammates' commits being blocked on Hobby with private repos.
+Tested on 2026-11-28: Vercel Hobby refuses to deploy a teammate's commit from our private repo. A teammate pushed a branch, and Vercel emailed the owner "Failed deployment": the teammate "attempted to deploy a commit ... but they're not a member of the team". It offered three ways out: upgrade to Pro, connect their GitHub account (only applies to team members), or make the repo public.
 
-Test it with one teammate's PR once Vercel is connected, then rewrite this file with the answer.
+Vercel's own docs (Deployments → Troubleshoot project collaboration) say the check is on the **commit author**, not who pushes or merges: "the commit author must be the owner of the Hobby team". They also say "Collaboration is free for public repositories". The older reading of the Git docs, that the rule only covers GitHub organizations, turned out wrong in practice.
 
-If teammates' commits are blocked, their branches get no preview. A squash-merged PR keeps its author, so their merged PRs wouldn't reach production either. The options then are:
-- Vercel Pro, at $20/month, which is over budget.
-- The owner merging every PR as the commit author. That's unofficial, and works around a limit Vercel sets on purpose.
-- Another host.
+What followed: the owner made the repo public the same day, and the teammate's branch then deployed. Their PR (#17) was squash-merged that night with the teammate as commit author, and Vercel deployed it to production without complaint, so on a public repo teammates' merges reach production too. See [decision-public-repo.md](decision-public-repo.md). If the repo ever goes private again:
+- Teammates' branches get no preview.
+- Their merged PRs probably don't reach production either. GitHub makes the PR's author the author of the squash commit on `main` (seen on #17), and Vercel checks that author.
+- Deploying a teammate's branch by hand from the dashboard (Deployments → ⋯ → Create Deployment), signed in as the owner, is blocked the same way: "the commit author doesn't have permission to create deployments for this project". Tried on 2026-11-28.
+- The options are: make the repo public (free, and Vercel's own suggestion); Vercel Pro at $20/month, over the budget; the teammate deploying a fork on their own Vercel Hobby account; or another host.
