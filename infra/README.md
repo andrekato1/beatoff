@@ -38,7 +38,7 @@ Do this once, as the repository owner.
    - Turn on **Require status checks to pass** and **Require branches to be up to date before merging**. Add the checks `checks` and `pr-title` (they show up after CI has run once on a PR).
    - Leave the bypass list empty so the rules apply to the owner too.
 
-4. **Merge settings** under Settings → General → Pull Requests: allow **squash merging** only, and set its default commit message to **Pull request title and description**. That way the tagged PR title becomes the commit on `main`. Also turn on **Automatically delete head branches**.
+4. **Merge settings** under Settings → General → Pull Requests: allow **merge commits** only, and set the merge commit message to **Pull request title and description**. That way each merge on `main` is headed by the tagged PR title, and the history shows when each branch was merged. Also turn on **Automatically delete head branches**.
 
 5. **Connect Vercel** (step 5 of Going live). Vercel then deploys `main` to production and posts a preview URL on PRs.
 

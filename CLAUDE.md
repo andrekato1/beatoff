@@ -30,19 +30,20 @@ Changes to how the product behaves are planned and recorded with [OpenSpec](http
 - **Never commit on `main` or push to it.** That includes `git push origin HEAD:main` and force-pushes. The hook `.claude/hooks/guard-main.mjs`, wired up in `.claude/settings.json`, blocks this. If it fires, you're on the wrong branch. Don't work around it.
 - **Work on your own branch:** `<github-username>/<short-topic>`, for example `andrekato1/vote-reminders`. Branch from an up-to-date `origin/main`.
 - **One PR, one subject.** A PR is merged only when its feature is complete, tested and usable. Don't spread one feature across several PRs, and don't mix unrelated work into one. Keep harness changes (`CLAUDE.md`, `.claude/`, `.github/`) in their own PRs, tagged `[DOCS]`.
-- **Don't stack branches.** Branch from `origin/main`, not from someone's unmerged branch. If you must build on an open PR, expect this: once it's squash-merged, merging `main` into your branch conflicts on every file it touched, because `main` holds one squash commit while your branch holds the original commits. To resolve it, check that `git diff <their-branch-tip> origin/main` is empty, meaning nothing changed after the merge. If it is, keep your branch's side of each conflict. If it isn't, resolve by hand. Either way, check afterwards that `git diff origin/main` shows only your own changes. Once their branch is deleted, GitHub points your PR at `main` by itself.
+- **Don't stack branches.** Branch from `origin/main`, not from someone's unmerged branch. If you must build on an open PR, merge `origin/main` into your branch once theirs is merged. Their commits are on `main` by then, so it only conflicts where they changed things after you branched off them. Check afterwards that `git diff origin/main` shows only your own changes. Once their branch is deleted, GitHub points your PR at `main` by itself.
 - **Before pushing more commits to an open PR, check that it's still open.** Use `gh pr view <n> --json state`. If it was merged meanwhile, your new commits won't reach `main` through it. Start a fresh branch from `origin/main`, or keep the branch and merge `main` into it, then open a new PR.
 - **A PR only touches the files its subject needs.** Don't reformat, tidy or refactor anyone else's code on the way past, even if it would be better. Unrelated edits cause conflicts for people working in parallel. If something else needs fixing, say so and give it its own PR.
 - **Delete the branch once its PR is complete.** The user tells you when a PR is merged or closed. Then:
   1. Check that the local branch's last commit is the PR's head (`gh pr view <n> --json headRefOid`), so nothing unmerged is lost.
-  2. Delete it with `git branch -D <branch>`. Squash merges mean git never sees the branch as merged, so `-d` refuses.
+  2. Delete it with `git branch -D <branch>`. Step 1 already checked that nothing would be lost, so the forced delete is safe.
   3. Remove its worktree with `git worktree remove`, if it had one.
   4. Delete it on GitHub if it's still there (`git push origin --delete <branch>`). GitHub usually deletes it on merge.
   5. Run `git fetch --prune`. Stale branches are clutter, and a local branch whose remote is gone goes stale without warning.
 - **Before opening a PR**, merge `origin/main` into the branch and run the same checks CI runs:
   - in `web/`: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:coverage` and `npm run build`;
   - from the root: `openspec validate --all --strict` and `node --test ".github/scripts/*.test.mjs" ".claude/hooks/*.test.mjs"`.
-- **PR titles** use the same `[TAG] Summary` format as commits, because PRs are squash-merged and the title becomes the commit on `main`. CI checks it.
+- **PRs land as merge commits, not squashes,** so `main`'s history shows when each branch was merged. The repo allows only merge commits (see `.claude/memories/decision-merge-commits.md`). Your branch's commits land on `main` too, so give each one a tagged message (see Git below).
+- **PR titles** use the same `[TAG] Summary` format as commits, because the PR title becomes the merge commit's message on `main`. CI checks it.
 - **PR descriptions** follow [.github/pull_request_template.md](.github/pull_request_template.md), with three sections:
   - **Intention:** what the PR sets out to do and why.
   - **What changes:** the main changes, including any setting changed outside the repo (Vercel, Neon, Discord, GitHub).
