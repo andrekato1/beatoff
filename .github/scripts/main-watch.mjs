@@ -75,7 +75,7 @@ export function issueFor(event, problems, runUrl) {
   };
 }
 
-// GitHub can take a few seconds to link a squash-merge commit to its pull request, so try a few times.
+// GitHub can take a few seconds to link a merged commit to its pull request, so try a few times.
 async function mergedPullRequest(sha, api, sleep) {
   for (let attempt = 1; ; attempt++) {
     const pulls = await api(`commits/${sha}/pulls`);

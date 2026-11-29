@@ -22,8 +22,8 @@
         "blockDeletion": true
       }
     },
-    "mergeMethods": ["squash"],
-    "squashCommitMessage": "pull request title and description",
+    "mergeMethods": ["merge"],
+    "mergeCommitMessage": "pull request title and description",
     "deleteBranchOnMerge": true,
     "wiki": false,
     "collaborators": []
