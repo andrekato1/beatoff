@@ -97,3 +97,4 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [mistake-removed-feature-docs.md](mistake-removed-feature-docs.md): Removed docs/ and its feature pages without asking, when OpenSpec came in
 - [mistake-commit-without-branch-check.md](mistake-commit-without-branch-check.md): Tried to commit without checking the branch; the checkout had been switched to main
 - [mistake-pr-before-all-checks.md](mistake-pr-before-all-checks.md): Opened a PR before running openspec validate and the harness tests, and wrote "see CI" instead
+- [mistake-assumed-squash-merge.md](mistake-assumed-squash-merge.md): Wrote that a PR was squash-merged without checking; the repo only allows merge commits
