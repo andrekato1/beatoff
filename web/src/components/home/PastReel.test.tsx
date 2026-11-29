@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReelEntry } from "@/lib/data";
 import {
   findNearestSlide,
+  isFeedSnapped,
   parseYouTubeMuteMessage,
   PastReel,
   REEL_BATCH_SIZE,
@@ -176,13 +177,26 @@ describe("parseYouTubeMuteMessage", () => {
   });
 });
 
+describe("isFeedSnapped", () => {
+  it("returns true only when the feed sits flush within tolerance", () => {
+    expect(isFeedSnapped(0)).toBe(true);
+    expect(isFeedSnapped(8)).toBe(true);
+    expect(isFeedSnapped(-8)).toBe(true);
+    expect(isFeedSnapped(9)).toBe(false);
+    expect(isFeedSnapped(-9)).toBe(false);
+    expect(isFeedSnapped(250)).toBe(false);
+  });
+});
+
 describe("shouldSnapFeedIntoView", () => {
-  it("snaps when approaching from above or climbing back up from the footer, and never when leaving upward", () => {
-    expect(shouldSnapFeedIntoView(300, 800, 1)).toBe(true);
-    expect(shouldSnapFeedIntoView(700, 800, 1)).toBe(false);
+  it("snaps only once at least 70% of the feed is in view from above or the footer, and never when leaving upward", () => {
+    expect(shouldSnapFeedIntoView(200, 800, 1)).toBe(true); // 75% visible
+    expect(shouldSnapFeedIntoView(240, 800, 1)).toBe(true); // exactly 70% visible
+    expect(shouldSnapFeedIntoView(300, 800, 1)).toBe(false); // 62.5% visible -> too early
     expect(shouldSnapFeedIntoView(0, 800, 1)).toBe(false);
     // Climbing up from the footer (feed top sits slightly above viewport top): snaps back flush.
     expect(shouldSnapFeedIntoView(-70, 800, -1)).toBe(true);
+    expect(shouldSnapFeedIntoView(-300, 800, -1)).toBe(false);
     // Leaving upward once flush (topOffset >= -4): does not yank back.
     expect(shouldSnapFeedIntoView(0, 800, -1)).toBe(false);
     expect(shouldSnapFeedIntoView(40, 800, -1)).toBe(false);
@@ -304,7 +318,7 @@ describe("PastReel", () => {
     render(<PastReel initialEntries={[makeReelEntry(1), makeReelEntry(2)]} />);
     const section = screen.getByRole("region", { name: "Past entries video feed" });
     Object.defineProperty(section, "clientHeight", { value: 800, configurable: true });
-    let currentTop = 300;
+    let currentTop = 200; // 75% of 800px feed in view
     section.getBoundingClientRect = () => ({ top: currentTop }) as DOMRect;
     Object.defineProperty(window, "innerWidth", { value: 1280, configurable: true });
 
@@ -341,11 +355,31 @@ describe("PastReel", () => {
     expect(mocks.rootScrollTo.mock.calls[1][1]).toMatchObject({ offset: -56, lock: true });
   });
 
-  it("steps one slide per wheel gesture, passes upward scroll at slide 0, and blocks downward overscroll at the end", () => {
+  it("locks inner scroll until snapped, steps one slide per wheel gesture, passes upward scroll at slide 0, and blocks downward overscroll at the end", () => {
     vi.useFakeTimers();
+    Object.defineProperty(window, "innerWidth", { value: 1280, configurable: true });
     render(<PastReel initialEntries={[makeReelEntry(1), makeReelEntry(2)]} />);
+    const section = screen.getByRole("region", { name: "Past entries video feed" });
     const wrapper = screen.getByRole("group", { name: "Past Beatoff videos" });
     layoutSlides(wrapper, 700);
+
+    // Before the feed is snapped flush, wheel gestures pass through to the outer page and native inner scroll is locked.
+    let sectionTop = 320;
+    section.getBoundingClientRect = () => ({ top: sectionTop }) as DOMRect;
+    expect(wrapper.className).toContain("overflow-y-hidden");
+
+    const beforeSnapDown = new WheelEvent("wheel", { deltaY: 60, cancelable: true });
+    wrapper.dispatchEvent(beforeSnapDown);
+    expect(beforeSnapDown.defaultPrevented).toBe(false);
+    expect(mocks.scrollTo).not.toHaveBeenCalled();
+
+    // Once snapped flush, inner overflow unlocks and discrete wheel stepping takes over.
+    sectionTop = 0;
+    act(() => {
+      mocks.rootScrollCallback?.({ scrollTo: mocks.rootScrollTo, direction: 1, isScrolling: false });
+    });
+    expect(wrapper.className).toContain("overflow-y-auto");
+    expect(wrapper.className).not.toContain("overscroll-y-contain");
 
     // Tiny noise delta is ignored.
     const tiny = new WheelEvent("wheel", { deltaY: 2, cancelable: true });
@@ -359,10 +393,13 @@ describe("PastReel", () => {
 
     // Downward wheel steps cleanly to slide 1; a second wheel within cooldown is swallowed without skipping.
     const down1 = new WheelEvent("wheel", { deltaY: 40, cancelable: true });
-    wrapper.dispatchEvent(down1);
+    act(() => {
+      wrapper.dispatchEvent(down1);
+    });
     expect(down1.defaultPrevented).toBe(true);
     expect(mocks.scrollTo).toHaveBeenCalledTimes(1);
     expect(mocks.scrollTo).toHaveBeenLastCalledWith(700, expect.objectContaining({ lock: true }));
+    expect(wrapper.className).toContain("overscroll-y-contain");
 
     const burst = new WheelEvent("wheel", { deltaY: 40, cancelable: true });
     wrapper.dispatchEvent(burst);

@@ -23,18 +23,29 @@ const REEL_HEIGHT = "h-[calc(100svh-3.5rem)] lg:h-svh";
 const YOUTUBE_ORIGIN = "https://www.youtube-nocookie.com";
 const WHEEL_COOLDOWN_MS = 550;
 const OUTER_SNAP_COOLDOWN_MS = 650;
+const SNAPPED_TOLERANCE_PX = 8;
 const SLIDE_DURATION_S = 0.55;
 const EASE_OUT_CUBIC = (t: number) => 1 - (1 - t) ** 3;
 
+function getFeedHeaderOffset(): number {
+  return window.innerWidth < 1024 ? 56 : 0;
+}
+
+/** Whether the feed sits flush against the viewport top (within a small rounding tolerance). */
+export function isFeedSnapped(topOffset: number): boolean {
+  return Math.abs(topOffset) <= SNAPPED_TOLERANCE_PX;
+}
+
 /**
  * Whether the outer page should snap flush onto the archive feed:
- * - scrolling down into it from above (at least 20% visible, not yet flush), or
- * - scrolling up into it from below (e.g. from the website footer, where the feed top sits above the flush line).
+ * - scrolling down into it from above (at least 70% visible, not yet flush), or
+ * - scrolling up into it from below (e.g. from the website footer, at least 70% visible).
  */
 export function shouldSnapFeedIntoView(topOffset: number, height: number, direction: number): boolean {
   if (height <= 0 || direction === 0) return false;
-  if (direction > 0) return topOffset > 4 && topOffset < height * 0.8;
-  return topOffset < -4 && topOffset > -height;
+  const maxOffset = height * 0.3;
+  if (direction > 0) return topOffset > 4 && topOffset <= maxOffset;
+  return topOffset < -4 && topOffset >= -maxOffset;
 }
 
 /** Finds the index of the slide whose vertical center is nearest to the scroll viewport center. */
@@ -90,6 +101,7 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
   const [visibleCount, setVisibleCount] = useState(() => Math.min(REEL_BATCH_SIZE, initialEntries.length));
   const [active, setActive] = useState(0);
   const [inView, setInView] = useState(false);
+  const [snapped, setSnapped] = useState(false);
   const [muted, setMuted] = useState(true);
   const [mountMuted, setMountMuted] = useState(true);
   const [announcement, setAnnouncement] = useState("");
@@ -222,14 +234,15 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
-  // Track full focus (>= 75% visible) to control muted autoplay.
+  // Track full focus (>= 75% visible) to control muted autoplay, and initial snap alignment.
   useEffect(() => {
     const el = sectionRef.current!;
     const io = new IntersectionObserver(
       ([entry]) => {
         setInView(entry.intersectionRatio >= 0.75);
+        setSnapped(isFeedSnapped(entry.boundingClientRect.top - getFeedHeaderOffset()));
       },
-      { threshold: [0, 0.75] },
+      { threshold: [0, 0.75, 1] },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -237,14 +250,16 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
 
   // Snap the outer page flush onto the feed whether approaching from above or climbing back up from the footer.
   useLenis((lenis) => {
+    const el = sectionRef.current!;
+    const headerOffset = getFeedHeaderOffset();
+    const topOffset = el.getBoundingClientRect().top - headerOffset;
+    setSnapped(isFeedSnapped(topOffset));
     if (lenis.isScrolling === false) return;
     const now = Date.now();
     if (now < outerSnapUntilRef.current) return;
-    const el = sectionRef.current!;
-    const headerOffset = window.innerWidth < 1024 ? 56 : 0;
-    const topOffset = el.getBoundingClientRect().top - headerOffset;
     if (!shouldSnapFeedIntoView(topOffset, el.clientHeight, lenis.direction)) return;
     outerSnapUntilRef.current = now + OUTER_SNAP_COOLDOWN_MS;
+    wheelLockUntilRef.current = now + OUTER_SNAP_COOLDOWN_MS;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     lenis.scrollTo(el, {
       offset: 0 - headerOffset,
@@ -287,6 +302,9 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
 
     const onWheel = (event: WheelEvent) => {
       if (Math.abs(event.deltaY) < 4) return;
+      // Only capture inner feed scrolling once the feed is snapped flush in the viewport.
+      const topOffset = sectionRef.current!.getBoundingClientRect().top - getFeedHeaderOffset();
+      if (!isFeedSnapped(topOffset)) return;
       const dir = event.deltaY > 0 ? 1 : -1;
       // Scrolling up from the very first video lets the outer page scroll back up smoothly.
       if (dir < 0 && activeRef.current === 0) return;
@@ -415,7 +433,8 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
           aria-label="Past Beatoff videos"
           className={cn(
             REEL_HEIGHT,
-            "no-scrollbar touch-manipulation overflow-y-auto overscroll-y-contain motion-reduce:snap-y motion-reduce:snap-mandatory [@media(pointer:coarse)]:snap-y [@media(pointer:coarse)]:snap-mandatory",
+            "no-scrollbar touch-manipulation motion-reduce:snap-y motion-reduce:snap-mandatory [@media(pointer:coarse)]:snap-y [@media(pointer:coarse)]:snap-mandatory",
+            snapped ? (atStart ? "overflow-y-auto" : "overflow-y-auto overscroll-y-contain") : "overflow-y-hidden",
           )}
         >
           <div ref={contentRef} className="relative flex flex-col">
