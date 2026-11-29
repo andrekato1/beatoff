@@ -20,7 +20,7 @@ You need [Node.js 24](https://nodejs.org/) and git. On Windows, install [Git for
 
 We build with [Claude Code](https://claude.com/claude-code), in the terminal, the desktop app or your editor. Install it and sign in. It reads the rules in `CLAUDE.md` and loads the hooks and `/opsx:*` commands from `.claude/` automatically when you start it in the repo folder.
 
-The repository is private. Ask the owner to add your GitHub account as a collaborator, accept the invite, then clone it:
+The repository is public. To push branches, ask the owner to add your GitHub account as a collaborator, accept the invite, then clone it:
 
 ```powershell
 git clone https://github.com/andrekato1/beatoff.git
@@ -50,7 +50,7 @@ Then follow [web/README.md → Run it locally](web/README.md#run-it-locally). Yo
 
 ## How we work
 
-- `main` is production. Nobody pushes to it directly, Claude included. Changes go in through pull requests that pass CI. Asking a friend to review is welcome but not required, and you can merge your own PR once CI is green. GitHub doesn't enforce this on our free private repo, so it's on all of us. A workflow opens an issue if a push to `main` skips the rules.
+- `main` is production. Nobody pushes to it directly, Claude included. Changes go in through pull requests that pass CI. Asking a friend to review is welcome but not required, and you can merge your own PR once CI is green. GitHub doesn't enforce this yet, so it's on all of us. A workflow opens an issue if a push to `main` skips the rules.
 - Work on your own branch, named `<github-username>/<topic>`.
 - Every change to how the site behaves goes through OpenSpec, one change per PR. Ask Claude to `/opsx:propose` it, review the plan, then `/opsx:apply`, and `/opsx:archive` before merging.
 - Commit messages and PR titles start with a tag, like `[FIX] Summary` (see `.github/commit-tags.txt`).

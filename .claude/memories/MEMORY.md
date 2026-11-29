@@ -60,6 +60,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [decision-self-merge-prs.md](decision-self-merge-prs.md): Reviews aren't required; authors may merge their own PRs once CI passes
 - [decision-merge-commits.md](decision-merge-commits.md): PRs land as merge commits, not squashes, so main's history shows when each branch merged
 - [decision-private-repo-github-free.md](decision-private-repo-github-free.md): The repo is private on GitHub Free, so the rules on main hold by agreement
+- [decision-public-repo.md](decision-public-repo.md): The repo is public, so Vercel Hobby deploys teammates' commits; rules on main aren't enforced yet
 - [decision-openspec-workflow.md](decision-openspec-workflow.md): Every behaviour change goes through OpenSpec; CLI pinned to v2.2.0
 - [decision-memory-in-repo.md](decision-memory-in-repo.md): Claude's memory is one file per entry in .claude/memories, never per-machine
 - [decision-commit-tag-meanings.md](decision-commit-tag-meanings.md): DOCS covers docs and the dev harness; INFRA is only for the infrastructure the app runs on
@@ -74,7 +75,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 
 ## Gotchas
 
-- [gotcha-vercel-hobby-collaborator-deploys.md](gotcha-vercel-hobby-collaborator-deploys.md): Untested: whether Vercel Hobby deploys teammates' commits from our private repo
+- [gotcha-vercel-hobby-collaborator-deploys.md](gotcha-vercel-hobby-collaborator-deploys.md): Vercel Hobby only deploys teammates' commits because the repo is public
 
 ## Known gaps
 
@@ -98,3 +99,4 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [mistake-removed-feature-docs.md](mistake-removed-feature-docs.md): Removed docs/ and its feature pages without asking, when OpenSpec came in
 - [mistake-commit-without-branch-check.md](mistake-commit-without-branch-check.md): Tried to commit without checking the branch; the checkout had been switched to main
 - [mistake-pr-before-all-checks.md](mistake-pr-before-all-checks.md): Opened a PR before running openspec validate and the harness tests, and wrote "see CI" instead
+- [mistake-assumed-squash-merge.md](mistake-assumed-squash-merge.md): Wrote that a PR was squash-merged without checking; the repo only allows merge commits

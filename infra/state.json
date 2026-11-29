@@ -1,19 +1,19 @@
 {
   "$comment": "What is set up outside this repo, and how. Update it in the same PR as any change to these services. Record names, IDs, regions and which variables exist. NEVER put secret values here: this file is committed.",
-  "lastUpdated": "2026-11-27",
+  "lastUpdated": "2026-11-28",
   "updatedBy": "andrekato1",
   "github": {
     "status": "live",
     "repository": "andrekato1/beatoff",
     "owner": "personal account (not an organization)",
-    "visibility": "private",
+    "visibility": "public (since 2026-11-28, so Vercel Hobby deploys teammates' commits)",
     "plan": "free",
     "actionsMinutesPerMonth": 2000,
     "defaultBranch": "main",
-    "mainProtection": "Not enforced by GitHub: rulesets on private repos need GitHub Pro. Backstops: the Claude hook, CI, and the main-watch workflow, which opens an issue for any push to main that skipped the rules.",
+    "mainProtection": "Not enforced by GitHub yet: the repo is public, so GitHub Free can enforce the ruleset below, but it isn't set up. Backstops: the Claude hook, CI, and the main-watch workflow, which opens an issue for any push to main that skipped the rules.",
     "rulesets": {
       "main": {
-        "status": "not set up: needs GitHub Pro or a public repo. These are the settings to use if that changes.",
+        "status": "not set up yet. Possible since the repo went public. These are the settings to use.",
         "requirePullRequest": true,
         "requiredApprovals": 0,
         "requiredStatusChecks": ["checks", "pr-title"],
@@ -37,7 +37,7 @@
     "productionBranch": "main",
     "previewDeployments": "every pull request. Previews use the Neon branch preview, which each preview build resets to the sample data; they have no sign-in yet. See web/README.md → Previews.",
     "buildCommand": "npm run build:vercel (set in web/vercel.json): resets the preview database on preview builds only, then runs next build",
-    "collaboratorDeploys": "untested: Vercel's docs say Hobby's owner-only rule doesn't apply to collaborators on a personal account's private repo, but community threads report blocks. See .claude/memories/gotcha-vercel-hobby-collaborator-deploys.md.",
+    "collaboratorDeploys": "work since the repo went public on 2026-11-28: previews of teammates' branches, and production for their merged PRs (first seen with #17). While it was private, Vercel blocked a teammate's branch, even when the owner deployed it from the dashboard. See .claude/memories/gotcha-vercel-hobby-collaborator-deploys.md.",
     "domains": ["beatoff-ten.vercel.app"],
     "environmentVariables": {
       "DATABASE_URL": { "production": true, "preview": true, "note": "Two entries, both marked Sensitive: Production has the pooled string of Neon branch production, Preview the pooled string of Neon branch preview" },

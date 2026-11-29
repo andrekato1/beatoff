@@ -14,7 +14,7 @@ The steps for Discord, Neon and Vercel are in [web/README.md → Going live](../
 
 Do this once, as the repository owner.
 
-1. **Create the repository** on GitHub, **private**, under the owner's personal account (Vercel Hobby can't deploy private repos owned by an organization). Don't add a README or .gitignore. Then push this repo to it:
+1. **Create the repository** on GitHub, **public**, under the owner's personal account. Vercel Hobby only deploys a private repo's commits when the owner wrote them, so teammates' branches would get no previews. Don't add a README or .gitignore. Then push this repo to it:
 
    ```powershell
    git remote add origin https://github.com/<owner>/<repo>.git
@@ -26,7 +26,7 @@ Do this once, as the repository owner.
 
 2. **Add collaborators** under Settings → Collaborators. Give your friends the **Write** role. Only the owner should have Admin.
 
-3. **Rules on `main`.** The repo is private on GitHub Free, and GitHub only enforces rulesets on private repos from GitHub Pro up. So on our plan, nothing on GitHub's side stops a direct push, a force-push or merging a PR with failing checks. The rules hold by agreement, with three backstops:
+3. **Rules on `main`.** The repo went public on 2026-11-28, so GitHub Free can now enforce the ruleset below, but it isn't set up yet. Until it is, nothing on GitHub's side stops a direct push, a force-push or merging a PR with failing checks. The rules hold by agreement, with three backstops:
    - The Claude hook (`.claude/hooks/guard-main.mjs`) stops Claude from committing on `main` or pushing to it.
    - CI marks a PR with a red cross when `checks` or `pr-title` fail.
    - The **main watch** workflow (`.github/workflows/main-watch.yml`) runs after every push to `main`. If the push was a force-push, didn't come from a merged PR, or merged a PR with failing checks, it opens an issue and fails. It doesn't check approvals, because authors may merge their own PRs. It needs no setup.
