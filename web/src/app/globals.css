@@ -402,7 +402,7 @@ img {
 .thumb {
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: 6px;
+  border-radius: 0;
   overflow: hidden;
   background: var(--haze);
 }
@@ -509,11 +509,9 @@ img {
   isolation: isolate;
   margin-top: clamp(40px, 6vw, 72px);
   padding: clamp(40px, 7vw, 88px) var(--gutter) clamp(48px, 7vw, 80px);
-  border-radius: 14px;
-  background:
-    radial-gradient(ellipse 60% 50% at 50% 18%, rgba(255, 177, 59, 0.16), transparent 70%),
-    linear-gradient(180deg, #22162f, #170f20 85%);
-  border: 1px solid var(--rig);
+  border-radius: 0;
+  background: radial-gradient(ellipse 65% 45% at 50% 0%, rgba(196, 90, 255, 0.2), transparent 72%), var(--backstage);
+  border: 1px solid var(--spot);
   text-align: center;
   overflow: hidden;
 }
@@ -530,7 +528,7 @@ img {
   transform: translateX(-50%);
   border-left: 260px solid transparent;
   border-right: 260px solid transparent;
-  border-top: 420px solid rgba(255, 196, 110, 0.07);
+  border-top: 420px solid rgba(196, 90, 255, 0.08);
   filter: blur(18px);
 }
 
@@ -559,12 +557,12 @@ img {
 .headliner .act-team {
   display: block;
   font-family: var(--display);
-  font-weight: 900;
+  font-weight: 400;
   font-size: clamp(3.5rem, 11vw, 8.5rem);
   line-height: 0.88;
   text-transform: uppercase;
   color: var(--tungsten);
-  text-shadow: 0 0 40px rgba(255, 177, 59, 0.35);
+  text-shadow: 0 0 40px rgba(196, 90, 255, 0.35);
 }
 
 .headliner .act-track {
@@ -900,6 +898,10 @@ img {
   border-color: var(--house);
   color: var(--house);
 }
+.avatar-guest img {
+  opacity: 0.72;
+  filter: grayscale(0.7);
+}
 
 .avatars {
   display: inline-flex;
@@ -915,7 +917,7 @@ img {
 }
 .headliner .avatar {
   --size: 48px;
-  --avatar-ring: #22162f;
+  --avatar-ring: var(--backstage);
 }
 
 .support .avatars {
@@ -924,7 +926,7 @@ img {
 }
 .support .avatar {
   --size: 34px;
-  --avatar-ring: #1d1329;
+  --avatar-ring: var(--backstage);
 }
 
 .sr-entry {

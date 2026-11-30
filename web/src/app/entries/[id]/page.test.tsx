@@ -126,6 +126,9 @@ describe("EntryPage", () => {
 
     const { body, getByRole } = await entryPage(e.id);
     expect(body.querySelector(".tag-ok")!.textContent).toBe("2nd place");
+    expect(getByRole("link", { name: "Edition results" }).getAttribute("href")).toBe(
+      `/editions/${edition.slug}/results`,
+    );
     expect(getByRole("heading", { name: "Scores" })).toBeTruthy();
     expect([...body.querySelectorAll("tbody tr")].map((tr) => tr.textContent)).toEqual([
       "Mix4.00",

@@ -69,16 +69,25 @@ describe("SubmitPage", () => {
     expect(text).not.toContain("Playing on another team too?");
   });
 
-  it("says when submissions aren't open yet, or are over", async () => {
+  it("says when submissions aren't open yet, or are over, with helpful links", async () => {
     await signIn(await makeUser());
-    const soon = await makeEdition("announced", { submissionsOpenAt: new Date("2099-01-01T09:00:00Z") });
+    const soon = await makeEdition("announced", { number: 8, submissionsOpenAt: new Date("2099-01-01T09:00:00Z") });
     const a = await submitPage(soon.slug);
-    expect(a.body.querySelector(".page-lede")!.textContent).toBe(`Theme: ${soon.theme}. Submissions are closed.`);
+    expect(a.body.querySelector(".page-lede")!.textContent).toBe(`Theme: ${soon.theme}.`);
     expect(a.text).toContain("Submissions aren’t open.They open on 1 January, 09:00 UTC.");
+    expect(a.getByRole("link", { name: "Back to Beatoff #8" }).getAttribute("href")).toBe(`/editions/${soon.slug}`);
     expect(a.queryByRole("button")).toBeNull();
 
-    const past = await makeEdition("review");
-    expect((await submitPage(past.slug)).text).toContain("This edition is past the submission window.");
+    const voting = await makeEdition("voting");
+    const v = await submitPage(voting.slug);
+    expect(v.text).toContain("This edition is past the submission window.");
+    expect(v.getByRole("link", { name: "Vote now →" }).getAttribute("href")).toBe(`/editions/${voting.slug}/vote`);
+
+    const results = await makeEdition("results");
+    const r = await submitPage(results.slug);
+    expect(r.getByRole("link", { name: "See the results →" }).getAttribute("href")).toBe(
+      `/editions/${results.slug}/results`,
+    );
   });
 
   it("lets the captain manage the team and details", async () => {

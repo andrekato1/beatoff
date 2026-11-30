@@ -48,6 +48,14 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
         <Link href={`/editions/${edition.slug}`}>Beatoff #{edition.number}</Link>
         {result && <span className="tag tag-ok">{ordinal(result.placement)} place</span>}
         {entry.status !== "active" && <span className="tag tag-warn">{entry.status}</span>}
+        {showResults && (
+          <Link
+            href={`/editions/${edition.slug}/results`}
+            className="text-foreground underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:text-pop"
+          >
+            Edition results
+          </Link>
+        )}
       </p>
       <h1 className="page-title">{entry.title}</h1>
       <p className="page-lede">by {entry.teamName}</p>
@@ -55,9 +63,15 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
       <div className="sr-body" style={{ paddingLeft: 0, marginTop: 32 }}>
         <div>
           <Video id={entry.youtubeId} title={entry.title} embeddable={entry.embeddable} />
-          <p className="small muted" style={{ marginTop: 10 }}>
-            <a href={watchUrl(entry.youtubeId)} target="_blank" rel="noreferrer">
+          <p className="mt-3">
+            <a
+              href={watchUrl(entry.youtubeId)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-foreground uppercase underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:text-pop"
+            >
               Watch on YouTube{entry.ytChannel ? ` (${entry.ytChannel})` : ""}
+              <span aria-hidden="true">↗</span>
             </a>
           </p>
         </div>

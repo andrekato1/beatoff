@@ -209,11 +209,7 @@ export function ResultsView({
                 const highlightBeyondOverall = r.placement > 1 && entryStandouts.length > 0;
                 const entryTipId = `standout-entry-${r.id}`;
                 return (
-                  <details
-                    key={r.id}
-                    className={`score-row${r.placement <= 3 ? " podium" : ""}`}
-                    open={r.placement === 1}
-                  >
+                  <details key={r.id} className={`score-row${r.placement <= 3 ? " podium" : ""}`}>
                     <summary style={{ gridTemplateColumns: cols }}>
                       <span className="sr-place">{r.placement}</span>
                       <span className="sr-entry">

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/NavLink";
 import { requireOrganizer } from "@/lib/auth";
 
 export const metadata = { title: { default: "Organize", template: "%s · Organize · Beatoff" } };
@@ -8,10 +8,12 @@ export default async function OrganizeLayout({ children }: { children: React.Rea
   return (
     <div className="page wrap">
       <nav className="org-nav" aria-label="Organizer" style={{ marginTop: 0, marginBottom: 28 }}>
-        <Link href="/organize">Editions</Link>
-        <Link href="/organize/people">People</Link>
-        {user.siteRole === "owner" && <Link href="/organize/team">Organizers</Link>}
-        <Link href="/organize/audit">Audit log</Link>
+        <NavLink href="/organize" exact alsoMatchPrefix="/organize/editions">
+          Editions
+        </NavLink>
+        <NavLink href="/organize/people">People</NavLink>
+        {user.siteRole === "owner" && <NavLink href="/organize/team">Organizers</NavLink>}
+        <NavLink href="/organize/audit">Audit log</NavLink>
       </nav>
       {children}
     </div>

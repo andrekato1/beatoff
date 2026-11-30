@@ -47,10 +47,12 @@ export default async function SubmitPage({
       </p>
       <h1 className="page-title">{selected ? "Your entry" : "Submit your entry"}</h1>
       <p className="page-lede">
-        Theme: {edition.theme}.{" "}
+        Theme: {edition.theme}.
         {open
-          ? `Submissions close on ${formatDate(edition.submissionsCloseAt, true)}. You can edit everything until then.`
-          : "Submissions are closed."}
+          ? ` Submissions close on ${formatDate(edition.submissionsCloseAt, true)}. You can edit everything until then.`
+          : selected
+            ? " Submissions are closed."
+            : ""}
       </p>
 
       <div style={{ marginTop: 28 }}>
@@ -58,12 +60,29 @@ export default async function SubmitPage({
       </div>
 
       {!open && !selected && (
-        <p className="empty">
+        <div className="empty">
           <b>Submissions aren’t open.</b>
-          {edition.phase === "announced"
-            ? `They open on ${formatDate(edition.submissionsOpenAt, true)}.`
-            : "This edition is past the submission window."}
-        </p>
+          <p className="m-0">
+            {edition.phase === "announced"
+              ? `They open on ${formatDate(edition.submissionsOpenAt, true)}.`
+              : "This edition is past the submission window."}
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            {edition.phase === "voting" && (
+              <Link className="btn btn-primary btn-small" href={`/editions/${slug}/vote`}>
+                Vote now →
+              </Link>
+            )}
+            {edition.phase === "results" && (
+              <Link className="btn btn-primary btn-small" href={`/editions/${slug}/results`}>
+                See the results →
+              </Link>
+            )}
+            <Link className="btn btn-small" href={`/editions/${slug}`}>
+              Back to Beatoff #{edition.number}
+            </Link>
+          </div>
+        </div>
       )}
 
       {mine.length > 1 && (
