@@ -43,7 +43,7 @@ function goodRoutes(overrides = {}) {
   };
 }
 
-test("a green, squash-merged PR has no problems, and approvals aren't checked by default", async () => {
+test("a green, merged PR has no problems, and approvals aren't checked by default", async () => {
   const { api, calls } = fakeApi(goodRoutes({ "pulls/12/reviews?per_page=100": [] }));
   assert.deepEqual(await findProblems(push(), api, { sleep: noSleep }), []);
   assert.ok(!calls.some((path) => path.startsWith("pulls/")));
