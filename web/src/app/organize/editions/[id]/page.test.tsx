@@ -34,6 +34,10 @@ describe("EditionAdminPage", () => {
       theme: "Rain",
       description: "Brief",
       rules: "Rules",
+      posterUrl: "/posters/beatoff-7.jpg",
+      posterTitle: "After Hours",
+      posterArtist: "@kienleese",
+      posterArtistUrl: "https://instagram.com/kienleese",
       exemptRoles: [],
     });
     const { getByRole, queryByRole, body, text } = await adminPage(e.id, { ok: "Edition saved." });
@@ -48,6 +52,14 @@ describe("EditionAdminPage", () => {
     expect((getByRole("textbox", { name: "Theme" }) as HTMLInputElement).value).toBe("Rain");
     expect((getByRole("textbox", { name: "Brief" }) as HTMLTextAreaElement).value).toBe("Brief");
     expect((getByRole("textbox", { name: "Rules" }) as HTMLTextAreaElement).value).toBe("Rules");
+    expect((getByRole("textbox", { name: "Poster artwork URL" }) as HTMLInputElement).value).toBe(
+      "/posters/beatoff-7.jpg",
+    );
+    expect((getByRole("textbox", { name: "Poster title" }) as HTMLInputElement).value).toBe("After Hours");
+    expect((getByRole("textbox", { name: "Artist credit" }) as HTMLInputElement).value).toBe("@kienleese");
+    expect((getByRole("textbox", { name: "Artist link" }) as HTMLInputElement).value).toBe(
+      "https://instagram.com/kienleese",
+    );
     expect(getByRole("group", { name: "Schedule (all times UTC)" })).toBeTruthy();
     expect((body.querySelector("#announcedAt") as HTMLInputElement).value).toBe("");
     expect([...body.querySelectorAll<HTMLInputElement>('input[name="exemptRoles"]')].filter((i) => i.checked)).toEqual(

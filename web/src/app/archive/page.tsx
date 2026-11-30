@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { getArchive } from "@/lib/data";
+import { PosterGallery } from "@/components/PosterGallery";
+import { getArchive, getEditionPosters } from "@/lib/data";
 import { formatMonthYear } from "@/lib/format";
 import { thumbnailUrl } from "@/lib/youtube";
 
 export const metadata = { title: "Archive" };
 
 export default async function ArchivePage() {
-  const archive = await getArchive();
+  const [archive, posters] = await Promise.all([getArchive(), getEditionPosters()]);
   return (
     <main className="page wrap">
       <h1 className="page-title">Every Beatoff</h1>
@@ -21,25 +22,40 @@ export default async function ArchivePage() {
           <ul className="editions">
             {archive.map(({ edition, winners, entryCount }) => (
               <li key={edition.id}>
-                <Link className="edition-row" href={`/editions/${edition.slug}/results`}>
-                  <div className="thumb">
-                    {winners[0] && (
+                <Link
+                  className="edition-row group md:grid-cols-[260px_minmax(0,1fr)_auto]!"
+                  href={`/editions/${edition.slug}/results`}
+                >
+                  <div className="thumb rounded-none! border border-foreground/40">
+                    {edition.posterUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={thumbnailUrl(winners[0].youtubeId)}
-                        alt=""
+                        src={edition.posterUrl}
+                        alt={`Beatoff #${edition.number}: ${edition.theme} poster`}
                         loading="lazy"
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          zIndex: 1,
-                        }}
+                        className="absolute inset-0 z-10 size-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
+                    ) : (
+                      <>
+                        {winners[0] && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={thumbnailUrl(winners[0].youtubeId)}
+                            alt=""
+                            loading="lazy"
+                            style={{
+                              position: "absolute",
+                              inset: 0,
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "cover",
+                              zIndex: 1,
+                            }}
+                          />
+                        )}
+                        <span className="thumb-play" />
+                      </>
                     )}
-                    <span className="thumb-play" />
                   </div>
                   <div>
                     <p className="edition-meta">
@@ -65,6 +81,17 @@ export default async function ArchivePage() {
           </ul>
         )}
       </section>
+
+      {posters.length > 0 && (
+        <section className="section pb-16" aria-labelledby="posters-title">
+          <div className="section-head">
+            <h2 className="section-title" id="posters-title">
+              Posters
+            </h2>
+          </div>
+          <PosterGallery posters={posters} />
+        </section>
+      )}
     </main>
   );
 }

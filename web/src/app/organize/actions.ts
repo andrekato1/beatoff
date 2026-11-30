@@ -10,6 +10,7 @@ import { requireOrganizer, requireOwner } from "@/lib/auth";
 import { getEditionById } from "@/lib/data";
 import { fromInputUtc } from "@/lib/format";
 import { type Deadlines, phaseAtLeast, readDeadlines, validateDates } from "@/lib/phase";
+import { parseHttpsUrl, parsePosterUrl } from "@/lib/poster";
 import { MEMBER_ROLES } from "@/lib/roles";
 import { tallyEdition } from "@/lib/tally";
 import { fetchVideoInfo, parseYouTubeId } from "@/lib/youtube";
@@ -70,6 +71,14 @@ export async function updateEdition(editionId: string, fd: FormData) {
 
   const theme = String(fd.get("theme") ?? "").trim();
   if (!theme) go(editionPage(editionId, "settings"), "error", "The theme can't be empty.");
+  const poster = parsePosterUrl(String(fd.get("posterUrl") ?? ""));
+  if (!poster.ok) go(editionPage(editionId, "settings"), "error", poster.error);
+  const posterUrl = (poster as { ok: true; value: string | null }).value;
+  const artistLink = parseHttpsUrl(String(fd.get("posterArtistUrl") ?? ""));
+  if (!artistLink.ok) go(editionPage(editionId, "settings"), "error", artistLink.error);
+  const posterArtistUrl = (artistLink as { ok: true; value: string | null }).value;
+  const posterTitle = String(fd.get("posterTitle") ?? "").trim() || null;
+  const posterArtist = String(fd.get("posterArtist") ?? "").trim() || null;
   const read = readDeadlines((field) => fd.get(field));
   if ("error" in read) go(editionPage(editionId, "settings"), "error", read.error);
   const { dates } = read as { dates: Deadlines };
@@ -85,6 +94,10 @@ export async function updateEdition(editionId: string, fd: FormData) {
     theme,
     description: String(fd.get("description") ?? "").trim(),
     rules: String(fd.get("rules") ?? "").trim(),
+    posterUrl,
+    posterTitle,
+    posterArtist,
+    posterArtistUrl,
     exemptRoles,
     ...dates,
   };
@@ -98,6 +111,10 @@ export async function updateEdition(editionId: string, fd: FormData) {
     editionId,
     {
       theme: b.theme,
+      posterUrl: b.posterUrl,
+      posterTitle: b.posterTitle,
+      posterArtist: b.posterArtist,
+      posterArtistUrl: b.posterArtistUrl,
       announcedAt: b.announcedAt,
       submissionsOpenAt: b.submissionsOpenAt,
       submissionsCloseAt: b.submissionsCloseAt,
@@ -105,7 +122,7 @@ export async function updateEdition(editionId: string, fd: FormData) {
       votingCloseAt: b.votingCloseAt,
       exemptRoles: b.exemptRoles,
     },
-    { ...dates, theme, exemptRoles },
+    { ...dates, theme, posterUrl, posterTitle, posterArtist, posterArtistUrl, exemptRoles },
   );
   done(editionId, "Edition saved.", "settings");
 }

@@ -23,7 +23,9 @@ export function Countdown({ to, label }: { to: string; label: string }) {
 
   return (
     <div className="flex flex-col gap-3" role="timer" aria-live="off">
-      <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{label}</p>
+      <p className="self-start bg-background/60 px-2 py-0.5 font-mono text-xs tracking-widest text-foreground/85 uppercase backdrop-blur-xs">
+        {label}
+      </p>
       <div className="flex">
         <Unit value={String(p.d)} unit={p.d === 1 ? "day" : "days"} />
         <Unit value={String(p.h).padStart(2, "0")} unit="hours" />
@@ -35,7 +37,7 @@ export function Countdown({ to, label }: { to: string; label: string }) {
 
 function Unit({ value, unit }: { value: string; unit: string }) {
   return (
-    <span className="flex min-w-22 flex-col items-start gap-2 border border-foreground px-3 pt-3 pb-2.5 not-first:border-l-0">
+    <span className="flex min-w-22 flex-col items-start gap-2 border border-foreground bg-background/65 px-3 pt-3 pb-2.5 backdrop-blur-xs not-first:border-l-0">
       <b className="relative block overflow-hidden font-display text-5xl leading-none tabular-nums md:text-6xl">
         {/* A new key remounts the digits, so each change drops in from above. */}
         <motion.span

@@ -209,9 +209,11 @@ describe("ResultsView", () => {
     ];
     view({ ranked });
     const rows = [...document.querySelectorAll<HTMLDetailsElement>(".score-row")];
-    // Row a wins c1 tie-break via higher overall, but is already #1 overall so gets no extra title star.
+    // Row a wins c1 tie-break via higher overall, is #1 overall so its overall score is highlighted as winner.
     expect(rows[0].querySelector(".sr-title .sr-star")).toBeNull();
     expect(rows[0].querySelector(".sr-standout-score")!.textContent).toBe("★4.50");
+    expect(rows[0].querySelector(".sr-overall .sr-standout-score")!.textContent).toBe("★4.50");
+    expect(rows[0].querySelector(".sr-overall [role='tooltip']")!.textContent).toBe("Highest overall · Winner");
     // Row b tied on c1 with lower overall -> no standout highlight.
     expect(rows[1].querySelector(".sr-star")).toBeNull();
     // Row c finished 3rd overall but led c2 -> star next to title + underlined score + tooltips.
@@ -219,5 +221,21 @@ describe("ResultsView", () => {
     expect(rows[2].querySelector(".sr-title [role='tooltip']")!.textContent).toBe("Top score in Vibe");
     expect(rows[2].querySelector(".sr-standout-score")!.textContent).toBe("★4.90");
     expect(rows[2].querySelector(".sr-num [role='tooltip']")!.textContent).toBe("Highest Vibe score");
+  });
+
+  it("renders the edition poster header when posterUrl is set and highlights joint winners' overall scores", () => {
+    view({
+      edition: {
+        ...edition,
+        posterUrl: "/posters/beatoff-7.jpg",
+        posterTitle: "After Hours",
+        posterArtist: "@kienleese",
+        posterArtistUrl: "https://instagram.com/kienleese",
+      },
+      ranked: [row("a", 1, { overall: 4.6 }), row("b", 1, { overall: 4.6 })],
+    });
+    expect(screen.getByRole("button", { name: "View full poster for Beatoff #7" })).toBeTruthy();
+    const tips = [...document.querySelectorAll(".sr-overall [role='tooltip']")].map((t) => t.textContent);
+    expect(tips).toEqual(["Joint highest overall · Winner", "Joint highest overall · Winner"]);
   });
 });

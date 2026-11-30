@@ -9,10 +9,21 @@ const resultsPage = (slug: string) => renderPage(ResultsPage(params(slug)));
 const facts = async (slug: string) => (await resultsPage(slug)).body.querySelector(".results-facts")!.textContent;
 
 describe("ResultsPage", () => {
-  it("is titled with the edition", async () => {
+  it("is titled with the edition and includes poster Open Graph metadata when available", async () => {
     const e = await makeEdition("results", { number: 4 });
     expect(await generateMetadata(params(e.slug))).toEqual({ title: "Beatoff #4 results" });
     expect(await generateMetadata(params("nope"))).toEqual({ title: "Results" });
+
+    const withPoster = await makeEdition("results", {
+      number: 5,
+      theme: "Afterglow",
+      posterUrl: "/posters/beatoff-5.jpg",
+    });
+    expect(await generateMetadata(params(withPoster.slug))).toMatchObject({
+      title: "Beatoff #5 results",
+      openGraph: { images: [{ url: "/posters/beatoff-5.jpg" }] },
+      twitter: { card: "summary_large_image", images: ["/posters/beatoff-5.jpg"] },
+    });
   });
 
   it("404s for unknown and draft editions", async () => {

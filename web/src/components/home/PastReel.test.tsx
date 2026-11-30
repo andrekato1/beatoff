@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   resize: vi.fn(),
   destroy: vi.fn(),
   rootScrollTo: vi.fn(),
+  lastLenisOptions: null as { virtualScroll?: () => boolean } | null,
   rootScrollCallback: null as
     ((lenis: { scrollTo: ReturnType<typeof vi.fn>; direction: number; isScrolling: boolean | string }) => void) | null,
   roCallback: null as (() => void) | null,
@@ -25,6 +26,9 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("lenis", () => ({
   default: class MockLenis {
+    constructor(options?: { virtualScroll?: () => boolean }) {
+      mocks.lastLenisOptions = options ?? null;
+    }
     scrollTo = mocks.scrollTo;
     resize = mocks.resize;
     destroy = mocks.destroy;
@@ -88,11 +92,12 @@ function makeReelEntry(n: number, over: Partial<ReelEntry> = {}): ReelEntry {
   };
 }
 
-function stubReducedMotion(reduce: boolean) {
+function stubMedia(opts: { reduce?: boolean; finePointer?: boolean } = {}) {
+  const { reduce = false, finePointer = false } = opts;
   vi.stubGlobal(
     "matchMedia",
     vi.fn((query: string) => ({
-      matches: reduce && query.includes("reduce"),
+      matches: (reduce && query.includes("reduce")) || (finePointer && query.includes("pointer: fine")),
       media: query,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
@@ -100,6 +105,10 @@ function stubReducedMotion(reduce: boolean) {
       removeListener: vi.fn(),
     })),
   );
+}
+
+function stubReducedMotion(reduce: boolean) {
+  stubMedia({ reduce });
 }
 
 /** Gives jsdom slides synthetic vertical positions so scroll calculations work. */
@@ -279,13 +288,16 @@ describe("PastReel", () => {
       "https://www.youtube-nocookie.com",
     );
 
-    // Stepping to slide 2 mounts it unmuted (mute=0) and exercises Lenis easing.
+    // Stepping to slide 2 mounts it unmuted (mute=0), disables CSS snap mid-flight, and restores it onComplete.
     const nextBtn = screen.getByRole("button", { name: "Next video" }) as HTMLButtonElement;
     const prevBtn = screen.getByRole("button", { name: "Previous video" }) as HTMLButtonElement;
     fireEvent.click(nextBtn);
+    expect(wrapper.style.scrollSnapType).toBe("none");
     const call = mocks.scrollTo.mock.calls.at(-1)!;
     expect(call[0]).toBe(700);
     expect(call[1].easing(0.5)).toBeCloseTo(0.875);
+    call[1].onComplete();
+    expect(wrapper.style.scrollSnapType).toBe("");
     expect(document.querySelector("iframe")!.src).toContain("autoplay=1&mute=0");
 
     // Stepping to the archive CTA slide disables Next and moves focus to Previous.
@@ -364,6 +376,7 @@ describe("PastReel", () => {
     layoutSlides(wrapper, 700);
 
     // Before the feed is snapped flush, wheel gestures pass through to the outer page and native inner scroll is locked.
+    expect(mocks.lastLenisOptions?.virtualScroll?.()).toBe(false);
     let sectionTop = 320;
     section.getBoundingClientRect = () => ({ top: sectionTop }) as DOMRect;
     expect(wrapper.className).toContain("overflow-y-hidden");
@@ -463,6 +476,38 @@ describe("PastReel", () => {
     });
     expect(screen.getByRole("status").textContent).toBe("Track 3 by Team 3, Beatoff #3");
     fallback.unmount();
+  });
+
+  it("snaps cleanly on fine-pointer native scroll chained from a cross-origin YouTube iframe", () => {
+    vi.useFakeTimers();
+    stubMedia({ finePointer: true });
+    render(<PastReel initialEntries={[makeReelEntry(1), makeReelEntry(2), makeReelEntry(3)]} />);
+    const wrapper = screen.getByRole("group", { name: "Past Beatoff videos" });
+    layoutSlides(wrapper, 700);
+    Object.defineProperty(wrapper, "scrollTop", { value: 0, configurable: true, writable: true });
+
+    // Tiny native drift below threshold is ignored.
+    wrapper.scrollTop = 6;
+    fireEvent.scroll(wrapper);
+    expect(mocks.scrollTo).not.toHaveBeenCalled();
+
+    // Downward native scroll from iframe snaps forward to slide 1 and locks cooldown.
+    wrapper.scrollTop = 24;
+    fireEvent.scroll(wrapper);
+    expect(mocks.scrollTo).toHaveBeenCalledTimes(1);
+    expect(mocks.scrollTo).toHaveBeenLastCalledWith(700, expect.objectContaining({ lock: true }));
+
+    // Additional native scroll events during cooldown are ignored.
+    wrapper.scrollTop = 180;
+    fireEvent.scroll(wrapper);
+    expect(mocks.scrollTo).toHaveBeenCalledTimes(1);
+
+    // After cooldown, upward native scroll from slide 1 snaps back to slide 0.
+    vi.advanceTimersByTime(700);
+    wrapper.scrollTop = 680;
+    fireEvent.scroll(wrapper);
+    expect(mocks.scrollTo).toHaveBeenCalledTimes(2);
+    expect(mocks.scrollTo).toHaveBeenLastCalledWith(0, expect.objectContaining({ lock: true }));
   });
 
   it("disables shuffle when there is only one entry", () => {

@@ -248,6 +248,33 @@ export type ReelEntry = {
   members: Member[];
 };
 
+export type EditionPosterItem = {
+  id: string;
+  slug: string;
+  number: number;
+  theme: string;
+  posterUrl: string;
+  posterTitle: string | null;
+  posterArtist: string | null;
+  posterArtistUrl: string | null;
+};
+
+/** Every public (non-draft) edition that has poster artwork, newest first. */
+export async function getEditionPosters(): Promise<EditionPosterItem[]> {
+  return (await listEditions())
+    .filter((e): e is EditionWithPhase & { posterUrl: string } => e.phase !== "draft" && Boolean(e.posterUrl))
+    .map((e) => ({
+      id: e.id,
+      slug: e.slug,
+      number: e.number,
+      theme: e.theme,
+      posterUrl: e.posterUrl,
+      posterTitle: e.posterTitle,
+      posterArtist: e.posterArtist,
+      posterArtistUrl: e.posterArtistUrl,
+    }));
+}
+
 /** Active entries from published editions (for the home page video feed), excluding an optional current edition. */
 export async function getPastEntries(excludeEditionId?: string): Promise<ReelEntry[]> {
   const published = (await listEditions()).filter((e) => e.phase === "results" && e.id !== excludeEditionId);

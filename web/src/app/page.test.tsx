@@ -2,7 +2,7 @@ import { makeCriterion, makeEdition, makeEntry, schema, testDb } from "@test/db"
 import { renderPage } from "@test/render";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Phase } from "@/lib/phase";
-import HomePage from "./page";
+import HomePage, { generateMetadata } from "./page";
 
 const home = (searchParams?: Promise<{ phase?: string }>) => renderPage(HomePage({ searchParams }));
 
@@ -34,10 +34,41 @@ afterEach(() => {
 
 describe("HomePage", () => {
   it("waits for the next edition when there is none", async () => {
+    expect(await generateMetadata()).toEqual({});
     const { getByRole, text } = await home();
     expect(getByRole("heading", { level: 1 }).textContent).toBe("The next Beatoff is on its way");
     expect(text).toContain("No results yet.Entries from past editions show up here once their results are published.");
     expect(getByRole("link", { name: "See the full archive" }).getAttribute("href")).toBe("/archive");
+  });
+
+  it("renders the edition poster as a hero backdrop and Open Graph image when configured", async () => {
+    await makeEdition("submissions", {
+      number: 4,
+      theme: "Midnight",
+      description: "",
+      posterUrl: "/posters/beatoff-4.jpg",
+    });
+    expect(await generateMetadata()).toMatchObject({
+      title: "Beatoff #4: Midnight",
+      description: "Beatoff, the music-making event of the JoseLuRu Discord community.",
+      openGraph: { images: [{ url: "/posters/beatoff-4.jpg" }] },
+      twitter: { card: "summary_large_image", images: ["/posters/beatoff-4.jpg"] },
+    });
+    const { body } = await home();
+    expect(body.querySelector('img[src="/posters/beatoff-4.jpg"]')).toBeTruthy();
+
+    await makeEdition("results", {
+      number: 5,
+      theme: "Daybreak",
+      description: "Write a sunrise opener.",
+      posterUrl: "/posters/beatoff-5.jpg",
+    });
+    expect(await generateMetadata()).toMatchObject({
+      title: "Beatoff #5: Daybreak",
+      description: "Write a sunrise opener.",
+    });
+    const { body: resultsBody } = await home();
+    expect(resultsBody.querySelector('img[src="/posters/beatoff-5.jpg"]')).toBeTruthy();
   });
 
   it.each<[Phase, string, string[]]>([

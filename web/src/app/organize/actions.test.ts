@@ -138,6 +138,10 @@ describe("updateEdition", () => {
           theme: " New ",
           description: " About ",
           rules: " Rules ",
+          posterUrl: " /posters/beatoff-7.jpg ",
+          posterTitle: " Greenhouse ",
+          posterArtist: " @kienleese ",
+          posterArtistUrl: " https://instagram.com/kienleese ",
           exemptRoles: ["vocals", "bogus", "keys"],
           ...dates,
         }),
@@ -151,6 +155,10 @@ describe("updateEdition", () => {
       theme: "New",
       description: "About",
       rules: "Rules",
+      posterUrl: "/posters/beatoff-7.jpg",
+      posterTitle: "Greenhouse",
+      posterArtist: "@kienleese",
+      posterArtistUrl: "https://instagram.com/kienleese",
       exemptRoles: ["vocals", "keys"],
       announcedAt: new Date("2026-11-01T00:00:00Z"),
       submissionsCloseAt: new Date("2026-12-14T23:59:00Z"),
@@ -159,20 +167,51 @@ describe("updateEdition", () => {
     expect(await lastAudit()).toMatchObject({
       actorUserId: user.id,
       action: "edition.update",
-      before: { theme: "Old", exemptRoles: ["vocals", "drums"] },
-      after: { theme: "New", exemptRoles: ["vocals", "keys"], votingCloseAt: null },
+      before: {
+        theme: "Old",
+        posterUrl: null,
+        posterTitle: null,
+        posterArtist: null,
+        posterArtistUrl: null,
+        exemptRoles: ["vocals", "drums"],
+      },
+      after: {
+        theme: "New",
+        posterUrl: "/posters/beatoff-7.jpg",
+        posterTitle: "Greenhouse",
+        posterArtist: "@kienleese",
+        posterArtistUrl: "https://instagram.com/kienleese",
+        exemptRoles: ["vocals", "keys"],
+        votingCloseAt: null,
+      },
     });
   });
 
   it("defaults missing text fields to empty and clears exempt roles", async () => {
     await organizer();
-    const e = await makeEdition("draft", { description: "x", rules: "y" });
+    const e = await makeEdition("draft", {
+      description: "x",
+      rules: "y",
+      posterUrl: "/posters/old.jpg",
+      posterTitle: "Old",
+      posterArtist: "@old",
+      posterArtistUrl: "https://instagram.com/old",
+    });
     await go(() => updateEdition(e.id, form({ theme: "T" })));
     const [saved] = await (await db()).select().from(schema.editions);
-    expect(saved).toMatchObject({ description: "", rules: "", exemptRoles: [], announcedAt: null });
+    expect(saved).toMatchObject({
+      description: "",
+      rules: "",
+      posterUrl: null,
+      posterTitle: null,
+      posterArtist: null,
+      posterArtistUrl: null,
+      exemptRoles: [],
+      announcedAt: null,
+    });
   });
 
-  it("rejects a missing edition, an empty theme and dates out of order", async () => {
+  it("rejects a missing edition, an empty theme, an invalid poster URL and dates out of order", async () => {
     await organizer();
     expect(await go(() => updateEdition("nope", form({ theme: "x" })))).toMatchObject({
       path: "/organize",
@@ -183,6 +222,20 @@ describe("updateEdition", () => {
       path: page(e.id),
       hash: "settings",
       params: { error: "The theme can't be empty." },
+    });
+    expect(
+      await go(() => updateEdition(e.id, form({ theme: "x", posterUrl: "http://insecure.example/a.png" }))),
+    ).toEqual({
+      path: page(e.id),
+      hash: "settings",
+      params: { error: "Use an https:// image URL or a site path starting with /." },
+    });
+    expect(
+      await go(() => updateEdition(e.id, form({ theme: "x", posterArtistUrl: "http://instagram.com/kienleese" }))),
+    ).toEqual({
+      path: page(e.id),
+      hash: "settings",
+      params: { error: "Use an https:// URL for the artist link." },
     });
     expect(
       (await go(() => updateEdition(e.id, form({ theme: "x", ...dates, votingOpenAt: "2026-11-05T00:00" })))).params

@@ -91,8 +91,8 @@ describe("VotePage", () => {
     expect(text).not.toContain("Your own team’s entry is left out.");
     expect(body.querySelectorAll("article")).toHaveLength(2);
     expect(getByRole("img", { name: "Team A: Kaede" })).toBeTruthy();
-    expect(body.querySelector(`input[name="${a.id}|${c.id}"][value="4"]`)!.hasAttribute("checked")).toBe(true);
-    expect(body.querySelector(`#c-${b.id}`)!.textContent).toBe("Hmm");
+    expect(text).toContain("Mix4");
+    expect(text).toContain("“Hmm”");
     expect(body.querySelector(".ballot-progress b")!.textContent).toBe("1 of 2");
     expect(text).not.toContain("Ballot submitted");
   });

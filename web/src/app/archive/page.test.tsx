@@ -37,4 +37,22 @@ describe("ArchivePage", () => {
     expect(rows[0].querySelector("img")).toBeNull();
     expect(rows[0].querySelector(".edition-winner")).toBeNull();
   });
+
+  it("prefers an edition's poster artwork over the winner video thumbnail and lists posters in the gallery", async () => {
+    const withPoster = await makeEdition("results", {
+      number: 3,
+      theme: "Last Train",
+      posterUrl: "/posters/beatoff-3.jpg",
+      posterTitle: "After Hours",
+      posterArtist: "@kienleese",
+      posterArtistUrl: "https://instagram.com/kienleese",
+    });
+    const { getAllByRole, getByRole, body, text } = await renderPage(ArchivePage());
+    const imgs = getAllByRole("img", { name: `Beatoff #${withPoster.number}: Last Train poster` });
+    expect(imgs[0].getAttribute("src")).toBe("/posters/beatoff-3.jpg");
+    expect(body.querySelector(".thumb-play")).toBeNull();
+    expect(getByRole("heading", { name: "Posters" })).toBeTruthy();
+    expect(text).toContain("After Hours");
+    expect(text).toContain("@kienleese");
+  });
 });

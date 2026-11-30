@@ -1,10 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AvatarStack } from "@/components/Avatar";
 import { Countdown } from "@/components/Countdown";
 import { IntroGate } from "@/components/home/Intro";
 import { PastReel } from "@/components/home/PastReel";
 import { PhasePreviewBar } from "@/components/home/PhasePreviewBar";
-import { Reveal, RevealLetters, SplitHeading } from "@/components/home/Reveal";
+import { Reveal, RevealLetters, ScriptWrite, SplitHeading } from "@/components/home/Reveal";
 import { Marquee } from "@/components/Marquee";
 import { Timeline } from "@/components/Timeline";
 import { Video } from "@/components/Video";
@@ -22,6 +23,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { applyPhasePreview, parsePreviewPhase, shuffleItems } from "@/lib/home-preview";
 import { type Phase, PHASE_LABEL } from "@/lib/phase";
+import { editionSocialMetadata } from "@/lib/poster";
 import { cn } from "@/lib/utils";
 
 // Shared page rhythm: every block uses the same side padding and the same thin white rules.
@@ -81,6 +83,17 @@ async function loadStageData(edition: EditionWithPhase, previewing: boolean): Pr
     return { criteria: [], entries: [], ranked, awards: published.awards };
   }
   return { criteria: [], entries: await getEditionEntries(edition.id), ranked: [], awards: [] };
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const current = await getCurrentEdition();
+  if (!current?.posterUrl) return {};
+  return editionSocialMetadata({
+    title: `Beatoff #${current.number}: ${current.theme}`,
+    description: current.description || "Beatoff, the music-making event of the JoseLuRu Discord community.",
+    posterUrl: current.posterUrl,
+    posterAlt: `Beatoff #${current.number}: ${current.theme} poster`,
+  });
 }
 
 export default async function HomePage({ searchParams }: { searchParams?: Promise<{ phase?: string }> } = {}) {
@@ -324,6 +337,7 @@ function Hero({ edition: e, stage }: { edition: EditionWithPhase; stage: StageDa
   return (
     <HeroFrame
       labelledBy="theme"
+      posterUrl={e.posterUrl}
       aside={
         countdownTo && (
           <Reveal immediate delay={0.35} className="shrink-0 lg:pb-1">
@@ -643,10 +657,12 @@ function HeroFrame({
   children,
   aside,
   labelledBy,
+  posterUrl,
 }: {
   children: React.ReactNode;
   aside?: React.ReactNode;
   labelledBy?: string;
+  posterUrl?: string | null;
 }) {
   return (
     <section
@@ -657,12 +673,28 @@ function HeroFrame({
       <div
         className={cn(
           pad,
-          "flex flex-col justify-between gap-6 py-5 md:py-7 lg:flex-row lg:items-end lg:justify-between",
+          "relative flex flex-col justify-between gap-6 overflow-hidden py-5 md:py-7 lg:flex-row lg:items-end lg:justify-between",
         )}
       >
+        {posterUrl && (
+          <div
+            aria-hidden
+            className={cn(
+              "pointer-events-none absolute overflow-hidden",
+              aside
+                ? "inset-x-0 bottom-0 h-[44%] lg:inset-y-0 lg:right-0 lg:left-auto lg:h-auto lg:w-[58%]"
+                : "hidden lg:inset-y-0 lg:right-0 lg:block lg:w-[58%]",
+            )}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={posterUrl} alt="" className="size-full object-cover object-[28%_22%] opacity-85" />
+            <div className="absolute inset-0 bg-gradient-to-b from-background via-background/25 via-22% to-transparent lg:bg-gradient-to-r lg:from-background lg:via-background/30 lg:via-22% to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-background/45 via-transparent to-background/10" />
+          </div>
+        )}
         <div
           className={cn(
-            "flex flex-col font-display",
+            "relative z-10 flex flex-col font-display",
             "[--col:calc(100vw-2rem)] md:[--col:calc(100vw-5rem)] lg:[--col:calc(100vw-var(--sidebar-width)-5rem)]",
             aside
               ? "text-[min(calc(var(--col)/5.2),17svh)] leading-[0.83]"
@@ -672,16 +704,14 @@ function HeroFrame({
           <RevealLetters text="BEAT" delay={0.05} />
           <div className="flex items-end gap-6">
             <RevealLetters text="OFF" delay={0.25} className="text-primary" />
-            <Reveal immediate delay={0.8} y={0} className="mb-[0.12em] -rotate-6">
-              <p aria-hidden className="font-script text-[0.16em] leading-none text-pop">
-                make some
-                <br />
-                noise!
-              </p>
-            </Reveal>
+            <ScriptWrite
+              lines={["make some", "noise!"]}
+              delay={0.65}
+              className="mb-[0.12em] -rotate-6 font-script text-[0.16em] leading-none text-pop"
+            />
           </div>
         </div>
-        {aside}
+        {aside && <div className="relative z-10">{aside}</div>}
       </div>
 
       <div className="grid flex-1 border-t border-foreground lg:grid-cols-[1.15fr_1fr]">{children}</div>

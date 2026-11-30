@@ -69,6 +69,14 @@ export const editions = pgTable("editions", {
   theme: text("theme").notNull(),
   description: text("description").notNull().default(""),
   rules: text("rules").notNull().default(""),
+  /** Optional poster artwork URL (site-relative `/posters/...` or `https://...`). */
+  posterUrl: text("poster_url"),
+  /** Optional title for the edition's poster artwork. */
+  posterTitle: text("poster_title"),
+  /** Optional credit for the poster artist (e.g. `@kienleese`). */
+  posterArtist: text("poster_artist"),
+  /** Optional `https://` link to the poster artist's profile. */
+  posterArtistUrl: text("poster_artist_url"),
   announcedAt: ts("announced_at"),
   submissionsOpenAt: ts("submissions_open_at"),
   submissionsCloseAt: ts("submissions_close_at"),

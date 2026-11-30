@@ -3,11 +3,18 @@ import { notFound } from "next/navigation";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { getComments, getCriteria, getEditionBySlug, getPublishedResults } from "@/lib/data";
+import { editionSocialMetadata } from "@/lib/poster";
 import { ResultsView } from "@/components/ResultsView";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const e = await getEditionBySlug((await params).slug);
-  return { title: e ? `Beatoff #${e.number} results` : "Results" };
+  if (!e) return { title: "Results" };
+  return editionSocialMetadata({
+    title: `Beatoff #${e.number} results`,
+    description: `Final standings, awards and scores for Beatoff #${e.number}: ${e.theme}.`,
+    posterUrl: e.posterUrl,
+    posterAlt: `Beatoff #${e.number}: ${e.theme} poster`,
+  });
 }
 
 export default async function ResultsPage({ params }: { params: Promise<{ slug: string }> }) {

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Marquee } from "@/components/Marquee";
 import { INTRO_KEY } from "@/lib/intro";
 import { IntroGate, useIntroReady } from "./Intro";
-import { Reveal, RevealLetters, SplitHeading } from "./Reveal";
+import { Reveal, RevealLetters, ScriptWrite, SplitHeading } from "./Reveal";
 
 /** Stubs prefers-reduced-motion, which jsdom doesn't implement. */
 function stubReducedMotion(reduce: boolean) {
@@ -153,6 +153,7 @@ describe("Reveal and friends", () => {
         <Reveal className="box">Hello</Reveal>
         <SplitHeading id="t" text="Night drive home" />
         <RevealLetters text="XY" />
+        <ScriptWrite lines={["hi there", "go!"]} />
       </IntroGate>,
     );
     expect(screen.getByText("Hello").className).toBe("box");
@@ -167,11 +168,13 @@ describe("Reveal and friends", () => {
         <SplitHeading text="Solo" />
         <RevealLetters text="OFF" accentFrom={1} accentClassName="pink" />
         <RevealLetters text="BEAT" />
+        <ScriptWrite lines={["make some", "noise!"]} delay={0.5} />
       </>,
     );
     const off = screen.getAllByText("F");
     expect(off.map((l) => l.className)).toEqual(["inline-block pink", "inline-block pink"]);
     expect(screen.getByText("O").className).toBe("inline-block");
+    expect(screen.getByText("!")).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Solo");
   });
 });

@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { getCurrentUser, isOrganizer } from "@/lib/auth";
 import { getCriteria, getEditionBySlug, getEditionEntries } from "@/lib/data";
 import { PHASE_LABEL, phaseAtLeast } from "@/lib/phase";
+import { editionSocialMetadata } from "@/lib/poster";
 import { AvatarStack } from "@/components/Avatar";
+import { EditionPoster } from "@/components/EditionPoster";
 import { Timeline } from "@/components/Timeline";
 import { Video } from "@/components/Video";
 import { cn } from "@/lib/utils";
@@ -13,7 +15,13 @@ const sectionTitle = "font-display text-4xl leading-[0.9] uppercase md:text-5xl"
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const e = await getEditionBySlug((await params).slug);
-  return { title: e ? `Beatoff #${e.number}: ${e.theme}` : "Edition" };
+  if (!e) return { title: "Edition" };
+  return editionSocialMetadata({
+    title: `Beatoff #${e.number}: ${e.theme}`,
+    description: e.description || `Beatoff #${e.number} — ${e.theme}.`,
+    posterUrl: e.posterUrl,
+    posterAlt: `Beatoff #${e.number}: ${e.theme} poster`,
+  });
 }
 
 export default async function EditionPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -36,29 +44,47 @@ export default async function EditionPage({ params }: { params: Promise<{ slug: 
         Beatoff #{edition.number} <span className="tag">{PHASE_LABEL[edition.phase]}</span>
       </p>
 
-      <header className={cn(pad, "flex flex-col items-start gap-6 border-b border-foreground py-12 md:py-16")}>
-        <h1 className="max-w-5xl font-display text-[clamp(2.5rem,6vw,5.5rem)] leading-[0.92] text-balance uppercase">
-          {edition.theme}
-        </h1>
-        {edition.description && <p className="page-lede mt-0! max-w-2xl">{edition.description}</p>}
-        {(edition.phase === "submissions" || edition.phase === "voting" || edition.phase === "results") && (
-          <div className="flex flex-wrap gap-3 pt-2">
-            {edition.phase === "submissions" && (
-              <Link className="btn btn-primary" href={`/editions/${slug}/submit`}>
-                Submit your entry
-              </Link>
-            )}
-            {edition.phase === "voting" && (
-              <Link className="btn btn-primary" href={`/editions/${slug}/vote`}>
-                Vote now
-              </Link>
-            )}
-            {edition.phase === "results" && (
-              <Link className="btn btn-primary" href={`/editions/${slug}/results`}>
-                See the results
-              </Link>
-            )}
-          </div>
+      <header className="relative overflow-hidden border-b border-foreground bg-background">
+        <div
+          className={cn(
+            pad,
+            "relative z-10 flex flex-col items-start gap-6 py-12 md:py-16",
+            edition.posterUrl && "lg:max-w-[50%]",
+          )}
+        >
+          <h1 className="max-w-5xl font-display text-[clamp(2.5rem,6vw,5.5rem)] leading-[0.92] text-balance uppercase">
+            {edition.theme}
+          </h1>
+          {edition.description && <p className="page-lede mt-0! max-w-2xl">{edition.description}</p>}
+          {(edition.phase === "submissions" || edition.phase === "voting" || edition.phase === "results") && (
+            <div className="flex flex-wrap gap-3 pt-2">
+              {edition.phase === "submissions" && (
+                <Link className="btn btn-primary" href={`/editions/${slug}/submit`}>
+                  Submit your entry
+                </Link>
+              )}
+              {edition.phase === "voting" && (
+                <Link className="btn btn-primary" href={`/editions/${slug}/vote`}>
+                  Vote now
+                </Link>
+              )}
+              {edition.phase === "results" && (
+                <Link className="btn btn-primary" href={`/editions/${slug}/results`}>
+                  See the results
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
+        {edition.posterUrl && (
+          <EditionPoster
+            src={edition.posterUrl}
+            editionNumber={edition.number}
+            theme={edition.theme}
+            title={edition.posterTitle}
+            artist={edition.posterArtist}
+            artistUrl={edition.posterArtistUrl}
+          />
         )}
       </header>
 

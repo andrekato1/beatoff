@@ -14,10 +14,25 @@ const actions = async (slug: string) =>
     .map((a) => a.textContent);
 
 describe("EditionPage", () => {
-  it("is titled with the number and theme", async () => {
-    const e = await makeEdition("voting", { number: 3, theme: "Rain" });
+  it("is titled with the number and theme, and attaches poster Open Graph metadata when set", async () => {
+    const e = await makeEdition("voting", { number: 3, theme: "Rain", description: "Rainy tracks." });
     expect(await generateMetadata(params(e.slug))).toEqual({ title: "Beatoff #3: Rain" });
     expect(await generateMetadata(params("nope"))).toEqual({ title: "Edition" });
+
+    const withPoster = await makeEdition("voting", {
+      number: 4,
+      theme: "Midnight",
+      description: "",
+      posterUrl: "/posters/beatoff-4.jpg",
+    });
+    expect(await generateMetadata(params(withPoster.slug))).toMatchObject({
+      title: "Beatoff #4: Midnight",
+      description: "Beatoff #4 — Midnight.",
+      openGraph: { images: [{ url: "/posters/beatoff-4.jpg" }] },
+      twitter: { card: "summary_large_image", images: ["/posters/beatoff-4.jpg"] },
+    });
+    const { getByRole } = await editionPage(withPoster.slug);
+    expect(getByRole("button", { name: "View full poster for Beatoff #4" })).toBeTruthy();
   });
 
   it("404s for unknown editions, and for drafts unless you organize", async () => {

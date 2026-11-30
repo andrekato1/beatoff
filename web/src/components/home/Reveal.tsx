@@ -103,3 +103,66 @@ export function RevealLetters({
     </p>
   );
 }
+
+const CHAR_STEP_S = 0.06;
+const SPACE_PAUSE_S = 0.07;
+const LINE_PAUSE_S = 0.16;
+
+/** Decorative marker handwriting that writes itself stroke-by-stroke across each line once the intro is done. */
+export function ScriptWrite({ lines, className, delay = 0 }: { lines: string[]; className?: string; delay?: number }) {
+  const ready = useIntroReady();
+  const schedule = lines.map((line) => line.split(""));
+  const timestamps: number[][] = [];
+  let cursor = delay;
+  for (let l = 0; l < schedule.length; l++) {
+    if (l > 0) cursor += LINE_PAUSE_S;
+    const lineTimes: number[] = [];
+    for (const ch of schedule[l]) {
+      lineTimes.push(cursor);
+      cursor += ch === " " ? SPACE_PAUSE_S : CHAR_STEP_S;
+    }
+    timestamps.push(lineTimes);
+  }
+
+  return (
+    <p aria-hidden className={cn("select-none", className)}>
+      {schedule.map((chars, l) => (
+        <span key={l} className="block whitespace-pre">
+          {chars.map((ch, c) => {
+            if (ch === " ") return " ";
+            const isSlash = ch === "!";
+            return (
+              <motion.span
+                key={c}
+                className="inline-block"
+                initial={{
+                  clipPath: isSlash ? "inset(-10% -15% 110% -10%)" : "inset(-20% 105% -20% -5%)",
+                  opacity: 0.25,
+                  y: isSlash ? -3 : 3,
+                  rotate: isSlash ? 6 : -4,
+                }}
+                animate={
+                  ready
+                    ? {
+                        clipPath: "inset(-20% -15% -20% -10%)",
+                        opacity: 1,
+                        y: 0,
+                        rotate: 0,
+                      }
+                    : undefined
+                }
+                transition={{
+                  duration: isSlash ? 0.16 : 0.15,
+                  delay: timestamps[l][c],
+                  ease: EASE,
+                }}
+              >
+                {ch}
+              </motion.span>
+            );
+          })}
+        </span>
+      ))}
+    </p>
+  );
+}

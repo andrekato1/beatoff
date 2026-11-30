@@ -18,6 +18,7 @@ import {
   getEditionById,
   getEditionBySlug,
   getEditionEntries,
+  getEditionPosters,
   getEntry,
   getMyEntries,
   getPastEntries,
@@ -260,6 +261,36 @@ describe("getArchive", () => {
     expect(archive[0]).toMatchObject({ edition: { id: recent.id }, winners: [], entryCount: 0 });
     expect(archive[1].winners.map((w) => w.teamName).sort()).toEqual(["Old winner", "Tied winner"]);
     expect(archive[1].entryCount).toBe(3);
+  });
+});
+
+describe("getEditionPosters", () => {
+  it("returns public editions with posters newest first and excludes drafts or posterless editions", async () => {
+    await makeEdition("draft", { number: 5, posterUrl: "/posters/secret.jpg" });
+    await makeEdition("voting", {
+      number: 4,
+      theme: "Midnight",
+      posterUrl: "/posters/beatoff-4.jpg",
+      posterArtist: "@kienleese",
+      posterArtistUrl: "https://instagram.com/kienleese",
+    });
+    await makeEdition("results", {
+      number: 3,
+      theme: "Last Train",
+      posterUrl: "/posters/beatoff-3.jpg",
+      posterTitle: "After Hours",
+    });
+    await makeEdition("results", { number: 1, theme: "Free theme" });
+
+    const posters = await getEditionPosters();
+    expect(posters.map((p) => p.number)).toEqual([4, 3]);
+    expect(posters[0]).toMatchObject({
+      posterUrl: "/posters/beatoff-4.jpg",
+      posterTitle: null,
+      posterArtist: "@kienleese",
+      posterArtistUrl: "https://instagram.com/kienleese",
+    });
+    expect(posters[1]).toMatchObject({ posterTitle: "After Hours" });
   });
 });
 

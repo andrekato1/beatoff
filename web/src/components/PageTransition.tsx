@@ -10,6 +10,13 @@ const HIDDEN_BELOW = "inset(100% 0% 0% 0%)";
 const COVERING = "inset(0% 0% 0% 0%)";
 const GONE_ABOVE = "inset(0% 0% 100% 0%)";
 
+const FULLSCREEN_ROUTE = /^\/editions\/[^/]+\/vote\/session$/;
+
+/** Whether a pathname takes over the full viewport (above the site header/sidebar). */
+export function isFullscreenRoute(pathname: string): boolean {
+  return FULLSCREEN_ROUTE.test(pathname);
+}
+
 /** Short display title shown on the transition curtain for a destination path. */
 export function routeLabel(pathname: string): string {
   if (pathname === "/") return "Home";
@@ -53,7 +60,7 @@ export function PageTransition() {
   const pathname = usePathname();
   const lenis = useLenis();
   const [scope, animate] = useAnimate<HTMLDivElement>();
-  const [transition, setTransition] = useState({ title: "", subtitle: "" });
+  const [transition, setTransition] = useState({ title: "", subtitle: "", fullScreen: false });
   const pending = useRef(false);
 
   // Cover, then navigate.
@@ -68,9 +75,11 @@ export function PageTransition() {
       event.preventDefault();
       pending.current = true;
       const href = link.getAttribute("href")!;
-      const title = link.dataset.transitionTitle || routeLabel(new URL(link.href, current).pathname);
+      const nextPathname = new URL(link.href, current).pathname;
+      const title = link.dataset.transitionTitle || routeLabel(nextPathname);
       const subtitle = link.dataset.transitionSubtitle || "";
-      setTransition({ title, subtitle });
+      const fullScreen = isFullscreenRoute(current.pathname) || isFullscreenRoute(nextPathname);
+      setTransition({ title, subtitle, fullScreen });
       await animate(scope.current, { clipPath: [HIDDEN_BELOW, COVERING] }, { duration: 0.55, ease: EASE });
       router.push(href, { scroll: false });
     };
@@ -88,12 +97,18 @@ export function PageTransition() {
     void animate(scope.current, { clipPath: [COVERING, GONE_ABOVE] }, { duration: 0.65, delay: 0.15, ease: EASE });
   }, [pathname, lenis, animate, scope]);
 
+  const coverFullViewport = transition.fullScreen || isFullscreenRoute(pathname);
+
   return (
     <div
       ref={scope}
       aria-hidden
       data-transition-overlay
-      className="pointer-events-none fixed inset-x-0 top-14 bottom-0 z-30 flex items-center justify-center bg-primary px-6 text-center [clip-path:inset(100%_0%_0%_0%)] lg:top-0 lg:right-(--sidebar-width)"
+      className={
+        coverFullViewport
+          ? "pointer-events-none fixed inset-0 z-60 flex items-center justify-center bg-primary px-6 text-center [clip-path:inset(100%_0%_0%_0%)]"
+          : "pointer-events-none fixed inset-x-0 top-14 bottom-0 z-30 flex items-center justify-center bg-primary px-6 text-center [clip-path:inset(100%_0%_0%_0%)] lg:top-0 lg:right-(--sidebar-width)"
+      }
     >
       <div className="flex max-w-5xl flex-col items-center gap-3">
         <span className="font-display text-[clamp(2.5rem,9vw,8rem)] leading-[0.92] tracking-tight text-balance text-primary-foreground uppercase select-none">

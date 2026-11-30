@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "@/app/providers";
-import { PageTransition, routeLabel, shouldTransition } from "./PageTransition";
+import { isFullscreenRoute, PageTransition, routeLabel, shouldTransition } from "./PageTransition";
 
 const nav = vi.hoisted(() => ({ push: vi.fn(), pathname: "/" }));
 vi.mock("next/navigation", async (importOriginal) => ({
@@ -101,6 +101,14 @@ describe("routeLabel", () => {
   });
 });
 
+describe("isFullscreenRoute", () => {
+  it("matches only dedicated full-screen voting session routes", () => {
+    expect(isFullscreenRoute("/editions/beatoff-4/vote/session")).toBe(true);
+    expect(isFullscreenRoute("/editions/beatoff-4/vote")).toBe(false);
+    expect(isFullscreenRoute("/archive")).toBe(false);
+  });
+});
+
 describe("PageTransition", () => {
   it("covers the page with the destination label, navigates, then reveals the new page", async () => {
     const { rerender } = render(<PageTransition />);
@@ -138,6 +146,20 @@ describe("PageTransition", () => {
     expect(overlay.textContent).toContain("Platform 9");
     expect(overlay.textContent).toContain("by Velvet Capo");
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/entries/e1", { scroll: false }), { timeout: 2000 });
+  });
+
+  it("raises a full-viewport z-60 curtain when entering or exiting the full-screen voting session", async () => {
+    render(<PageTransition />);
+    const a = link("/editions/beatoff-4/vote/session");
+    act(() => {
+      a.dispatchEvent(click());
+    });
+    const overlay = document.querySelector("[data-transition-overlay]")!;
+    expect(overlay.className).toContain("z-60");
+    expect(overlay.className).toContain("inset-0");
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/editions/beatoff-4/vote/session", { scroll: false }), {
+      timeout: 2000,
+    });
   });
 
   it("ignores clicks that aren't on a link, or that it shouldn't take", () => {

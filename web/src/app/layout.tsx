@@ -8,6 +8,7 @@ import { PageTransition } from "@/components/PageTransition";
 import { getCurrentUser, isOrganizer } from "@/lib/auth";
 import { getCurrentEdition } from "@/lib/data";
 import { INTRO_SKIP_SCRIPT } from "@/lib/intro";
+import { siteMetadataBase } from "@/lib/poster";
 import { cn } from "@/lib/utils";
 import { Providers } from "./providers";
 import "./tailwind.css";
@@ -20,6 +21,7 @@ const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
+  metadataBase: siteMetadataBase(),
   title: { default: "Beatoff", template: "%s · Beatoff" },
   description: "Beatoff, the music-making event of the JoseLuRu Discord community.",
 };

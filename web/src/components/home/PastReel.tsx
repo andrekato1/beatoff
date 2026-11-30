@@ -23,6 +23,7 @@ const REEL_HEIGHT = "h-[calc(100svh-3.5rem)] lg:h-svh";
 const YOUTUBE_ORIGIN = "https://www.youtube-nocookie.com";
 const WHEEL_COOLDOWN_MS = 550;
 const OUTER_SNAP_COOLDOWN_MS = 650;
+const NATIVE_SNAP_THRESHOLD_PX = 12;
 const SNAPPED_TOLERANCE_PX = 8;
 const SLIDE_DURATION_S = 0.55;
 const EASE_OUT_CUBIC = (t: number) => 1 - (1 - t) ** 3;
@@ -178,12 +179,18 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
 
       const slide = content.children[target] as HTMLElement;
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const wrapper = wrapperRef.current!;
+      wheelLockUntilRef.current = Date.now() + WHEEL_COOLDOWN_MS;
+      wrapper.style.scrollSnapType = "none";
       lenisRef.current!.scrollTo(slide.offsetTop, {
         immediate: reduced,
         duration: SLIDE_DURATION_S,
         easing: EASE_OUT_CUBIC,
         lock: true,
         force: true,
+        onComplete: () => {
+          wrapper.style.scrollSnapType = "";
+        },
       });
       announceSlide(target);
     },
@@ -289,6 +296,9 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
       syncTouch: false,
       overscroll: false,
       respectReducedMotion: true,
+      // Keep nested Lenis programmatic-only so it never sets `event.lenisStopPropagation`
+      // and blocks root Lenis from scrolling & snapping the outer page when the pointer sits over the feed.
+      virtualScroll: () => false,
     });
     lenisRef.current = lenis;
 
@@ -333,6 +343,16 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
     let settleTimer: ReturnType<typeof setTimeout> | undefined;
     const supportsScrollEnd = "onscrollend" in window;
     const onNativeScroll = () => {
+      // When the pointer sits over a cross-origin YouTube iframe, wheel events bypass JS `onWheel`
+      // and scroll the wrapper natively. Detect that nudge on fine-pointer desktops and snap cleanly.
+      if (matchMedia("(pointer: fine)").matches) {
+        if (Date.now() < wheelLockUntilRef.current) return;
+        const currentSlide = content.children[activeRef.current] as HTMLElement;
+        const delta = wrapper.scrollTop - currentSlide.offsetTop;
+        if (Math.abs(delta) < NATIVE_SNAP_THRESHOLD_PX) return;
+        goTo(activeRef.current + (delta > 0 ? 1 : -1));
+        return;
+      }
       if (!supportsScrollEnd) {
         clearTimeout(settleTimer);
         settleTimer = setTimeout(onTouchSettle, 150);
@@ -433,7 +453,7 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
           aria-label="Past Beatoff videos"
           className={cn(
             REEL_HEIGHT,
-            "no-scrollbar touch-manipulation motion-reduce:snap-y motion-reduce:snap-mandatory [@media(pointer:coarse)]:snap-y [@media(pointer:coarse)]:snap-mandatory",
+            "no-scrollbar snap-y snap-mandatory touch-manipulation",
             snapped ? (atStart ? "overflow-y-auto" : "overflow-y-auto overscroll-y-contain") : "overflow-y-hidden",
           )}
         >

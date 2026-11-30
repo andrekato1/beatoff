@@ -140,6 +140,54 @@ export default async function EditionAdminPage({
             <label htmlFor="rules">Rules</label>
             <textarea className="textarea" id="rules" name="rules" defaultValue={edition.rules} />
           </div>
+          <fieldset className="fieldset">
+            <legend>Poster artwork (optional)</legend>
+            <p className="hint muted small" style={{ marginTop: 0 }}>
+              Shown on the home page, edition page, archive gallery and link previews.
+            </p>
+            <div className="field">
+              <label htmlFor="posterUrl">Poster artwork URL</label>
+              <input
+                className="input"
+                id="posterUrl"
+                name="posterUrl"
+                defaultValue={edition.posterUrl ?? ""}
+                placeholder="/posters/beatoff-4.jpg or https://..."
+              />
+            </div>
+            <div className="grid-2">
+              <div className="field">
+                <label htmlFor="posterTitle">Poster title</label>
+                <input
+                  className="input"
+                  id="posterTitle"
+                  name="posterTitle"
+                  defaultValue={edition.posterTitle ?? ""}
+                  placeholder="Optional title"
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="posterArtist">Artist credit</label>
+                <input
+                  className="input"
+                  id="posterArtist"
+                  name="posterArtist"
+                  defaultValue={edition.posterArtist ?? ""}
+                  placeholder="@kienleese"
+                />
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="posterArtistUrl">Artist link</label>
+              <input
+                className="input"
+                id="posterArtistUrl"
+                name="posterArtistUrl"
+                defaultValue={edition.posterArtistUrl ?? ""}
+                placeholder="https://instagram.com/kienleese"
+              />
+            </div>
+          </fieldset>
           {!archive && (
             <fieldset className="fieldset">
               <legend>Schedule (all times UTC)</legend>
