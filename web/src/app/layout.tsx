@@ -4,6 +4,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { Avatar } from "@/components/Avatar";
 import { Marquee } from "@/components/Marquee";
+import { NavLink } from "@/components/NavLink";
 import { PageTransition } from "@/components/PageTransition";
 import { getCurrentUser, isOrganizer } from "@/lib/auth";
 import { getCurrentEdition } from "@/lib/data";
@@ -31,6 +32,7 @@ export const dynamic = "force-dynamic";
 
 const navLink =
   "font-display text-sm tracking-wide uppercase no-underline transition-colors hover:text-primary lg:text-base";
+const navLinkActive = "text-primary underline decoration-primary decoration-2 underline-offset-4";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [user, current] = await Promise.all([getCurrentUser(), getCurrentEdition()]);
@@ -64,24 +66,32 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   Menu
                 </p>
                 {current && (
-                  <Link className={cn(navLink, "hidden sm:inline")} href={`/editions/${current.slug}`}>
+                  <NavLink
+                    className={cn(navLink, "hidden sm:inline")}
+                    activeClassName={navLinkActive}
+                    href={`/editions/${current.slug}`}
+                  >
                     Beatoff #{current.number}
-                  </Link>
+                  </NavLink>
                 )}
-                <Link className={navLink} href="/archive">
+                <NavLink className={navLink} activeClassName={navLinkActive} href="/archive">
                   Archive
-                </Link>
+                </NavLink>
                 {isOrganizer(user) && (
-                  <Link className={navLink} href="/organize">
+                  <NavLink className={navLink} activeClassName={navLinkActive} href="/organize">
                     Organize
-                  </Link>
+                  </NavLink>
                 )}
                 {user ? (
                   <div className="flex items-center gap-4 lg:mt-auto lg:flex-col lg:items-stretch lg:gap-3 lg:border-t lg:border-border lg:pt-4">
-                    <Link className="flex items-center gap-2 no-underline [&_.avatar]:[--size:28px]" href="/me">
+                    <NavLink
+                      className="flex items-center gap-2 no-underline [&_.avatar]:[--size:28px]"
+                      activeClassName="text-primary"
+                      href="/me"
+                    >
                       <Avatar person={{ ...user, userId: user.id }} size={64} />
                       <span className={cn(navLink, "hidden sm:inline lg:text-sm")}>{user.displayName}</span>
-                    </Link>
+                    </NavLink>
                     <form action="/auth/signout" method="post">
                       <button
                         className="cursor-pointer font-mono text-xs tracking-widest text-muted-foreground uppercase transition-colors hover:text-primary"
@@ -115,10 +125,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
           <PageTransition />
 
-          <div className="pt-14 lg:pt-0 lg:pr-(--sidebar-width)">
-            {children}
+          <div className="flex min-h-svh flex-col pt-14 lg:pt-0 lg:pr-(--sidebar-width)">
+            <div className="flex-1">{children}</div>
 
-            <footer className="border-t border-foreground">
+            <footer className="mt-auto border-t border-foreground">
               <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-6 font-mono text-xs tracking-wide text-muted-foreground md:px-10">
                 <span>Beatoff is run by the JoseLuRu Discord community.</span>
                 <Link className="text-foreground no-underline transition-colors hover:text-primary" href="/archive">

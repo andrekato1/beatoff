@@ -41,7 +41,10 @@ export default async function EditionPage({ params }: { params: Promise<{ slug: 
   return (
     <main className="pb-24 md:pb-32">
       <p className={cn(pad, "hero-edition mb-0! flex flex-wrap items-center border-b border-foreground py-3")}>
-        Beatoff #{edition.number} <span className="tag">{PHASE_LABEL[edition.phase]}</span>
+        Beatoff #{edition.number}{" "}
+        <span className={edition.phase === "voting" || edition.phase === "submissions" ? "tag tag-live" : "tag"}>
+          {PHASE_LABEL[edition.phase]}
+        </span>
       </p>
 
       <header className="relative overflow-hidden border-b border-foreground bg-background">

@@ -114,8 +114,22 @@ export default async function EditionAdminPage({
             {submitted} submitted {submitted === 1 ? "ballot" : "ballots"}, {ballots.length - submitted} in progress
           </span>
         )}
-        {edition.phase !== "draft" && <Link href={`/editions/${edition.slug}`}>View public page</Link>}
+        {edition.phase !== "draft" && (
+          <Link className="btn btn-small" href={`/editions/${edition.slug}`}>
+            View public page
+          </Link>
+        )}
       </p>
+
+      <nav className="org-nav" aria-label="Edition sections" style={{ marginTop: 20 }}>
+        <a href="#settings">Settings</a>
+        <a href="#rubric">Rubric</a>
+        {conflicts.length > 0 && <a href="#conflicts">Conflicts ({conflicts.length})</a>}
+        <a href="#entries">Entries ({entries.length})</a>
+        <a href="#results">Results</a>
+        {comments.length > 0 && <a href="#comments">Comments ({comments.length})</a>}
+        {user?.siteRole === "owner" && <a href="#danger">Danger</a>}
+      </nav>
 
       <div style={{ marginTop: 24 }}>
         <Flash ok={sp.ok} error={sp.error} />

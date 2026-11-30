@@ -23,10 +23,11 @@ describe("PersonPage", () => {
     const { getByRole, body, text } = await profile(p.id);
     expect(getByRole("heading", { level: 1 }).textContent).toBe("Guest");
     expect(body.querySelector(".profile-head .muted")!.textContent).toBe(
-      "No published entries yet.. Credited by name, not linked to a Discord account",
+      "No published entries yet. Credited by name, not linked to a Discord account",
     );
     expect(body.querySelector(".avatar-guest")).toBeTruthy();
     expect(text).toContain("Nothing to show yet.");
+    expect(getByRole("link", { name: "Browse the archive →" }).getAttribute("href")).toBe("/archive");
   });
 
   it("lists public entries with roles, awards, placements and wins", async () => {

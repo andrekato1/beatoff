@@ -12,6 +12,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
   notFound: () => {
     throw new NotFoundError();
   },
+  usePathname: () => "/",
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath, revalidateTag }));

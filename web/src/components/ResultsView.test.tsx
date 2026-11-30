@@ -169,7 +169,7 @@ describe("ResultsView", () => {
     expect(screen.getByText("Scores are averages from 0 to 5")).toBeTruthy();
     const rows = [...document.querySelectorAll<HTMLDetailsElement>(".score-row")];
     expect(rows.map((r) => [r.className, r.open])).toEqual([
-      ["score-row podium", true],
+      ["score-row podium", false],
       ["score-row", false],
     ]);
     expect([...rows[0].querySelectorAll(".sr-num")].map((n) => n.textContent)).toEqual([

@@ -33,7 +33,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
           <h1 className="page-title">{person.displayName}</h1>
           <p className="muted" style={{ margin: "8px 0 0" }}>
             {credits.length === 0
-              ? "No published entries yet."
+              ? "No published entries yet"
               : `${credits.length} ${credits.length === 1 ? "entry" : "entries"}${wins ? `, ${wins} ${wins === 1 ? "win" : "wins"}` : ""}`}
             {!person.userId && ". Credited by name, not linked to a Discord account"}
           </p>
@@ -42,9 +42,13 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
 
       <section className="section">
         {credits.length === 0 ? (
-          <p className="empty">
-            <b>Nothing to show yet.</b>Entries appear here once their edition’s voting opens.
-          </p>
+          <div className="empty">
+            <b>Nothing to show yet.</b>
+            <p className="m-0">Entries appear here once their edition’s voting opens.</p>
+            <Link className="btn btn-small mt-5" href="/archive">
+              Browse the archive →
+            </Link>
+          </div>
         ) : (
           <div className="table-wrap">
             <table className="table">
