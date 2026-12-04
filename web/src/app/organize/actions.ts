@@ -38,11 +38,18 @@ export async function createEdition(fd: FormData) {
     .object({
       number: z.coerce.number().int().min(1, "Edition number must be 1 or more."),
       theme: z.string().trim().min(1, "Add the theme."),
+      community: z.string().trim().max(40, "Community label is 40 characters max."),
       archive: z.boolean(),
     })
-    .safeParse({ number: fd.get("number"), theme: fd.get("theme"), archive: fd.get("archive") === "on" });
+    .safeParse({
+      number: fd.get("number"),
+      theme: fd.get("theme"),
+      community: String(fd.get("community") ?? ""),
+      archive: fd.get("archive") === "on",
+    });
   if (!parsed.success) go("/organize", "error", parsed.error.issues[0].message);
   const { number, theme, archive } = parsed.data!;
+  const community = parsed.data!.community || null;
 
   const initialCriteria: { name: string; description: string; weight: number }[] = [];
   if (!archive) {
@@ -75,7 +82,7 @@ export async function createEdition(fd: FormData) {
 
   const [edition] = await db
     .insert(schema.editions)
-    .values({ number, theme, slug, isArchiveImport: archive })
+    .values({ number, theme, slug, community, isArchiveImport: archive })
     .returning();
   if (!archive && initialCriteria.length > 0) {
     await db.insert(schema.criteria).values(
@@ -91,6 +98,7 @@ export async function createEdition(fd: FormData) {
   await audit(user.id, "edition.create", "edition", edition.id, null, {
     number,
     theme,
+    community,
     archive,
     ...(archive ? {} : { criteria: initialCriteria }),
   });
@@ -105,6 +113,10 @@ export async function updateEdition(editionId: string, fd: FormData) {
 
   const theme = String(fd.get("theme") ?? "").trim();
   if (!theme) go(editionPage(editionId, "settings"), "error", "The theme can't be empty.");
+  const rawCommunity = String(fd.get("community") ?? "").trim();
+  if (rawCommunity.length > 40)
+    go(editionPage(editionId, "settings"), "error", "Community label is 40 characters max.");
+  const community = rawCommunity || null;
   const poster = parsePosterUrl(String(fd.get("posterUrl") ?? ""));
   if (!poster.ok) go(editionPage(editionId, "settings"), "error", poster.error);
   const posterUrl = (poster as { ok: true; value: string | null }).value;
@@ -126,6 +138,7 @@ export async function updateEdition(editionId: string, fd: FormData) {
 
   const values = {
     theme,
+    community,
     description: String(fd.get("description") ?? "").trim(),
     rules: String(fd.get("rules") ?? "").trim(),
     posterUrl,
@@ -145,6 +158,7 @@ export async function updateEdition(editionId: string, fd: FormData) {
     editionId,
     {
       theme: b.theme,
+      community: b.community,
       posterUrl: b.posterUrl,
       posterTitle: b.posterTitle,
       posterArtist: b.posterArtist,
@@ -156,7 +170,7 @@ export async function updateEdition(editionId: string, fd: FormData) {
       votingCloseAt: b.votingCloseAt,
       exemptRoles: b.exemptRoles,
     },
-    { ...dates, theme, posterUrl, posterTitle, posterArtist, posterArtistUrl, exemptRoles },
+    { ...dates, theme, community, posterUrl, posterTitle, posterArtist, posterArtistUrl, exemptRoles },
   );
   done(editionId, "Edition saved.", "settings");
 }

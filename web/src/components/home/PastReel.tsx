@@ -13,6 +13,7 @@ import { useLenis } from "lenis/react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AvatarStack } from "@/components/Avatar";
+import { CommunityBadge } from "@/components/CommunityBadge";
 import type { ReelEntry } from "@/lib/data";
 import { shuffleItems } from "@/lib/home-preview";
 import { cn } from "@/lib/utils";
@@ -498,6 +499,7 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
                     >
                       Beatoff #{item.editionNumber} · {item.editionTheme}
                     </Link>
+                    <CommunityBadge community={item.editionCommunity} />
                     {item.placement !== null && (
                       <span className="bg-pop px-2.5 py-1 font-mono text-xs font-semibold text-pop-foreground uppercase">
                         {item.placement === 1 ? "#1 Winner" : `#${item.placement}`}

@@ -72,6 +72,7 @@ function makeReelEntry(n: number, over: Partial<ReelEntry> = {}): ReelEntry {
     editionNumber: 3,
     editionSlug: "beatoff-3",
     editionTheme: "Last Train",
+    editionCommunity: null,
     placement: n === 1 ? 1 : n === 2 ? 2 : null,
     members:
       n === 1

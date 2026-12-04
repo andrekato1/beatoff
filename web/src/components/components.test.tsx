@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EditionWithPhase } from "@/lib/data";
 import { datesFor } from "@test/dates";
 import { Avatar, AvatarStack } from "./Avatar";
+import { CommunityBadge } from "./CommunityBadge";
 import { CopyField } from "./CopyField";
 import { Countdown } from "./Countdown";
 import { Flash } from "./Flash";
@@ -52,6 +53,16 @@ describe("AvatarStack", () => {
   it("renders nothing for an empty team", () => {
     const { container } = render(<AvatarStack team="Empty" members={[]} />);
     expect(container.innerHTML).toBe("");
+  });
+});
+
+describe("CommunityBadge", () => {
+  it("renders the community label when set and nothing when absent", () => {
+    const { container, rerender } = render(<CommunityBadge community={null} />);
+    expect(container.innerHTML).toBe("");
+
+    rerender(<CommunityBadge community="Rat Cave" />);
+    expect(screen.getByText("Rat Cave")).toBeTruthy();
   });
 });
 

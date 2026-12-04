@@ -230,14 +230,14 @@ describe("VotingSession", () => {
     expect(screen.getByRole("alert").textContent).toBe("Could not submit.");
   });
 
-  it("shows criterion weight badges when custom weights are configured", () => {
+  it("hides per-category weight badges during voting even when custom weights are configured", () => {
     session({
       criteria: [
         { id: "c1", name: "Mix", description: "", weight: 0.9 },
         { id: "c2", name: "Theme", description: "", weight: 1.4 },
       ],
     });
-    expect(screen.getAllByText("0.9×").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("1.4×").length).toBeGreaterThan(0);
+    expect(screen.queryByText("0.9×")).toBeNull();
+    expect(screen.queryByText("1.4×")).toBeNull();
   });
 });

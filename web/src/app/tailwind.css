@@ -195,3 +195,40 @@ html[data-intro="skip"] [data-intro-overlay] {
   -webkit-text-fill-color: transparent;
   -webkit-text-stroke: 1.5px currentColor;
 }
+
+/* Electric beat sweep along the BrandMark pulse waveform on hover/focus. */
+.brand-pulse-wave {
+  stroke-dasharray: 32 120;
+  stroke-dashoffset: 32;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.group:hover .brand-pulse-wave,
+.group:focus-visible .brand-pulse-wave {
+  opacity: 1;
+  animation: brand-pulse-sweep 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+@keyframes brand-pulse-sweep {
+  0% {
+    stroke-dashoffset: 32;
+    opacity: 1;
+  }
+  72% {
+    stroke-dashoffset: -102;
+    opacity: 1;
+  }
+  73%,
+  100% {
+    stroke-dashoffset: -102;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .brand-pulse-wave,
+  .group:focus-visible .brand-pulse-wave {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}

@@ -20,6 +20,7 @@ const baseEdition: EditionWithPhase = {
   votingCloseAt: null,
   resultsPublishedAt: null,
   exemptRoles: ["vocals", "drums"],
+  community: null,
   isArchiveImport: false,
   createdAt: new Date("2026-01-01T00:00:00Z"),
   phase: "voting",

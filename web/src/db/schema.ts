@@ -87,6 +87,8 @@ export const editions = pgTable("editions", {
     .array()
     .notNull()
     .default(sql`ARRAY['vocals','drums']::text[]`),
+  /** Optional community/server label for unofficial or partner-server editions (e.g. `Rat Cave`). Null for official JLR editions. */
+  community: text("community"),
   /** Past editions entered by hand: placements are typed in, not computed. */
   isArchiveImport: boolean("is_archive_import").notNull().default(false),
   createdAt: createdAt(),

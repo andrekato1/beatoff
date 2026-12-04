@@ -4,12 +4,13 @@ import { and, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { getCurrentUser, isOrganizer } from "@/lib/auth";
 import { getComments, getCriteria, getEditionById, getEntry } from "@/lib/data";
-import { formatWeight, hasCustomWeights, ordinal } from "@/lib/results";
+import { ordinal } from "@/lib/results";
 import { phaseAtLeast } from "@/lib/phase";
 import { formatRoles } from "@/lib/roles";
 import { score } from "@/lib/format";
 import { thumbnailUrl, watchUrl } from "@/lib/youtube";
 import { Avatar, AvatarStack } from "@/components/Avatar";
+import { CommunityBadge } from "@/components/CommunityBadge";
 import { Video } from "@/components/Video";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -41,7 +42,6 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
     showResults ? getComments([entry.id]) : Promise.resolve([]),
   ]);
   const result = resultRows[0];
-  const weighted = hasCustomWeights(criteria);
   const hasMainColumn = Boolean(entry.description || entry.notes || comments.length > 0);
   const hasSideColumn = Boolean((result && criteria.length > 0) || entry.members.length > 0);
 
@@ -62,6 +62,7 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-10 md:py-10">
           <p className="hero-edition mb-0! flex flex-wrap items-center gap-3">
             <Link href={`/editions/${edition.slug}`}>Beatoff #{edition.number}</Link>
+            <CommunityBadge community={edition.community} />
             {result && <span className="tag tag-ok">{ordinal(result.placement)} place</span>}
             {entry.status !== "active" && <span className="tag tag-warn">{entry.status}</span>}
             {showResults && (
@@ -161,14 +162,7 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
                       <tbody>
                         {criteria.map((c) => (
                           <tr key={c.id}>
-                            <td>
-                              {c.name}
-                              {weighted && (
-                                <span className="ml-1.5 font-mono text-xs text-muted-foreground">
-                                  ({formatWeight(c.weight)})
-                                </span>
-                              )}
-                            </td>
+                            <td>{c.name}</td>
                             <td className="num">{score(result.criterionScores[c.id])}</td>
                           </tr>
                         ))}

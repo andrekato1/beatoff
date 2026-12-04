@@ -11,6 +11,7 @@ import { formatWeight } from "@/lib/results";
 import { formatRoles, MEMBER_ROLES } from "@/lib/roles";
 import { watchUrl } from "@/lib/youtube";
 import { AvatarStack } from "@/components/Avatar";
+import { CommunityBadge } from "@/components/CommunityBadge";
 import { Flash } from "@/components/Flash";
 import { FormCombobox } from "@/components/ui/combobox";
 import { FormSelect } from "@/components/ui/select";
@@ -112,6 +113,7 @@ export default async function EditionAdminPage({
           {PHASE_LABEL[edition.phase]}
         </span>
         {archive && <span className="tag">Archive edition</span>}
+        <CommunityBadge community={edition.community} />
       </p>
       <h1 className="page-title">
         Beatoff #{edition.number}: {edition.theme}
@@ -150,9 +152,22 @@ export default async function EditionAdminPage({
           Settings
         </h2>
         <form className="form" action={updateEdition.bind(null, id)}>
-          <div className="field">
-            <label htmlFor="theme">Theme</label>
-            <input className="input" id="theme" name="theme" defaultValue={edition.theme} required />
+          <div className="grid-2">
+            <div className="field">
+              <label htmlFor="theme">Theme</label>
+              <input className="input" id="theme" name="theme" defaultValue={edition.theme} required />
+            </div>
+            <div className="field">
+              <label htmlFor="community">Community badge (optional)</label>
+              <input
+                className="input"
+                id="community"
+                name="community"
+                maxLength={40}
+                defaultValue={edition.community ?? ""}
+                placeholder="Leave blank for official JLR, or e.g. Rat Cave"
+              />
+            </div>
           </div>
           <div className="field">
             <label htmlFor="description">Brief</label>
@@ -165,9 +180,7 @@ export default async function EditionAdminPage({
           </div>
           <fieldset className="fieldset">
             <legend>Poster artwork (optional)</legend>
-            <p className="hint muted small" style={{ marginTop: 0 }}>
-              Shown on the home page, edition page, archive gallery and link previews.
-            </p>
+            <p className="hint muted small">Shown on the home page, edition page, archive gallery and link previews.</p>
             <div className="field">
               <label htmlFor="posterUrl">Poster artwork URL</label>
               <input
@@ -214,7 +227,7 @@ export default async function EditionAdminPage({
           {!archive && (
             <fieldset className="fieldset">
               <legend>Schedule (all times UTC)</legend>
-              <p className="hint muted small" style={{ marginTop: 0 }}>
+              <p className="hint muted small">
                 Phases switch automatically at these times. Leave announcement empty to keep the edition a hidden draft.
               </p>
               <div className="grid-2">

@@ -240,14 +240,17 @@ describe("ResultsView", () => {
     expect(tips).toEqual(["Joint highest overall · Winner", "Joint highest overall · Winner"]);
   });
 
-  it("shows criterion weights in the scoreboard header and note when custom weights are used", () => {
+  it("notes weighted overall without exposing per-category weights in the scoreboard header", () => {
     view({
       criteria: [criterion("c1", "Theme", 1.4), criterion("c2", "Mix", 0.9)],
       ranked: [row("a", 1, { overall: 4.5, criterionScores: { c1: 5, c2: 4 } })],
     });
     expect(screen.getByText("Scores are averages from 0 to 5 · Overall is weighted")).toBeTruthy();
-    expect(document.querySelector(".scoreboard-head")!.textContent).toContain("Theme (1.4×)");
-    expect(document.querySelector(".scoreboard-head")!.textContent).toContain("Mix (0.9×)");
+    const header = document.querySelector(".scoreboard-head")!.textContent;
+    expect(header).toContain("Theme");
+    expect(header).toContain("Mix");
+    expect(header).not.toContain("1.4×");
+    expect(header).not.toContain("0.9×");
   });
 
   it("caps comments in each expanded row and links to the entry page via Show more", () => {

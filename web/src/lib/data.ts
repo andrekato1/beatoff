@@ -258,6 +258,7 @@ export type ReelEntry = {
   editionNumber: number;
   editionSlug: string;
   editionTheme: string;
+  editionCommunity: string | null;
   placement: number | null;
   members: Member[];
 };
@@ -314,6 +315,7 @@ export async function getPastEntries(excludeEditionId?: string): Promise<ReelEnt
       editionNumber: edition.number,
       editionSlug: edition.slug,
       editionTheme: edition.theme,
+      editionCommunity: edition.community,
       placement: rows[i].placement,
       members: entry.members,
     };

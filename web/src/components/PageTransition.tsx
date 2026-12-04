@@ -21,11 +21,21 @@ export function isFullscreenRoute(pathname: string): boolean {
 export function routeLabel(pathname: string): string {
   if (pathname === "/") return "Home";
   if (pathname === "/archive") return "Archive";
+  if (pathname === "/credits") return "Credits";
   if (pathname === "/signin") return "Sign in";
   if (pathname === "/me") return "Profile";
+  if (pathname === "/organize") return "Editions";
+  if (pathname === "/organize/people") return "People";
+  if (pathname === "/organize/team") return "Organizers";
+  if (pathname === "/organize/export") return "Export";
+  if (pathname === "/organize/audit") return "Audit log";
+  if (/^\/organize\/editions\/[^/]+\/preview$/.test(pathname)) return "Results preview";
+  if (pathname.startsWith("/organize/editions/")) return "Edition";
   if (pathname.startsWith("/organize")) return "Organize";
   if (pathname.startsWith("/people/")) return "Profile";
   if (pathname.startsWith("/entries/")) return "Entry";
+  if (pathname.startsWith("/invite/")) return "Team invite";
+  if (FULLSCREEN_ROUTE.test(pathname)) return "Voting session";
   const edition = /^\/editions\/([^/]+)(?:\/([^/]+))?/.exec(pathname);
   if (edition) {
     const [, slug, sub] = edition;
