@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { asc, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { Avatar } from "@/components/Avatar";
 import { Flash } from "@/components/Flash";
-import { mergePeople, renamePerson } from "@/app/organize/actions";
+import { FormCombobox, type ComboboxOption } from "@/components/ui/combobox";
+import { mergePeople } from "@/app/organize/actions";
+import { PeopleDirectory } from "./PeopleDirectory";
 
 export const metadata = { title: "People" };
 
@@ -27,8 +27,15 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
     .leftJoin(schema.users, eq(schema.users.id, schema.people.userId))
     .orderBy(asc(schema.people.displayName));
 
+  const toOption = (p: (typeof people)[number]): ComboboxOption => ({
+    value: p.id,
+    label: p.displayName,
+    meta: p.username ? `@${p.username}` : "name only",
+  });
   const unlinked = people.filter((p) => !p.userId);
   const linked = people.filter((p) => p.userId);
+  const fromOptions = people.map(toOption);
+  const intoOptions = [...linked, ...unlinked].map(toOption);
 
   return (
     <main>
@@ -46,37 +53,13 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
           Link or merge credits
         </h2>
         <form className="row" style={{ alignItems: "end" }} action={mergePeople}>
-          <div className="field" style={{ flex: "1 1 220px" }}>
+          <div className="field" style={{ flex: "1 1 240px" }}>
             <label htmlFor="from">Credit</label>
-            <select className="select" id="from" name="from" required defaultValue="">
-              <option value="" disabled>
-                Pick a credit
-              </option>
-              {people.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.displayName}
-                  {p.username ? ` (@${p.username})` : " (name only)"}
-                </option>
-              ))}
-            </select>
+            <FormCombobox id="from" name="from" options={fromOptions} placeholder="Search a credit…" required />
           </div>
-          <div className="field" style={{ flex: "1 1 220px" }}>
+          <div className="field" style={{ flex: "1 1 240px" }}>
             <label htmlFor="into">Belongs to</label>
-            <select className="select" id="into" name="into" required defaultValue="">
-              <option value="" disabled>
-                Pick who it is
-              </option>
-              {linked.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.displayName} (@{p.username})
-                </option>
-              ))}
-              {unlinked.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.displayName} (name only)
-                </option>
-              ))}
-            </select>
+            <FormCombobox id="into" name="into" options={intoOptions} placeholder="Search who it is…" required />
           </div>
           <button className="btn btn-primary btn-small" type="submit">
             Merge
@@ -87,51 +70,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
         </p>
       </section>
 
-      <section className="section" aria-labelledby="list-title">
-        <h2 className="section-title" id="list-title">
-          Name-only credits ({unlinked.length})
-        </h2>
-        <ul className="members" style={{ marginTop: 18 }}>
-          {unlinked.map((p) => (
-            <li key={p.id}>
-              <Avatar person={p} />
-              <form className="row who" action={renamePerson.bind(null, p.id)}>
-                <input
-                  className="input"
-                  name="name"
-                  defaultValue={p.displayName}
-                  aria-label="Name"
-                  style={{ maxWidth: 260 }}
-                />
-                <button className="btn btn-small" type="submit">
-                  Rename
-                </button>
-              </form>
-              <Link className="small" href={`/people/${p.id}`}>
-                {p.credits} {p.credits === 1 ? "credit" : "credits"}
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        <h2 className="section-title" style={{ marginTop: 48 }}>
-          Discord accounts ({linked.length})
-        </h2>
-        <ul className="members" style={{ marginTop: 18 }}>
-          {linked.map((p) => (
-            <li key={p.id}>
-              <Avatar person={p} />
-              <span className="who">
-                <b>{p.displayName}</b>
-                <span>@{p.username}</span>
-              </span>
-              <Link className="small" href={`/people/${p.id}`}>
-                {p.credits} {p.credits === 1 ? "credit" : "credits"}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <PeopleDirectory people={people} />
     </main>
   );
 }

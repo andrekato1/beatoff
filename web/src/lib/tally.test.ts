@@ -86,4 +86,17 @@ describe("tallyEdition", () => {
     await makeBallot(e.id, (await makeUser()).id);
     expect(await tallyEdition(e.id)).toMatchObject({ ranked: [], awards: [], voterCount: 1 });
   });
+
+  it("applies criterion weights when tallying overall scores", async () => {
+    const e = await makeEdition("tallying");
+    const theme = await makeCriterion(e.id, { name: "Theme", position: 0, weight: 2 });
+    const mix = await makeCriterion(e.id, { name: "Mix", position: 1, weight: 1 });
+    const a = await makeEntry(e.id, { teamName: "A" });
+    await makeBallot(e.id, (await makeUser()).id, [
+      { entryId: a.id, criterionId: theme.id, value: 5 },
+      { entryId: a.id, criterionId: mix.id, value: 2 },
+    ]);
+    const { ranked } = await tallyEdition(e.id);
+    expect(ranked[0].overall).toBe(4);
+  });
 });

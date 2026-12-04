@@ -31,8 +31,8 @@ const entries = [
   },
 ];
 const criteria = [
-  { id: "c1", name: "Mix", description: "How it sounds" },
-  { id: "c2", name: "Vibe", description: "" },
+  { id: "c1", name: "Mix", description: "How it sounds", weight: 1 },
+  { id: "c2", name: "Vibe", description: "", weight: 1 },
 ];
 
 function session(props: Partial<Parameters<typeof VotingSession>[0]> = {}) {
@@ -228,5 +228,16 @@ describe("VotingSession", () => {
       fireEvent.click(screen.getAllByRole("button", { name: "Submit ballot" })[1]);
     });
     expect(screen.getByRole("alert").textContent).toBe("Could not submit.");
+  });
+
+  it("shows criterion weight badges when custom weights are configured", () => {
+    session({
+      criteria: [
+        { id: "c1", name: "Mix", description: "", weight: 0.9 },
+        { id: "c2", name: "Theme", description: "", weight: 1.4 },
+      ],
+    });
+    expect(screen.getAllByText("0.9×").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("1.4×").length).toBeGreaterThan(0);
   });
 });

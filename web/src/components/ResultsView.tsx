@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Criterion } from "@/db/schema";
 import type { PublicComment, ResultRow } from "@/lib/data";
 import { formatDate } from "@/lib/format";
-import { categoryStandouts, ordinal } from "@/lib/results";
+import { categoryStandouts, formatWeight, hasCustomWeights, ordinal } from "@/lib/results";
 import { formatRoles } from "@/lib/roles";
 import { score } from "@/lib/format";
 import { Avatar, AvatarStack } from "./Avatar";
@@ -10,6 +10,8 @@ import { EditionPoster } from "./EditionPoster";
 import { Video } from "./Video";
 
 type Award = { id: string; label: string; entryId: string; score: number | null; criterionId?: string | null };
+
+const MAX_ROW_COMMENTS = 3;
 
 /** An edition's results as a ranked lineup, with awards, scores and comments. */
 export function ResultsView({
@@ -46,6 +48,7 @@ export function ResultsView({
   const byId = new Map(ranked.map((r) => [r.id, r]));
   const cols = `56px minmax(0, 1fr) repeat(${criteria.length}, 84px) 96px 28px`;
   const criterionOrder = new Map(criteria.map((c, i) => [c.id, i]));
+  const weighted = hasCustomWeights(criteria);
   const standouts = categoryStandouts(ranked, criteria);
   const sortedAwards = [...awards].sort(
     (a, b) => (criterionOrder.get(a.criterionId ?? "") ?? 99) - (criterionOrder.get(b.criterionId ?? "") ?? 99),
@@ -188,14 +191,20 @@ export function ResultsView({
               <h2 className="section-title" id="board-title">
                 Every entry
               </h2>
-              {criteria.length > 0 && <span className="section-link">Scores are averages from 0 to 5</span>}
+              {criteria.length > 0 && (
+                <span className="section-link">
+                  {weighted
+                    ? "Scores are averages from 0 to 5 · Overall is weighted"
+                    : "Scores are averages from 0 to 5"}
+                </span>
+              )}
             </div>
 
             <div className="scoreboard-head" aria-hidden="true" style={{ gridTemplateColumns: cols }}>
               <span>Place</span>
               <span>Entry</span>
               {criteria.map((c) => (
-                <span key={c.id}>{c.name}</span>
+                <span key={c.id}>{weighted ? `${c.name} (${formatWeight(c.weight)})` : c.name}</span>
               ))}
               <span>Overall</span>
               <span />
@@ -282,7 +291,19 @@ export function ResultsView({
                       <span className="sr-toggle" aria-hidden="true" />
                     </summary>
                     <div className="sr-body">
-                      <Video id={r.youtubeId} title={r.title} embeddable={r.embeddable} />
+                      <div>
+                        <Video id={r.youtubeId} title={r.title} embeddable={r.embeddable} />
+                        <p className="mt-3 mb-0">
+                          <Link
+                            href={`/entries/${r.id}`}
+                            data-transition-title={r.title}
+                            data-transition-subtitle={r.teamName}
+                            className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-foreground uppercase underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:text-pop"
+                          >
+                            Open the entry page
+                          </Link>
+                        </p>
+                      </div>
                       <div>
                         <ul className="sr-team-list">
                           {r.members.map((m) => (
@@ -299,23 +320,26 @@ export function ResultsView({
                         {entryComments.length > 0 && (
                           <>
                             <h3 className="comments-title">Comments from voters</h3>
-                            {entryComments.map((c, i) => (
-                              <blockquote className="comment" key={i}>
+                            {entryComments.slice(0, MAX_ROW_COMMENTS).map((c, i) => (
+                              <blockquote className={c.author ? "comment border-primary!" : "comment"} key={i}>
                                 <p>{c.body}</p>
                                 <cite>{c.author ?? "Anonymous"}</cite>
                               </blockquote>
                             ))}
+                            {entryComments.length > MAX_ROW_COMMENTS && (
+                              <p className="mt-3 mb-0">
+                                <Link
+                                  href={`/entries/${r.id}#comments`}
+                                  data-transition-title={r.title}
+                                  data-transition-subtitle={r.teamName}
+                                  className="btn btn-small"
+                                >
+                                  Show more ({entryComments.length - MAX_ROW_COMMENTS} more)
+                                </Link>
+                              </p>
+                            )}
                           </>
                         )}
-                        <p className="small">
-                          <Link
-                            href={`/entries/${r.id}`}
-                            data-transition-title={r.title}
-                            data-transition-subtitle={r.teamName}
-                          >
-                            Open the entry page
-                          </Link>
-                        </p>
                       </div>
                     </div>
                   </details>

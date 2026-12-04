@@ -100,6 +100,8 @@ export const criteria = pgTable("criteria", {
   name: text("name").notNull(),
   description: text("description").notNull().default(""),
   position: integer("position").notNull().default(0),
+  /** Positive multiplier for weighted overall averages (defaults to 1). */
+  weight: real("weight").notNull().default(1),
 });
 
 export const entries = pgTable(
@@ -205,6 +207,22 @@ export const comments = pgTable(
     hiddenBy: text("hidden_by").references(() => users.id, { onDelete: "set null" }),
   },
   (t) => [primaryKey({ columns: [t.ballotId, t.entryId] })],
+);
+
+/** Historical comments imported for archive editions (anonymous or attributed, e.g. JoseLuRu). */
+export const archiveComments = pgTable(
+  "archive_comments",
+  {
+    id: id(),
+    entryId: text("entry_id")
+      .notNull()
+      .references(() => entries.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    author: text("author"),
+    position: integer("position").notNull().default(0),
+    hiddenBy: text("hidden_by").references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [index("archive_comments_entry_idx").on(t.entryId)],
 );
 
 /** Frozen at publish time (computed) or typed in (manual, archive editions). */

@@ -474,37 +474,35 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
                 >
                   {/* YouTube-Shorts-style cinematic ambient glow derived from the video thumbnail. */}
                   <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={thumbnailUrl(item.youtubeId)}
-                      alt=""
-                      loading="lazy"
-                      className="absolute -inset-16 size-[calc(100%+8rem)] scale-125 object-cover opacity-55 blur-[80px] saturate-200"
-                    />
-                    <div className="absolute inset-0 bg-background/55" />
+                    {item.embeddable ? (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={thumbnailUrl(item.youtubeId)}
+                          alt=""
+                          loading="lazy"
+                          className="absolute -inset-16 size-[calc(100%+8rem)] scale-125 object-cover opacity-55 blur-[80px] saturate-200"
+                        />
+                        <div className="absolute inset-0 bg-background/55" />
+                      </>
+                    ) : (
+                      <div className="absolute inset-0 bg-primary/10" />
+                    )}
                   </div>
 
                   {/* Top metadata strip */}
-                  <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="bg-primary px-2.5 py-1 font-display text-xs text-primary-foreground uppercase">
-                        Beatoff #{item.editionNumber}
-                      </span>
-                      {item.placement !== null && (
-                        <span className="bg-pop px-2.5 py-1 font-mono text-xs font-semibold text-pop-foreground uppercase">
-                          {item.placement === 1 ? "#1 Winner" : `#${item.placement}`}
-                        </span>
-                      )}
-                      <span className="font-mono text-xs tracking-wider text-foreground/80 uppercase">
-                        {item.editionTheme}
-                      </span>
-                    </div>
+                  <div className="relative z-10 flex flex-wrap items-center gap-2">
                     <Link
-                      href="/archive"
-                      className="font-mono text-[0.7rem] tracking-[0.2em] text-foreground/80 uppercase underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:text-pop"
+                      href={`/editions/${item.editionSlug}/results`}
+                      className="bg-primary px-2.5 py-1 font-display text-xs text-primary-foreground uppercase no-underline transition-colors hover:bg-foreground hover:text-background"
                     >
-                      Full archive
+                      Beatoff #{item.editionNumber} · {item.editionTheme}
                     </Link>
+                    {item.placement !== null && (
+                      <span className="bg-pop px-2.5 py-1 font-mono text-xs font-semibold text-pop-foreground uppercase">
+                        {item.placement === 1 ? "#1 Winner" : `#${item.placement}`}
+                      </span>
+                    )}
                   </div>
 
                   {/* Hero 16:9 video stage sized to maximize viewport usage */}
@@ -520,16 +518,26 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                           allowFullScreen
                         />
+                      ) : item.embeddable ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={thumbnailUrl(item.youtubeId)} alt="" loading="lazy" />
                       ) : (
-                        <>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={thumbnailUrl(item.youtubeId)} alt="" loading="lazy" />
-                          {!item.embeddable && (
-                            <a className="video-link" href={watchUrl(item.youtubeId)} target="_blank" rel="noreferrer">
-                              Watch on YouTube
-                            </a>
-                          )}
-                        </>
+                        <div className="flex size-full flex-col items-center justify-center gap-3 bg-background px-6 py-8 text-center">
+                          <p className="m-0 font-display text-base tracking-wide text-foreground uppercase md:text-lg">
+                            Video unavailable here
+                          </p>
+                          <p className="m-0 max-w-sm text-xs text-muted-foreground md:text-sm">
+                            This video is private, unavailable, or can’t be embedded.
+                          </p>
+                          <a
+                            className="btn btn-small mt-1"
+                            href={watchUrl(item.youtubeId)}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Watch on YouTube
+                          </a>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -545,22 +553,14 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
                         <span className="truncate font-mono text-xs text-foreground/85">{item.teamName}</span>
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-4">
-                      <Link
-                        href={`/entries/${item.id}`}
-                        data-transition-title={item.title}
-                        data-transition-subtitle={item.teamName}
-                        className="font-display text-xs uppercase underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:text-pop"
-                      >
-                        Open entry →
-                      </Link>
-                      <Link
-                        href={`/editions/${item.editionSlug}/results`}
-                        className="font-mono text-xs tracking-wider text-foreground/80 uppercase no-underline transition-colors hover:text-foreground"
-                      >
-                        Edition results
-                      </Link>
-                    </div>
+                    <Link
+                      href={`/entries/${item.id}`}
+                      data-transition-title={item.title}
+                      data-transition-subtitle={item.teamName}
+                      className="font-display text-xs uppercase underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:text-pop"
+                    >
+                      Open entry →
+                    </Link>
                   </div>
                 </article>
               );

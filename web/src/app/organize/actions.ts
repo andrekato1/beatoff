@@ -11,6 +11,7 @@ import { getEditionById } from "@/lib/data";
 import { fromInputUtc } from "@/lib/format";
 import { type Deadlines, phaseAtLeast, readDeadlines, validateDates } from "@/lib/phase";
 import { parseHttpsUrl, parsePosterUrl } from "@/lib/poster";
+import { parseCriterionWeight } from "@/lib/results";
 import { MEMBER_ROLES } from "@/lib/roles";
 import { tallyEdition } from "@/lib/tally";
 import { fetchVideoInfo, parseYouTubeId } from "@/lib/youtube";
@@ -28,7 +29,9 @@ function done(editionId: string, msg: string, section = ""): never {
 
 /* ---------------- editions ---------------- */
 
-/** Creates an edition. Unless it is an archive import, it starts with the default rubric. */
+const DEFAULT_CRITERIA = ["Originality", "Execution", "Use of the theme"] as const;
+
+/** Creates an edition. Non-archive editions start with custom rubric criteria (or the default three). */
 export async function createEdition(fd: FormData) {
   const user = await requireOrganizer();
   const parsed = z
@@ -41,6 +44,30 @@ export async function createEdition(fd: FormData) {
   if (!parsed.success) go("/organize", "error", parsed.error.issues[0].message);
   const { number, theme, archive } = parsed.data!;
 
+  const initialCriteria: { name: string; description: string; weight: number }[] = [];
+  if (!archive) {
+    if (fd.get("customRubric") === "1") {
+      const names = fd.getAll("criterionName");
+      const descs = fd.getAll("criterionDescription");
+      const weights = fd.getAll("criterionWeight");
+      for (let i = 0; i < names.length; i++) {
+        const name = String(names[i]).trim();
+        if (!name) go("/organize", "error", "Give every criterion a name.");
+        const w = parseCriterionWeight(weights[i] ?? null);
+        if (!w.ok) go("/organize", "error", w.error);
+        initialCriteria.push({
+          name,
+          description: String(descs[i] ?? "").trim(),
+          weight: (w as { ok: true; value: number }).value,
+        });
+      }
+    } else {
+      for (const name of DEFAULT_CRITERIA) {
+        initialCriteria.push({ name, description: "", weight: 1 });
+      }
+    }
+  }
+
   const db = await getDb();
   const slug = `beatoff-${number}`;
   const [clash] = await db.select().from(schema.editions).where(eq(schema.editions.slug, slug));
@@ -50,16 +77,23 @@ export async function createEdition(fd: FormData) {
     .insert(schema.editions)
     .values({ number, theme, slug, isArchiveImport: archive })
     .returning();
-  if (!archive) {
+  if (!archive && initialCriteria.length > 0) {
     await db.insert(schema.criteria).values(
-      ["Originality", "Execution", "Use of the theme"].map((name, position) => ({
+      initialCriteria.map((c, position) => ({
         editionId: edition.id,
-        name,
+        name: c.name,
+        description: c.description,
         position,
+        weight: c.weight,
       })),
     );
   }
-  await audit(user.id, "edition.create", "edition", edition.id, null, { number, theme, archive });
+  await audit(user.id, "edition.create", "edition", edition.id, null, {
+    number,
+    theme,
+    archive,
+    ...(archive ? {} : { criteria: initialCriteria }),
+  });
   redirect(editionPage(edition.id));
 }
 
@@ -159,28 +193,40 @@ export async function addCriterion(editionId: string, fd: FormData) {
   await assertRubricEditable(editionId);
   const name = String(fd.get("name") ?? "").trim();
   if (!name) go(editionPage(editionId, "rubric"), "error", "Give the criterion a name.");
+  const w = parseCriterionWeight(fd.get("weight"));
+  if (!w.ok) go(editionPage(editionId, "rubric"), "error", w.error);
+  const weight = (w as { ok: true; value: number }).value;
   const db = await getDb();
   const existing = await db.select().from(schema.criteria).where(eq(schema.criteria.editionId, editionId));
   const [c] = await db
     .insert(schema.criteria)
-    .values({ editionId, name, description: String(fd.get("description") ?? "").trim(), position: existing.length })
+    .values({
+      editionId,
+      name,
+      description: String(fd.get("description") ?? "").trim(),
+      position: existing.length,
+      weight,
+    })
     .returning();
-  await audit(user.id, "criterion.add", "edition", editionId, null, { id: c.id, name });
+  await audit(user.id, "criterion.add", "edition", editionId, null, { id: c.id, name, weight });
   done(editionId, `Added “${name}”.`, "rubric");
 }
 
-/** Renames a rubric criterion and updates its description. */
+/** Renames a rubric criterion and updates its description and weight. */
 export async function updateCriterion(editionId: string, criterionId: string, fd: FormData) {
   const user = await requireOrganizer();
   await assertRubricEditable(editionId);
   const name = String(fd.get("name") ?? "").trim();
   if (!name) go(editionPage(editionId, "rubric"), "error", "A criterion needs a name.");
+  const w = parseCriterionWeight(fd.get("weight"));
+  if (!w.ok) go(editionPage(editionId, "rubric"), "error", w.error);
+  const weight = (w as { ok: true; value: number }).value;
   const db = await getDb();
   await db
     .update(schema.criteria)
-    .set({ name, description: String(fd.get("description") ?? "").trim() })
+    .set({ name, description: String(fd.get("description") ?? "").trim(), weight })
     .where(and(eq(schema.criteria.id, criterionId), eq(schema.criteria.editionId, editionId)));
-  await audit(user.id, "criterion.update", "edition", editionId, null, { id: criterionId, name });
+  await audit(user.id, "criterion.update", "edition", editionId, null, { id: criterionId, name, weight });
   done(editionId, "Criterion saved.", "rubric");
 }
 

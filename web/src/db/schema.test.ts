@@ -21,6 +21,7 @@ describe("schema", () => {
   it("has every table the migrations create", () => {
     expect(tables.map((t) => getTableName(t)).sort()).toEqual(
       [
+        "archive_comments",
         "audit_log",
         "awards",
         "ballots",
@@ -42,6 +43,8 @@ describe("schema", () => {
   it("deletes an edition's data with it, and keeps credits when accounts go", () => {
     expect(foreignKeys().sort()).toEqual(
       [
+        "archive_comments.entry_id -> entries.id (cascade)",
+        "archive_comments.hidden_by -> users.id (set null)",
         "audit_log.actor_user_id -> users.id (set null)",
         "awards.criterion_id -> criteria.id (set null)",
         "awards.edition_id -> editions.id (cascade)",

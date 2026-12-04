@@ -13,6 +13,7 @@ export default async function OrganizeLayout({ children }: { children: React.Rea
         </NavLink>
         <NavLink href="/organize/people">People</NavLink>
         {user.siteRole === "owner" && <NavLink href="/organize/team">Organizers</NavLink>}
+        <NavLink href="/organize/export">Export</NavLink>
         <NavLink href="/organize/audit">Audit log</NavLink>
       </nav>
       {children}

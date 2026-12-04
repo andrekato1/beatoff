@@ -558,9 +558,10 @@ img {
   display: block;
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(3.5rem, 11vw, 8.5rem);
-  line-height: 0.88;
+  font-size: clamp(2.25rem, 6.2vw, 5.75rem);
+  line-height: 0.94;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
   color: var(--tungsten);
   text-shadow: 0 0 40px rgba(196, 90, 255, 0.35);
 }
@@ -589,10 +590,11 @@ img {
 .support .act-team {
   display: block;
   font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(2.25rem, 5.5vw, 4rem);
-  line-height: 0.95;
+  font-weight: 400;
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  line-height: 0.98;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .support .act-meta {
@@ -674,33 +676,34 @@ img {
 /* Awards */
 .awards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  border-top: 1px solid var(--rig);
-  border-bottom: 1px solid var(--rig);
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1px;
+  background: var(--rig);
+  border: 1px solid var(--rig);
 }
 
 .award {
-  padding: 26px 24px 28px 0;
-}
-.award + .award {
-  padding-left: 24px;
-  border-left: 1px solid var(--rig);
+  padding: 24px;
+  background: var(--backstage);
 }
 
 .award h3 {
   margin: 0;
+  font-family: var(--font-mono), monospace;
   font-weight: 500;
-  font-size: 0.9375rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--house);
 }
 
 .award-team {
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   font-family: var(--display);
-  font-weight: 800;
-  font-size: 2rem;
-  line-height: 1;
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 
 .award-score {
@@ -1018,13 +1021,8 @@ img {
   .awards {
     grid-template-columns: 1fr;
   }
-  .award,
-  .award + .award {
-    padding: 20px 0;
-    border-left: 0;
-  }
-  .award + .award {
-    border-top: 1px solid var(--rig);
+  .award {
+    padding: 20px;
   }
 
   .scoreboard-head {

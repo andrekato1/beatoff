@@ -30,7 +30,7 @@ export const testDb = () => g.__beatoffDb!;
 beforeEach(async () => {
   const db = await testDb();
   await db.execute(sql`TRUNCATE users, sessions, people, editions, criteria, entries, entry_members, invites,
-    ballots, scores, comments, results, awards, audit_log CASCADE`);
+    ballots, scores, comments, archive_comments, results, awards, audit_log CASCADE`);
 });
 
 let seq = 0;

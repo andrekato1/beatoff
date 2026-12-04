@@ -108,12 +108,12 @@ describe("EditionAdminPage", () => {
     expect(buttons(section(a.body, "rubric"))).toEqual(["Save", "Remove", "Add"]);
 
     const locked = await makeEdition("voting");
-    await makeCriterion(locked.id, { name: "Mix", description: "Sound", position: 0 });
+    await makeCriterion(locked.id, { name: "Mix", description: "Sound", position: 0, weight: 1.5 });
     await makeCriterion(locked.id, { name: "Vibe", position: 1 });
     const b = await adminPage(locked.id);
     const rubric = section(b.body, "rubric")!;
     expect(rubric.textContent).toContain("Locked: voting has opened");
-    expect([...rubric.querySelectorAll(".stack p")].map((p) => p.textContent)).toEqual(["Mix: Sound", "Vibe"]);
+    expect([...rubric.querySelectorAll(".stack p")].map((p) => p.textContent)).toEqual(["Mix (1.5×): Sound", "Vibe"]);
     expect(buttons(rubric)).toEqual([]);
   });
 
@@ -171,7 +171,8 @@ describe("EditionAdminPage", () => {
     expect((rows[0].querySelector('input[name="youtube"]') as HTMLInputElement).value).toBe(
       "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
     );
-    expect((getByRole("combobox", { name: "Status of Song B" }) as HTMLSelectElement).value).toBe("hidden");
+    expect(getByRole("combobox", { name: "Status of Song B" }).textContent).toContain("Hidden");
+    expect((rows[1].querySelector('input[name="status"]') as HTMLInputElement).value).toBe("hidden");
     expect(getByRole("link", { name: "Song A" }).getAttribute("href")).toBe(`/entries/${a.id}`);
   });
 
@@ -269,7 +270,7 @@ describe("EditionAdminPage", () => {
         { editionId: e.id, entryId: stray.id, label: "Odd one" },
       ]);
 
-      const { body, getByRole, getAllByRole } = await adminPage(e.id);
+      const { body, getByRole } = await adminPage(e.id);
       expect((section(body, "entries")!.querySelector("details") as HTMLDetailsElement).open).toBe(false);
       expect((getByRole("spinbutton", { name: "Placement of Ranked" }) as HTMLInputElement).value).toBe("2");
       expect((getByRole("spinbutton", { name: "Placement of Unranked" }) as HTMLInputElement).value).toBe("");
@@ -277,9 +278,7 @@ describe("EditionAdminPage", () => {
         .filter((f) => f.textContent!.includes("Remove"))
         .map((f) => f.querySelector("span")!.textContent);
       expect(awardRows).toEqual(["Best vibes: Team R", "Odd one: "]);
-      expect(getAllByRole("option").map((o) => o.textContent)).toEqual(
-        expect.arrayContaining(["Team R: Ranked", "Team U: Unranked"]),
-      );
+      expect(getByRole("combobox", { name: "Entry" }).getAttribute("placeholder")).toBe("Search an entry…");
       expect(getByRole("button", { name: "Add award" })).toBeTruthy();
     });
 
