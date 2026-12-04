@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:vercel": "tsx scripts/preview-db.ts && next build",
+    "build:vercel": "tsx scripts/preview-db.ts && next build && tsx scripts/migrate-production.ts",
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write .",

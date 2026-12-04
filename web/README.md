@@ -74,7 +74,7 @@ The whole setup fits in free tiers. The only cost is the domain.
    - Add the redirect `https://<your-domain>/auth/callback`. For local testing with real Discord, also add `http://localhost:3000/auth/callback`.
 2. **JLR server ID.** In Discord, turn on Developer Mode (User Settings → Advanced). Then right-click the server and choose **Copy Server ID**.
 3. **Your owner ID.** Right-click your own name and choose **Copy User ID**.
-4. **Database.** Create a free project at https://neon.com. Copy its **pooled** connection string for Vercel, and its **direct** one (pooling off) for migrations.
+4. **Database.** Create a free project at https://neon.com. Copy its **pooled** connection string for Vercel. Migrations use the direct one, which the build works out from it.
 5. **Hosting.** Import the repository at https://vercel.com, set the **Root Directory** to `web`, and set the Node.js version to 24.x to match CI. Then, under Settings → Environment Variables, add the variables below. Tick **Production only**, so previews never use the production database, and mark the secrets **Sensitive**. Redeploy afterwards so they take effect.
 
    | Variable | Value |
@@ -86,13 +86,11 @@ The whole setup fits in free tiers. The only cost is the domain.
    | `OWNER_DISCORD_IDS` | Your Discord user ID (comma-separate several) |
 
    Leave `DEV_LOGIN` unset in production. It's ignored there anyway.
-6. **Migrations.** Run them against Neon once, then again after any schema change. In PowerShell, from `web/`, with the direct connection string:
-
-   ```powershell
-   $env:DATABASE_URL = "<neon direct connection string>"; npm run db:migrate
-   ```
-
-   Then clear it with `Remove-Item Env:DATABASE_URL`, or close the terminal. Until then, everything run there, `npm run dev` and `db:seed` included, uses the production database.
+6. **Migrations.** Nothing to run: every production build applies the migrations the database doesn't have yet, after `next build` (`scripts/migrate-production.ts`). The build log ends with `Migrated production: …` or `Production is already up to date.`
+   - **If it fails,** the deploy fails and Vercel keeps serving the previous version. The migrations run in one transaction, so nothing is half applied.
+   - **The old version runs on the new schema** until the deploy finishes, and again if you roll back, because a rollback doesn't undo migrations. So a migration mustn't break the version before it. Adding is fine. To drop or rename something, first merge a PR that stops using it, then one that removes it.
+   - **Two branches with a migration each:** Drizzle skips one dated before the newest applied, so the build refuses it. After merging `main`, if it brought a newer migration than yours, delete yours and run `npm run db:generate` again.
+   - **By hand,** if you ever need it: `npm run db:migrate` with `DATABASE_URL` set to Neon's **direct** connection string. Clear it afterwards with `Remove-Item Env:DATABASE_URL`, or everything run in that terminal uses the production database.
 7. **Check sign-in.** If Discord refuses the sign-in, look at the redirect the site sends: `curl.exe -s -o NUL -w "%{redirect_url}" https://<your-domain>/auth/discord`. Its `redirect_uri` must match the Discord app's redirect exactly.
 
 ## Previews
@@ -103,7 +101,7 @@ Vercel builds a preview of every pull request. All previews share one Neon branc
 2. Drops and recreates the schema, then runs the migrations from the PR's branch. This also clears out migrations left by abandoned PRs.
 3. Loads the same sample data as `npm run db:seed`.
 
-Production and local builds skip it. Production migrations stay manual (step 6 above).
+Production and local builds skip it. Production has its own step, which only applies migrations (step 6 above).
 
 What this means:
 - **Anything typed into a preview disappears** when anyone pushes to any PR, because every push rebuilds and reseeds it.
@@ -129,7 +127,7 @@ To set it up:
 ## How it's built
 
 - **Framework:** Next.js 16 (App Router, server actions), rendered per request. Cache Components is deliberately left off; see `next.config.ts`.
-- **Database:** Drizzle ORM on Postgres. That's Neon in production and PGlite locally. The schema is in `src/db/schema.ts`, and migrations are in `drizzle/`. Change the schema, then run `npm run db:generate`.
+- **Database:** Drizzle ORM on Postgres. That's Neon in production and PGlite locally. The schema is in `src/db/schema.ts`, and migrations are in `drizzle/`. Change the schema, then run `npm run db:generate`. Merging to `main` applies it to production (see Going live, step 6).
 - **Sign-in:** Discord OAuth written by hand in `src/app/auth/*`, with database sessions in an httpOnly cookie. It asks for `identify`, plus `guilds.members.read` when `DISCORD_GUILD_ID` is set. Server membership is checked at each sign-in.
 - **Rules:** pure functions in `src/lib/phase.ts`, `results.ts` and `conflicts.ts`, with tests in `rules.test.ts`.
 - **Organizer actions:** everything is in `src/app/organize/actions.ts`, and every change is written to the audit log.
