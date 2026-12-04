@@ -7,12 +7,13 @@ import { ResultsView } from "./ResultsView";
 
 afterEach(cleanup);
 
-const criterion = (id: string, name: string): Criterion => ({
+const criterion = (id: string, name: string, weight = 1): Criterion => ({
   id,
   editionId: "ed",
   name,
   description: "",
   position: 0,
+  weight,
 });
 const criteria = [criterion("c1", "Mix"), criterion("c2", "Vibe")];
 
@@ -237,5 +238,32 @@ describe("ResultsView", () => {
     expect(screen.getByRole("button", { name: "View full poster for Beatoff #7" })).toBeTruthy();
     const tips = [...document.querySelectorAll(".sr-overall [role='tooltip']")].map((t) => t.textContent);
     expect(tips).toEqual(["Joint highest overall · Winner", "Joint highest overall · Winner"]);
+  });
+
+  it("shows criterion weights in the scoreboard header and note when custom weights are used", () => {
+    view({
+      criteria: [criterion("c1", "Theme", 1.4), criterion("c2", "Mix", 0.9)],
+      ranked: [row("a", 1, { overall: 4.5, criterionScores: { c1: 5, c2: 4 } })],
+    });
+    expect(screen.getByText("Scores are averages from 0 to 5 · Overall is weighted")).toBeTruthy();
+    expect(document.querySelector(".scoreboard-head")!.textContent).toContain("Theme (1.4×)");
+    expect(document.querySelector(".scoreboard-head")!.textContent).toContain("Mix (0.9×)");
+  });
+
+  it("caps comments in each expanded row and links to the entry page via Show more", () => {
+    view({
+      ranked: [row("a", 1)],
+      comments: [
+        { entryId: "a", body: "One", author: "JoseLuRu" },
+        { entryId: "a", body: "Two", author: null },
+        { entryId: "a", body: "Three", author: null },
+        { entryId: "a", body: "Four", author: null },
+        { entryId: "a", body: "Five", author: null },
+      ],
+    });
+    const rowEl = document.querySelector<HTMLDetailsElement>(".score-row")!;
+    expect(rowEl.querySelectorAll("blockquote")).toHaveLength(3);
+    const showMore = within(rowEl).getByRole("link", { name: "Show more (2 more)" });
+    expect(showMore.getAttribute("href")).toBe("/entries/a#comments");
   });
 });

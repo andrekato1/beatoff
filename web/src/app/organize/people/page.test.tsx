@@ -18,23 +18,11 @@ describe("PeoplePage", () => {
     await addMember((await makeEntry(e.id)).id, solo.id);
     const quiet = await makePerson({ userId: (await makeUser({ username: "quiet" })).id, displayName: "Quiet" });
 
-    const { body, getByRole, getAllByRole } = await renderPage(PeoplePage(search({ ok: "Name saved." })));
+    const { getByRole, getAllByRole } = await renderPage(PeoplePage(search({ ok: "Name saved." })));
     expect(getByRole("status").textContent).toBe("Name saved.");
-    const options = (id: string) => [...body.querySelectorAll(`#${id} option`)].map((o) => o.textContent);
-    expect(options("from")).toEqual([
-      "Pick a credit",
-      "Another (name only)",
-      "Guest (name only)",
-      "Kaede (@kaede)",
-      "Quiet (@quiet)",
-    ]);
-    expect(options("into")).toEqual([
-      "Pick who it is",
-      "Kaede (@kaede)",
-      "Quiet (@quiet)",
-      "Another (name only)",
-      "Guest (name only)",
-    ]);
+    expect(getByRole("combobox", { name: "Credit" }).getAttribute("placeholder")).toBe("Search a credit…");
+    expect(getByRole("combobox", { name: "Belongs to" }).getAttribute("placeholder")).toBe("Search who it is…");
+    expect(getByRole("searchbox", { name: "Filter people" })).toBeTruthy();
 
     expect(getByRole("heading", { name: "Name-only credits (2)" })).toBeTruthy();
     expect(getByRole("heading", { name: "Discord accounts (2)" })).toBeTruthy();

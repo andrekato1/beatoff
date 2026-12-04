@@ -83,7 +83,7 @@ export default async function VotePage({ params }: { params: Promise<{ slug: str
               userId: m.userId,
             })),
           }))}
-          criteria={criteria.map((c) => ({ id: c.id, name: c.name, description: c.description }))}
+          criteria={criteria.map((c) => ({ id: c.id, name: c.name, description: c.description, weight: c.weight }))}
           initialScores={Object.fromEntries(scores.map((s) => [`${s.entryId}|${s.criterionId}`, s.value]))}
           initialComments={Object.fromEntries(
             comments.map((c) => [c.entryId, { body: c.body, anonymous: c.anonymous }]),

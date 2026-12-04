@@ -76,25 +76,62 @@ describe("guards", () => {
 });
 
 describe("createEdition", () => {
-  it("creates a draft edition with the default rubric", async () => {
+  it("creates a draft edition with custom editable rubric criteria and weights, or defaults", async () => {
     const user = await organizer();
-    const { path, params } = await go(() => createEdition(form({ number: "7", theme: " Ending credits " })));
+    const { path, params } = await go(() =>
+      createEdition(
+        form({
+          number: "7",
+          theme: " Ending credits ",
+          customRubric: "1",
+          criterionName: ["Theme Expression", "Production"],
+          criterionDescription: ["Duality fit"],
+          criterionWeight: ["1.4"],
+        }),
+      ),
+    );
     const [edition] = await (await db()).select().from(schema.editions);
     expect(edition).toMatchObject({ number: 7, slug: "beatoff-7", theme: "Ending credits", isArchiveImport: false });
     expect(path).toBe(page(edition.id));
     expect(params).toEqual({});
     const criteria = await (await db()).select().from(schema.criteria).orderBy(asc(schema.criteria.position));
-    expect(criteria.map((c) => [c.name, c.position])).toEqual([
-      ["Originality", 0],
-      ["Execution", 1],
-      ["Use of the theme", 2],
+    expect(criteria.map((c) => [c.name, c.description, c.position, c.weight])).toEqual([
+      ["Theme Expression", "Duality fit", 0, 1.4],
+      ["Production", "", 1, 1],
     ]);
     expect(await lastAudit()).toMatchObject({
       actorUserId: user.id,
       action: "edition.create",
       targetId: edition.id,
-      after: { number: 7, theme: "Ending credits", archive: false },
+      after: {
+        number: 7,
+        theme: "Ending credits",
+        archive: false,
+        criteria: [
+          { name: "Theme Expression", description: "Duality fit", weight: 1.4 },
+          { name: "Production", description: "", weight: 1 },
+        ],
+      },
     });
+
+    await go(() => createEdition(form({ number: "8", theme: "Default" })));
+    const ed8 = (await (await db()).select().from(schema.editions)).find((e) => e.number === 8)!;
+    const c8 = await (
+      await db()
+    )
+      .select()
+      .from(schema.criteria)
+      .where(eq(schema.criteria.editionId, ed8.id))
+      .orderBy(asc(schema.criteria.position));
+    expect(c8.map((c) => [c.name, c.weight])).toEqual([
+      ["Originality", 1],
+      ["Execution", 1],
+      ["Use of the theme", 1],
+    ]);
+
+    await go(() => createEdition(form({ number: "9", theme: "Empty rubric", customRubric: "1" })));
+    const ed9 = (await (await db()).select().from(schema.editions)).find((e) => e.number === 9)!;
+    expect(await (await db()).select().from(schema.criteria).where(eq(schema.criteria.editionId, ed9.id))).toEqual([]);
   });
 
   it("creates an archive edition with no rubric", async () => {
@@ -105,13 +142,26 @@ describe("createEdition", () => {
     expect(await (await db()).select().from(schema.criteria)).toEqual([]);
   });
 
-  it("rejects bad input and duplicate numbers", async () => {
+  it("rejects bad input, invalid custom criteria/weights, and duplicate numbers", async () => {
     await organizer();
     expect(await go(() => createEdition(form({ number: "0", theme: "x" })))).toMatchObject({
       path: "/organize",
       params: { error: "Edition number must be 1 or more." },
     });
     expect((await go(() => createEdition(form({ number: "2", theme: " " })))).params.error).toBe("Add the theme.");
+    expect(
+      (await go(() => createEdition(form({ number: "2", theme: "x", customRubric: "1", criterionName: [" "] })))).params
+        .error,
+    ).toBe("Give every criterion a name.");
+    expect(
+      (
+        await go(() =>
+          createEdition(
+            form({ number: "2", theme: "x", customRubric: "1", criterionName: ["Mix"], criterionWeight: ["0"] }),
+          ),
+        )
+      ).params.error,
+    ).toBe("Weight must be between 0.1 and 100.");
     await makeEdition("draft", { number: 3, slug: "beatoff-3" });
     expect((await go(() => createEdition(form({ number: "3", theme: "x" })))).params.error).toBe(
       "Beatoff #3 already exists.",
@@ -299,35 +349,46 @@ describe("deleteEdition", () => {
 });
 
 describe("rubric", () => {
-  it("adds criteria at the end", async () => {
+  it("adds criteria at the end with optional weight", async () => {
     await organizer();
     const e = await makeEdition("draft");
     await makeCriterion(e.id, { position: 0 });
-    const res = await go(() => addCriterion(e.id, form({ name: " Groove ", description: " Feel " })));
+    const res = await go(() => addCriterion(e.id, form({ name: " Groove ", description: " Feel ", weight: "1.5" })));
     expect(res).toEqual({ path: page(e.id), hash: "rubric", params: { ok: "Added “Groove”." } });
     const [, added] = await (await db()).select().from(schema.criteria).orderBy(asc(schema.criteria.position));
-    expect(added).toMatchObject({ name: "Groove", description: "Feel", position: 1 });
-    expect(await lastAudit()).toMatchObject({ action: "criterion.add", after: { id: added.id, name: "Groove" } });
+    expect(added).toMatchObject({ name: "Groove", description: "Feel", position: 1, weight: 1.5 });
+    expect(await lastAudit()).toMatchObject({
+      action: "criterion.add",
+      after: { id: added.id, name: "Groove", weight: 1.5 },
+    });
   });
 
-  it("needs a criterion name", async () => {
+  it("needs a criterion name and a valid weight", async () => {
     await organizer();
     const e = await makeEdition("draft");
     expect((await go(() => addCriterion(e.id, form()))).params.error).toBe("Give the criterion a name.");
+    expect((await go(() => addCriterion(e.id, form({ name: "Mix", weight: "-1" })))).params.error).toBe(
+      "Weight must be between 0.1 and 100.",
+    );
     const c = await makeCriterion(e.id);
     expect((await go(() => updateCriterion(e.id, c.id, form({ name: "" })))).params.error).toBe(
       "A criterion needs a name.",
     );
     expect((await go(() => updateCriterion(e.id, c.id, form()))).params.error).toBe("A criterion needs a name.");
+    expect((await go(() => updateCriterion(e.id, c.id, form({ name: "Mix", weight: "0" })))).params.error).toBe(
+      "Weight must be between 0.1 and 100.",
+    );
   });
 
   it("updates and removes criteria", async () => {
     await organizer();
     const e = await makeEdition("submissions");
     const c = await makeCriterion(e.id, { name: "Old", description: "d" });
-    expect((await go(() => updateCriterion(e.id, c.id, form({ name: "New" })))).params.ok).toBe("Criterion saved.");
+    expect((await go(() => updateCriterion(e.id, c.id, form({ name: "New", weight: "2" })))).params.ok).toBe(
+      "Criterion saved.",
+    );
     const [saved] = await (await db()).select().from(schema.criteria);
-    expect(saved).toMatchObject({ name: "New", description: "" });
+    expect(saved).toMatchObject({ name: "New", description: "", weight: 2 });
 
     expect((await go(() => removeCriterion(e.id, c.id))).params.ok).toBe("Criterion removed.");
     expect(await (await db()).select().from(schema.criteria)).toEqual([]);

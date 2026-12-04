@@ -16,7 +16,7 @@ describe("OrganizeLayout", () => {
   it("shows the Organizers tab only to owners", async () => {
     await signIn(await makeUser({ siteRole: "organizer" }));
     const org = await renderPage(OrganizeLayout({ children: page }));
-    expect(org.getAllByRole("link").map((a) => a.textContent)).toEqual(["Editions", "People", "Audit log"]);
+    expect(org.getAllByRole("link").map((a) => a.textContent)).toEqual(["Editions", "People", "Export", "Audit log"]);
     expect(org.text).toContain("Page body");
 
     await signIn(await makeUser({ siteRole: "owner" }));
@@ -25,6 +25,7 @@ describe("OrganizeLayout", () => {
       "Editions",
       "People",
       "Organizers",
+      "Export",
       "Audit log",
     ]);
   });

@@ -86,6 +86,16 @@ describe("EditionPage", () => {
     const b = await editionPage(rubricOnly.slug);
     expect(b.text).toContain("Every entry is scored from 0 to 5 on:");
     expect(b.body.querySelectorAll("p.prose")).toHaveLength(1);
+
+    const weighted = await makeEdition("announced");
+    await makeCriterion(weighted.id, { name: "Theme", weight: 1.4, position: 0 });
+    await makeCriterion(weighted.id, { name: "Mix", weight: 0.9, position: 1 });
+    const w = await editionPage(weighted.slug);
+    expect(w.text).toContain("Every entry is scored from 0 to 5 on (overall is weighted):");
+    expect([...w.body.querySelectorAll("ul.prose li")].map((li) => li.textContent)).toEqual([
+      "Theme (1.4×)",
+      "Mix (0.9×)",
+    ]);
   });
 
   it("drops the rules section and the schedule when there's nothing to show", async () => {

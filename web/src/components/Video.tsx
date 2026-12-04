@@ -25,22 +25,30 @@ export function Video({ id, title, embeddable = true }: { id: string; title: str
     );
   }
 
+  if (!embeddable) {
+    return (
+      <div className="video-frame flex flex-col items-center justify-center gap-3 bg-background px-6 py-8 text-center">
+        <p className="m-0 font-display text-sm tracking-wide text-foreground uppercase">Video unavailable here</p>
+        <p className="m-0 max-w-sm text-xs text-muted-foreground">
+          This video is private, unavailable, or can’t be embedded.
+        </p>
+        <a className="btn btn-small mt-1" href={watchUrl(id)} target="_blank" rel="noreferrer">
+          Watch on YouTube
+        </a>
+      </div>
+    );
+  }
+
   return (
     <div className="video-frame">
       <img src={thumbnailUrl(id)} alt="" loading="lazy" />
-      {embeddable ? (
-        <button type="button" className="video-play" onClick={() => setPlaying(true)} aria-label={`Play ${title}`}>
-          <span>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 3.5v17l14-8.5z" fill="currentColor" />
-            </svg>
-          </span>
-        </button>
-      ) : (
-        <a className="video-link" href={watchUrl(id)} target="_blank" rel="noreferrer">
-          Watch on YouTube
-        </a>
-      )}
+      <button type="button" className="video-play" onClick={() => setPlaying(true)} aria-label={`Play ${title}`}>
+        <span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3.5v17l14-8.5z" fill="currentColor" />
+          </svg>
+        </span>
+      </button>
     </div>
   );
 }

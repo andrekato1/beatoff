@@ -7,10 +7,13 @@ import { findConflicts } from "@/lib/conflicts";
 import { getCriteria, getEditionById, getEditionEntries } from "@/lib/data";
 import { formatDate, toInputUtc } from "@/lib/format";
 import { PHASE_LABEL, phaseAtLeast } from "@/lib/phase";
+import { formatWeight } from "@/lib/results";
 import { formatRoles, MEMBER_ROLES } from "@/lib/roles";
 import { watchUrl } from "@/lib/youtube";
 import { AvatarStack } from "@/components/Avatar";
 import { Flash } from "@/components/Flash";
+import { FormCombobox } from "@/components/ui/combobox";
+import { FormSelect } from "@/components/ui/select";
 import {
   addArchiveEntry,
   addCriterion,
@@ -28,6 +31,12 @@ import {
   updateCriterion,
   updateEdition,
 } from "@/app/organize/actions";
+
+const ENTRY_STATUS_OPTIONS = [
+  { value: "active", label: "Active" },
+  { value: "hidden", label: "Hidden" },
+  { value: "disqualified", label: "Disqualified" },
+];
 
 export default async function EditionAdminPage({
   params,
@@ -264,7 +273,7 @@ export default async function EditionAdminPage({
         <p className="muted small" style={{ marginTop: 0 }}>
           {rubricLocked
             ? "Locked: voting has opened, so the criteria can’t change."
-            : "Each criterion is scored 0 to 5. The overall score is the average of the criteria."}
+            : "Each criterion is scored 0 to 5. The overall score is the weighted average of the criteria (default weight 1)."}
         </p>
         {criteria.length === 0 && <p className="muted">No criteria yet.</p>}
         <div className="stack">
@@ -272,6 +281,7 @@ export default async function EditionAdminPage({
             rubricLocked ? (
               <p key={c.id} style={{ margin: 0 }}>
                 <b>{c.name}</b>
+                {c.weight !== 1 && <span className="muted"> ({formatWeight(c.weight)})</span>}
                 {c.description && <span className="muted">: {c.description}</span>}
               </p>
             ) : (
@@ -281,13 +291,27 @@ export default async function EditionAdminPage({
                   style={{ flex: 1, alignItems: "end" }}
                   action={updateCriterion.bind(null, id, c.id)}
                 >
-                  <div className="field" style={{ flex: "1 1 180px" }}>
+                  <div className="field" style={{ flex: "1 1 160px" }}>
                     <label htmlFor={`n-${c.id}`}>Name</label>
                     <input className="input" id={`n-${c.id}`} name="name" defaultValue={c.name} required />
                   </div>
-                  <div className="field" style={{ flex: "2 1 240px" }}>
+                  <div className="field" style={{ flex: "2 1 220px" }}>
                     <label htmlFor={`d-${c.id}`}>Description</label>
                     <input className="input" id={`d-${c.id}`} name="description" defaultValue={c.description} />
+                  </div>
+                  <div className="field" style={{ flex: "0 0 96px" }}>
+                    <label htmlFor={`w-${c.id}`}>Weight</label>
+                    <input
+                      className="input"
+                      id={`w-${c.id}`}
+                      name="weight"
+                      type="number"
+                      step="0.1"
+                      min="0.1"
+                      max="100"
+                      defaultValue={c.weight}
+                      required
+                    />
                   </div>
                   <button className="btn btn-small" type="submit">
                     Save
@@ -304,13 +328,26 @@ export default async function EditionAdminPage({
         </div>
         {!rubricLocked && (
           <form className="row" style={{ marginTop: 22, alignItems: "end" }} action={addCriterion.bind(null, id)}>
-            <div className="field" style={{ flex: "1 1 180px" }}>
+            <div className="field" style={{ flex: "1 1 160px" }}>
               <label htmlFor="new-c">New criterion</label>
               <input className="input" id="new-c" name="name" placeholder="e.g. Production" required />
             </div>
-            <div className="field" style={{ flex: "2 1 240px" }}>
+            <div className="field" style={{ flex: "2 1 220px" }}>
               <label htmlFor="new-cd">Description</label>
               <input className="input" id="new-cd" name="description" placeholder="Optional" />
+            </div>
+            <div className="field" style={{ flex: "0 0 96px" }}>
+              <label htmlFor="new-cw">Weight</label>
+              <input
+                className="input"
+                id="new-cw"
+                name="weight"
+                type="number"
+                step="0.1"
+                min="0.1"
+                max="100"
+                defaultValue="1"
+              />
             </div>
             <button className="btn btn-small" type="submit">
               Add
@@ -432,17 +469,12 @@ export default async function EditionAdminPage({
                     </td>
                     <td>
                       <form className="row" action={setEntryStatus.bind(null, id, e.id)}>
-                        <select
-                          className="select"
+                        <FormSelect
                           name="status"
                           defaultValue={e.status}
-                          aria-label={`Status of ${e.title}`}
-                          style={{ width: "auto" }}
-                        >
-                          <option value="active">Active</option>
-                          <option value="hidden">Hidden</option>
-                          <option value="disqualified">Disqualified</option>
-                        </select>
+                          ariaLabel={`Status of ${e.title}`}
+                          options={ENTRY_STATUS_OPTIONS}
+                        />
                         <button className="btn btn-small" type="submit">
                           Set
                         </button>
@@ -548,15 +580,15 @@ export default async function EditionAdminPage({
                   <label htmlFor="aw-label">Award</label>
                   <input className="input" id="aw-label" name="label" placeholder="Best originality" required />
                 </div>
-                <div className="field" style={{ flex: "1 1 200px" }}>
+                <div className="field" style={{ flex: "1 1 240px" }}>
                   <label htmlFor="aw-entry">Entry</label>
-                  <select className="select" id="aw-entry" name="entryId" required>
-                    {entries.map((e) => (
-                      <option key={e.id} value={e.id}>
-                        {e.teamName}: {e.title}
-                      </option>
-                    ))}
-                  </select>
+                  <FormCombobox
+                    id="aw-entry"
+                    name="entryId"
+                    required
+                    placeholder="Search an entry…"
+                    options={entries.map((e) => ({ value: e.id, label: e.title, meta: e.teamName }))}
+                  />
                 </div>
                 <button className="btn btn-small" type="submit">
                   Add award

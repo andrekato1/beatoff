@@ -191,28 +191,42 @@ export async function getPublishedResults(editionId: string) {
 
 export type PublicComment = { entryId: string; body: string; author: string | null };
 
-/** Visible comments for an edition's entries; anonymous ones carry no author. */
+/** Visible comments for an edition's entries (ballot comments plus imported archive comments). */
 export async function getComments(entryIds: string[]): Promise<PublicComment[]> {
   if (entryIds.length === 0) return [];
   const db = await getDb();
-  const rows = await db
-    .select({
-      entryId: schema.comments.entryId,
-      body: schema.comments.body,
-      anonymous: schema.comments.anonymous,
-      author: schema.users.displayName,
-    })
-    .from(schema.comments)
-    .innerJoin(schema.ballots, eq(schema.ballots.id, schema.comments.ballotId))
-    .innerJoin(schema.users, eq(schema.users.id, schema.ballots.voterUserId))
-    .where(
-      and(
-        inArray(schema.comments.entryId, entryIds),
-        isNull(schema.comments.hiddenBy),
-        isNotNull(schema.ballots.submittedAt),
+  const [ballotRows, archiveRows] = await Promise.all([
+    db
+      .select({
+        entryId: schema.comments.entryId,
+        body: schema.comments.body,
+        anonymous: schema.comments.anonymous,
+        author: schema.users.displayName,
+      })
+      .from(schema.comments)
+      .innerJoin(schema.ballots, eq(schema.ballots.id, schema.comments.ballotId))
+      .innerJoin(schema.users, eq(schema.users.id, schema.ballots.voterUserId))
+      .where(
+        and(
+          inArray(schema.comments.entryId, entryIds),
+          isNull(schema.comments.hiddenBy),
+          isNotNull(schema.ballots.submittedAt),
+        ),
       ),
-    );
-  return rows.map((r) => ({ entryId: r.entryId, body: r.body, author: r.anonymous ? null : r.author }));
+    db
+      .select({
+        entryId: schema.archiveComments.entryId,
+        body: schema.archiveComments.body,
+        author: schema.archiveComments.author,
+      })
+      .from(schema.archiveComments)
+      .where(and(inArray(schema.archiveComments.entryId, entryIds), isNull(schema.archiveComments.hiddenBy)))
+      .orderBy(asc(schema.archiveComments.position)),
+  ]);
+  return [
+    ...ballotRows.map((r) => ({ entryId: r.entryId, body: r.body, author: r.anonymous ? null : r.author })),
+    ...archiveRows,
+  ];
 }
 
 /** Editions whose results are out, newest first, with their winners. */

@@ -2,7 +2,7 @@
  * Scoring rules (openspec/specs/voting and openspec/specs/results):
  * - Only submitted ballots count.
  * - Criterion score = average of every counted score for that entry and criterion.
- * - Overall = average of the entry's criterion scores (equal weights).
+ * - Overall = weighted average of the entry's criterion scores (each criterion defaults to weight 1).
  * - Ranking by overall; entries whose overall rounds to the same 2 decimals
  *   share a placement (1, 2, 2, 4).
  * - Each criterion's top entry gets an award; ties share it.
@@ -21,11 +21,30 @@ export type ComputedAward = { criterionId: string; entryId: string; score: numbe
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/** Parses a criterion weight input (blank defaults to 1; otherwise 0.1 to 100, rounded to 2 decimals). */
+export function parseCriterionWeight(
+  raw: FormDataEntryValue | null,
+): { ok: true; value: number } | { ok: false; error: string } {
+  if (raw === null || (typeof raw === "string" && !raw.trim())) return { ok: true, value: 1 };
+  const n = Number(String(raw).trim());
+  if (!Number.isFinite(n) || n < 0.1 || n > 100) {
+    return { ok: false, error: "Weight must be between 0.1 and 100." };
+  }
+  return { ok: true, value: round2(n) };
+}
+
+/** Formats a positive criterion weight multiplier cleanly, e.g. `1.4×` or `2×`. */
+export const formatWeight = (weight: number) => `${Number(weight.toFixed(2))}×`;
+
+/** Whether any criterion in a rubric uses a non-default weight. */
+export const hasCustomWeights = (criteria: readonly { weight: number }[]) => criteria.some((c) => c.weight !== 1);
+
 /** Ranks entries and picks each criterion's award from the counted scores, by the rules above. */
 export function computeResults(
   entryIds: string[],
   criterionIds: string[],
   scores: ScoreRow[],
+  weights: Record<string, number> = {},
 ): { entries: ComputedEntry[]; awards: ComputedAward[] } {
   const sums = new Map<string, { sum: number; n: number }>();
   for (const s of scores) {
@@ -42,11 +61,18 @@ export function computeResults(
       const acc = sums.get(`${entryId}|${c}`);
       if (acc && acc.n > 0) criterionScores[c] = round2(acc.sum / acc.n);
     }
-    const values = criterionIds.map((c) => criterionScores[c]).filter((v) => v !== undefined);
-    const overall =
-      values.length === criterionIds.length && values.length > 0
-        ? round2(values.reduce((a, b) => a + b, 0) / values.length)
-        : null;
+    const complete = criterionIds.length > 0 && criterionIds.every((c) => criterionScores[c] !== undefined);
+    let overall: number | null = null;
+    if (complete) {
+      let weightedSum = 0;
+      let weightTotal = 0;
+      for (const c of criterionIds) {
+        const w = weights[c] ?? 1;
+        weightedSum += criterionScores[c] * w;
+        weightTotal += w;
+      }
+      overall = round2(weightedSum / weightTotal);
+    }
     return { entryId, overall, criterionScores };
   });
 

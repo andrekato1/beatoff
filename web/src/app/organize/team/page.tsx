@@ -1,9 +1,8 @@
 import { asc } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { requireOwner } from "@/lib/auth";
-import { Avatar } from "@/components/Avatar";
 import { Flash } from "@/components/Flash";
-import { setSiteRole } from "@/app/organize/actions";
+import { OrganizersList } from "./OrganizersList";
 
 export const metadata = { title: "Organizers" };
 
@@ -25,34 +24,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
       <div style={{ marginTop: 24 }}>
         <Flash ok={sp.ok} error={sp.error} />
       </div>
-      <ul className="members">
-        {users.map((u) => (
-          <li key={u.id}>
-            <Avatar person={{ ...u, userId: u.id }} />
-            <span className="who">
-              <b>{u.displayName}</b>
-              <span>
-                @{u.username}
-                {u.isGuildMember ? "" : ", not in the server"}
-              </span>
-            </span>
-            {u.siteRole === "owner" || u.id === me.id ? (
-              <span className="tag tag-ok">{u.siteRole}</span>
-            ) : (
-              <form className="row" action={setSiteRole.bind(null, u.id)}>
-                <input type="hidden" name="role" value={u.siteRole === "organizer" ? "member" : "organizer"} />
-                {u.siteRole === "organizer" && <span className="tag tag-ok">organizer</span>}
-                <button
-                  className={u.siteRole === "organizer" ? "btn btn-small btn-danger" : "btn btn-small"}
-                  type="submit"
-                >
-                  {u.siteRole === "organizer" ? "Remove organizer" : "Make organizer"}
-                </button>
-              </form>
-            )}
-          </li>
-        ))}
-      </ul>
+      <OrganizersList users={users} meId={me.id} />
     </main>
   );
 }

@@ -223,13 +223,20 @@ describe("getComments", () => {
       { ballotId: anon.id, entryId: other.id, body: "Rude", hiddenBy: mod.id },
       { ballotId: draft.id, entryId: entry.id, body: "Not submitted" },
     ]);
+    await db.insert(schema.archiveComments).values([
+      { entryId: entry.id, body: "Absolute cinema", author: "JoseLuRu", position: 1 },
+      { entryId: entry.id, body: "Banger track", author: null, position: 0 },
+      { entryId: other.id, body: "Hidden archive", author: null, position: 0, hiddenBy: mod.id },
+    ]);
 
     const comments = await getComments([entry.id, other.id]);
-    expect(comments).toHaveLength(2);
+    expect(comments).toHaveLength(4);
     expect(comments).toEqual(
       expect.arrayContaining([
         { entryId: entry.id, body: "Great bass", author: "Mio" },
         { entryId: entry.id, body: "Loved it", author: null },
+        { entryId: entry.id, body: "Banger track", author: null },
+        { entryId: entry.id, body: "Absolute cinema", author: "JoseLuRu" },
       ]),
     );
   });
