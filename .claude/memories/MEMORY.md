@@ -82,6 +82,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 ## Known gaps
 
 - [gap-no-uptime-alert.md](gap-no-uptime-alert.md): Nothing tells anyone when the live site is down
+- [gap-production-migration-not-run-on-neon.md](gap-production-migration-not-run-on-neon.md): The production migration step has never run against Neon; its first deploy is the real test
 - [gap-results-preview-during-voting.md](gap-results-preview-during-voting.md): Organizers can see the running results while voting is open, which the voting spec forbids
 - [gap-audit-misses-rules-changes.md](gap-audit-misses-rules-changes.md): The audit log doesn't record changes to an edition's rules or brief
 - [gap-main-rules-not-enforced.md](gap-main-rules-not-enforced.md): GitHub doesn't enforce the rules on main; main-watch only flags afterwards
