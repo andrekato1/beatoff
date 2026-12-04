@@ -54,6 +54,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [decision-coverage-ratchet.md](decision-coverage-ratchet.md): 100% unit-test coverage, enforced by a ratchet in vitest.config.ts
 - [decision-free-hosting.md](decision-free-hosting.md): Vercel Hobby and Neon's free plan; about $1/month for the domain
 - [decision-shared-preview-database.md](decision-shared-preview-database.md): Previews share one schema-only Neon branch, wiped and reseeded with sample data on every preview build
+- [decision-production-migrations-on-deploy.md](decision-production-migrations-on-deploy.md): Production builds apply pending migrations after next build; a failed migration fails the deploy
 - [decision-neon-over-supabase.md](decision-neon-over-supabase.md): Neon, not Supabase, because Supabase's free projects pause
 - [decision-hand-written-discord-oauth.md](decision-hand-written-discord-oauth.md): Discord sign-in is written by hand, not with Auth.js
 - [decision-voting-not-blind.md](decision-voting-not-blind.md): Voting isn't blind: team names show on the ballot
@@ -75,10 +76,12 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 ## Gotchas
 
 - [gotcha-vercel-hobby-collaborator-deploys.md](gotcha-vercel-hobby-collaborator-deploys.md): Vercel Hobby only deploys teammates' commits because the repo is public
+- [gotcha-drizzle-skips-older-migrations.md](gotcha-drizzle-skips-older-migrations.md): Drizzle silently skips a migration dated before the newest one applied; regenerate it after merging main
 - [gotcha-memory-index-union-merge.md](gotcha-memory-index-union-merge.md): GitHub ignores the index's union merge rule, and union merges bring back deleted lines
 
 ## Known gaps
 
+- [gap-no-uptime-alert.md](gap-no-uptime-alert.md): Nothing tells anyone when the live site is down
 - [gap-main-rules-not-enforced.md](gap-main-rules-not-enforced.md): GitHub doesn't enforce the rules on main; main-watch only flags afterwards
 - [gap-merge-before-ci-finishes.md](gap-merge-before-ci-finishes.md): Nothing stops merging a PR while its CI is still running
 - [gap-guards-only-bind-claude.md](gap-guards-only-bind-claude.md): The hook and deny rules only bind Claude Code, and can be sidestepped

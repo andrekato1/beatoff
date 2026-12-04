@@ -11,4 +11,4 @@ All Vercel previews use one Neon branch, `preview`, created as **schema only** s
 - **One shared branch:** a branch per preview needs Neon's Vercel integration (a new connected service) and copies production data into each preview.
 - **Reseed on every deploy:** the seed's dates are relative to the day it runs, so voting on Beatoff #4 stays open. Dropping the schema also clears migrations left by abandoned PRs.
 - **The data guard:** a guard on environment variables alone fails in the likeliest accident, someone ticking Preview on the production `DATABASE_URL`.
-- **Production migrations stay manual.** Only previews migrate on deploy.
+- **Production is never reset.** Its builds only apply pending migrations (see [decision-production-migrations-on-deploy.md](decision-production-migrations-on-deploy.md)).

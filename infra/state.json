@@ -1,6 +1,6 @@
 {
   "$comment": "What is set up outside this repo, and how. Update it in the same PR as any change to these services. Record names, IDs, regions and which variables exist. NEVER put secret values here: this file is committed.",
-  "lastUpdated": "2026-11-28",
+  "lastUpdated": "2026-12-03",
   "updatedBy": "andrekato1",
   "github": {
     "status": "live",
@@ -36,7 +36,7 @@
     "framework": "nextjs",
     "productionBranch": "main",
     "previewDeployments": "every pull request. Previews use the Neon branch preview, which each preview build resets to the sample data; they have no sign-in yet. See web/README.md → Previews.",
-    "buildCommand": "npm run build:vercel (set in web/vercel.json): resets the preview database on preview builds only, then runs next build",
+    "buildCommand": "npm run build:vercel (set in web/vercel.json): resets the preview database on preview builds only, runs next build, then applies pending migrations on production builds only",
     "collaboratorDeploys": "work since the repo went public on 2026-11-28: previews of teammates' branches, and production for their merged PRs (first seen with #17). While it was private, Vercel blocked a teammate's branch, even when the owner deployed it from the dashboard. See .claude/memories/gotcha-vercel-hobby-collaborator-deploys.md.",
     "domains": ["beatoff-ten.vercel.app"],
     "environmentVariables": {
@@ -60,7 +60,7 @@
       "preview": "preview (schema only, so it never held production data; auto-delete off; reset by every preview build)"
     },
     "plan": "free",
-    "lastMigration": "0001_member_order (applied 2026-11-27 with npm run db:migrate)",
+    "migrations": "applied by every production build (web/scripts/migrate-production.ts). By hand until 2026-12-03, up to 0001_member_order on 2026-11-27",
     "projectId": "nameless-butterfly-52476405"
   },
   "discord": {
