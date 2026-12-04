@@ -4,6 +4,7 @@ import { getCurrentUser, isOrganizer } from "@/lib/auth";
 import { getCriteria, getEditionBySlug, getEditionEntries } from "@/lib/data";
 import { PHASE_LABEL, phaseAtLeast } from "@/lib/phase";
 import { editionSocialMetadata } from "@/lib/poster";
+import { formatWeight, hasCustomWeights } from "@/lib/results";
 import { AvatarStack } from "@/components/Avatar";
 import { EditionPoster } from "@/components/EditionPoster";
 import { Timeline } from "@/components/Timeline";
@@ -119,11 +120,15 @@ export default async function EditionPage({ params }: { params: Promise<{ slug: 
               {edition.rules && <p className="prose whitespace-pre-line">{edition.rules}</p>}
               {criteria.length > 0 && (
                 <>
-                  <p className="prose">Every entry is scored from 0 to 5 on:</p>
+                  <p className="prose">
+                    Every entry is scored from 0 to 5 on
+                    {hasCustomWeights(criteria) ? " (overall is weighted):" : ":"}
+                  </p>
                   <ul className="prose">
                     {criteria.map((c) => (
                       <li key={c.id}>
                         <b>{c.name}</b>
+                        {hasCustomWeights(criteria) && ` (${formatWeight(c.weight)})`}
                         {c.description && `: ${c.description}`}
                       </li>
                     ))}

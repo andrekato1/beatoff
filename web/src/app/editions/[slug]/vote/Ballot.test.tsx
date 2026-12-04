@@ -29,8 +29,8 @@ const entries = [
   },
 ];
 const criteria = [
-  { id: "c1", name: "Mix", description: "How it sounds" },
-  { id: "c2", name: "Vibe", description: "" },
+  { id: "c1", name: "Mix", description: "How it sounds", weight: 1 },
+  { id: "c2", name: "Vibe", description: "", weight: 1 },
 ];
 
 function ballot(props: Partial<Parameters<typeof Ballot>[0]> = {}) {

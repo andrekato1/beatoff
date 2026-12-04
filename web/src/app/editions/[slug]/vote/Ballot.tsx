@@ -18,7 +18,7 @@ export type BallotEntry = {
   members: { displayName: string; discordId: string | null; avatar: string | null; userId: string | null }[];
 };
 
-export type BallotCriterion = { id: string; name: string; description: string };
+export type BallotCriterion = { id: string; name: string; description: string; weight: number };
 
 /**
  * Ballot summary view on `/editions/[slug]/vote`: shows overall progress, each entry's saved scores

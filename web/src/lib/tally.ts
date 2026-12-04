@@ -38,6 +38,7 @@ export async function tallyEdition(editionId: string) {
     entryIds,
     criteria.map((c) => c.id),
     scores,
+    Object.fromEntries(criteria.map((c) => [c.id, c.weight])),
   );
 
   const byId = new Map(entries.map((e) => [e.id, e]));

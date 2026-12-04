@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { PHASE_LABEL, PHASE_ORDER, getPhase, phaseAtLeast, readDeadlines, validateDates } from "./phase";
-import { categoryStandouts, computeResults, isBallotComplete, ordinal } from "./results";
+import {
+  categoryStandouts,
+  computeResults,
+  formatWeight,
+  hasCustomWeights,
+  isBallotComplete,
+  ordinal,
+  parseCriterionWeight,
+} from "./results";
 import { findConflicts } from "./conflicts";
 import { parseYouTubeId } from "./youtube";
 
@@ -92,7 +100,7 @@ describe("phaseAtLeast", () => {
 });
 
 describe("computeResults", () => {
-  it("averages criteria, then averages those for the overall", () => {
+  it("averages criteria, then averages those for the overall (supporting custom weights)", () => {
     const { entries } = computeResults(
       ["a"],
       ["c1", "c2"],
@@ -104,6 +112,32 @@ describe("computeResults", () => {
     );
     expect(entries[0].criterionScores).toEqual({ c1: 4.5, c2: 3 });
     expect(entries[0].overall).toBe(3.75);
+
+    const weighted = computeResults(
+      ["a"],
+      ["c1", "c2"],
+      [
+        { entryId: "a", criterionId: "c1", value: 4 },
+        { entryId: "a", criterionId: "c2", value: 5 },
+      ],
+      { c1: 1, c2: 2 },
+    );
+    // (4*1 + 5*2) / 3 = 14 / 3 = 4.67
+    expect(weighted.entries[0].overall).toBe(4.67);
+  });
+
+  it("validates and formats criterion weights", () => {
+    expect(parseCriterionWeight(null)).toEqual({ ok: true, value: 1 });
+    expect(parseCriterionWeight("   ")).toEqual({ ok: true, value: 1 });
+    expect(parseCriterionWeight("1.4")).toEqual({ ok: true, value: 1.4 });
+    expect(parseCriterionWeight("0.9")).toEqual({ ok: true, value: 0.9 });
+    expect(parseCriterionWeight("0")).toEqual({ ok: false, error: "Weight must be between 0.1 and 100." });
+    expect(parseCriterionWeight("101")).toEqual({ ok: false, error: "Weight must be between 0.1 and 100." });
+    expect(parseCriterionWeight("abc")).toEqual({ ok: false, error: "Weight must be between 0.1 and 100." });
+    expect(formatWeight(1.4)).toBe("1.4×");
+    expect(formatWeight(2)).toBe("2×");
+    expect(hasCustomWeights([{ weight: 1 }, { weight: 1 }])).toBe(false);
+    expect(hasCustomWeights([{ weight: 1 }, { weight: 1.4 }])).toBe(true);
   });
 
   it("shares placements on ties and skips the next place", () => {

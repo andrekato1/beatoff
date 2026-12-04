@@ -29,6 +29,13 @@
       "when": 1795987309989,
       "tag": "0003_melted_wiccan",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796330389165,
+      "tag": "0004_dazzling_magdalene",
+      "breakpoints": true
     }
   ]
 }

@@ -13,8 +13,8 @@ One page per feature, saying how it works *as built* and where its code lives. T
 | Submissions, teams and invites | *not written yet* | [submissions](../openspec/specs/submissions/spec.md) | `web/src/app/editions/[slug]/submit/`, `web/src/app/invite/[token]/`, `web/src/lib/youtube.ts`, `entry-access.ts` |
 | Team conflict flags | *not written yet* | [submissions](../openspec/specs/submissions/spec.md) | `web/src/lib/conflicts.ts` |
 | Voting and ballots | [voting.md](voting.md) | [voting](../openspec/specs/voting/spec.md) | `web/src/app/editions/[slug]/vote/`, `web/src/lib/voting.ts` |
-| Results and awards | *not written yet* | [results](../openspec/specs/results/spec.md) | `web/src/lib/results.ts`, `tally.ts`, `web/src/components/ResultsView.tsx`, `web/src/app/editions/[slug]/results/` |
-| Organizer area and audit log | *not written yet* | [organizer-tools](../openspec/specs/organizer-tools/spec.md) | `web/src/app/organize/`, `web/src/lib/audit.ts` |
+| Results and awards | [results.md](results.md) | [results](../openspec/specs/results/spec.md) | `web/src/lib/results.ts`, `tally.ts`, `web/src/components/ResultsView.tsx`, `web/src/app/editions/[slug]/results/` |
+| Organizer area and audit log | [organizer-tools.md](organizer-tools.md) | [organizer-tools](../openspec/specs/organizer-tools/spec.md) | `web/src/app/organize/`, `web/src/lib/audit.ts`, `web/src/lib/export.ts` |
 | Archive editions | *not written yet* | [archive](../openspec/specs/archive/spec.md) | `web/src/app/archive/`, `web/src/app/organize/actions.ts` |
 | Profiles and public pages | [public-pages.md](public-pages.md) | [public-pages](../openspec/specs/public-pages/spec.md) | `web/src/app/page.tsx`, `archive/`, `editions/[slug]/`, `people/[id]/`, `web/src/lib/poster.ts` |
 

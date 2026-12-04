@@ -6,11 +6,15 @@ How results are computed from ballots, frozen at publishing, and shown on the re
 ## Requirements
 
 ### Requirement: Scores are averages
-The system SHALL compute each entry's score on a criterion as the average of all counted ballots' scores for that criterion. The overall score SHALL be the average of the entry's criterion scores, with equal weights.
+The system SHALL compute each entry's score on a criterion as the average of all counted ballots' scores for that criterion. The overall score SHALL be the weighted average of the entry's criterion scores using each criterion's positive weight multiplier (defaulting to 1, equal weights).
 
 #### Scenario: Two criteria
-- **WHEN** an entry averages 4.0 on Originality and 3.0 on Execution
+- **WHEN** an entry averages 4.0 on Originality (weight 1) and 3.0 on Execution (weight 1)
 - **THEN** its overall score is 3.5
+
+#### Scenario: Weighted criteria
+- **WHEN** an entry averages 4.0 on Originality (weight 1) and 5.0 on Theme (weight 2)
+- **THEN** its overall score is 4.67
 
 ### Requirement: Ranking with shared placements
 The system SHALL rank entries by overall score. Tied entries SHALL share a placement, and the next placement SHALL skip accordingly.
@@ -41,7 +45,7 @@ The system SHALL let organizers preview the computed results privately while the
 - **THEN** they see the computed podium, ranking and awards, while visitors still can't see them
 
 ### Requirement: Comments after results
-The system SHALL show voters' comments on each entry's page only after results are published. Comments SHALL default to anonymous, and each voter SHALL be able to choose whether to show their name on a comment. Organizers can hide a comment. Individual voters' scores SHALL never be shown, only averages.
+The system SHALL show voters' comments (and any imported archive comments) on each entry's page only after results are published. Voter comments SHALL default to anonymous, and each voter SHALL be able to choose whether to show their name on a comment. Organizers can hide a comment. Individual voters' scores SHALL never be shown, only averages.
 
 #### Scenario: Anonymous comment
 - **WHEN** a voter writes a comment on the ballot without opting to show their name and results are published
@@ -50,6 +54,10 @@ The system SHALL show voters' comments on each entry's page only after results a
 #### Scenario: Signed comment
 - **WHEN** a voter opts to show their name on their comment and results are published
 - **THEN** the comment shows on the entry's page with the voter's display name
+
+#### Scenario: Imported archive comment
+- **WHEN** an archive edition includes imported community or judge comments and its results are published
+- **THEN** those comments show on the results and entry pages with their recorded attribution or as Anonymous
 
 ### Requirement: Results page
 The system SHALL show published results as a showcase: a podium, full ranking with per-criterion scores (rows collapsed by default), criterion awards, playable entries, and—when set—the edition's poster header and social metadata. In the ranking table, the system SHALL highlight each criterion's top score (ties broken by higher overall), lower-ranked category standouts, and the winning overall score with a star, underline and tooltip.

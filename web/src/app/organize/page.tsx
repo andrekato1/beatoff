@@ -3,6 +3,7 @@ import { listEditions } from "@/lib/data";
 import { PHASE_LABEL } from "@/lib/phase";
 import { Flash } from "@/components/Flash";
 import { createEdition } from "./actions";
+import { NewEditionRubric } from "./NewEditionRubric";
 
 export default async function OrganizePage({
   searchParams,
@@ -76,13 +77,14 @@ export default async function OrganizePage({
               <input className="input" id="theme" name="theme" required placeholder="The theme or prompt" />
             </div>
           </div>
+          <NewEditionRubric />
           <label className="check" style={{ justifySelf: "start" }}>
             <input type="checkbox" name="archive" />
             Past edition (typed-in results, no voting)
           </label>
           <p className="hint muted small" style={{ margin: 0 }}>
-            New editions start as drafts with a three-part rubric you can change. Nothing is public until you set the
-            announcement date.
+            New editions start as drafts. You can still edit the rubric until voting opens, and nothing is public until
+            you set the announcement date.
           </p>
           <div>
             <button className="btn btn-primary" type="submit">

@@ -154,9 +154,21 @@ describe("EntryPage", () => {
     expect(r.queryByRole("heading", { name: "Scores" })).toBeNull();
     expect(r.queryByRole("heading", { name: "Comments from voters" })).toBeNull();
 
-    await makeCriterion(edition.id);
+    await makeCriterion(edition.id, { name: "Theme", weight: 1.4, position: 0 });
     const u = await entryPage(unranked.id);
     expect(u.body.querySelector(".tag-ok")).toBeNull();
     expect(u.queryByRole("heading", { name: "Scores" })).toBeNull();
+
+    const weightedEntry = await makeEntry(edition.id, { notes: "Notes only" });
+    await db.insert(schema.results).values({
+      editionId: edition.id,
+      entryId: weightedEntry.id,
+      placement: 1,
+      overall: 4.5,
+      source: "computed",
+    });
+    const w = await entryPage(weightedEntry.id);
+    expect(w.text).toContain("Theme(1.4×)");
+    expect(w.text).toContain("Notes only");
   });
 });
