@@ -35,6 +35,8 @@ describe("RootLayout", () => {
     expect(queryByRole("link", { name: /^Beatoff #/ })).toBeNull();
     expect(text).toContain("Page body");
     expect(text).toContain("Beatoff is run by the JoseLuRu Discord community.");
+    expect(getByRole("link", { name: "Join Discord ↗" }).getAttribute("href")).toBe("https://discord.gg/xFaE2pFsKU");
+    expect(getByRole("link", { name: "Credits" }).getAttribute("href")).toBe("/credits");
   });
 
   it("links the current edition and the signed-in member", async () => {

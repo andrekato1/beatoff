@@ -86,14 +86,23 @@ describe("routeLabel", () => {
   it("maps app routes to concise display titles", () => {
     expect(routeLabel("/")).toBe("Home");
     expect(routeLabel("/archive")).toBe("Archive");
+    expect(routeLabel("/credits")).toBe("Credits");
     expect(routeLabel("/signin")).toBe("Sign in");
     expect(routeLabel("/me")).toBe("Profile");
-    expect(routeLabel("/organize")).toBe("Organize");
-    expect(routeLabel("/organize/team")).toBe("Organize");
+    expect(routeLabel("/organize")).toBe("Editions");
+    expect(routeLabel("/organize/people")).toBe("People");
+    expect(routeLabel("/organize/team")).toBe("Organizers");
+    expect(routeLabel("/organize/export")).toBe("Export");
+    expect(routeLabel("/organize/audit")).toBe("Audit log");
+    expect(routeLabel("/organize/editions/ed1")).toBe("Edition");
+    expect(routeLabel("/organize/editions/ed1/preview")).toBe("Results preview");
+    expect(routeLabel("/organize/other")).toBe("Organize");
     expect(routeLabel("/people/p1")).toBe("Profile");
     expect(routeLabel("/entries/e1")).toBe("Entry");
+    expect(routeLabel("/invite/tok123")).toBe("Team invite");
     expect(routeLabel("/editions/beatoff-4")).toBe("Beatoff #4");
     expect(routeLabel("/editions/beatoff-4/vote")).toBe("Vote");
+    expect(routeLabel("/editions/beatoff-4/vote/session")).toBe("Voting session");
     expect(routeLabel("/editions/beatoff-4/submit")).toBe("Submit");
     expect(routeLabel("/editions/beatoff-4/results")).toBe("Results");
     expect(routeLabel("/editions/winter-special")).toBe("winter special");

@@ -221,6 +221,15 @@ html {
   font-weight: 600;
   font-size: 0.9375rem;
 }
+.fieldset > .hint {
+  margin: 0 0 16px;
+}
+.fieldset > .field + .field,
+.fieldset > .field + .grid-2,
+.fieldset > .grid-2 + .field,
+.fieldset > .grid-2 + .grid-2 {
+  margin-top: 22px;
+}
 
 /* panels used in the submit page and organizer area */
 .panel {

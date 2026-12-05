@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { listEditions } from "@/lib/data";
 import { PHASE_LABEL } from "@/lib/phase";
+import { CommunityBadge } from "@/components/CommunityBadge";
 import { Flash } from "@/components/Flash";
 import { createEdition } from "./actions";
 import { NewEditionRubric } from "./NewEditionRubric";
@@ -39,7 +40,12 @@ export default async function OrganizePage({
               {editions.map((e) => (
                 <tr key={e.id}>
                   <td>
-                    <Link href={`/organize/editions/${e.id}`}>Beatoff #{e.number}</Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link href={`/organize/editions/${e.id}`} data-transition-title={`Beatoff #${e.number}`}>
+                        Beatoff #{e.number}
+                      </Link>
+                      <CommunityBadge community={e.community} />
+                    </div>
                   </td>
                   <td>{e.theme}</td>
                   <td>
@@ -76,6 +82,16 @@ export default async function OrganizePage({
               <label htmlFor="theme">Theme</label>
               <input className="input" id="theme" name="theme" required placeholder="The theme or prompt" />
             </div>
+          </div>
+          <div className="field">
+            <label htmlFor="community">Community badge (optional)</label>
+            <input
+              className="input"
+              id="community"
+              name="community"
+              maxLength={40}
+              placeholder="Leave blank for official JLR, or e.g. Rat Cave"
+            />
           </div>
           <NewEditionRubric />
           <label className="check" style={{ justifySelf: "start" }}>

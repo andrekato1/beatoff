@@ -92,10 +92,7 @@ describe("EditionPage", () => {
     await makeCriterion(weighted.id, { name: "Mix", weight: 0.9, position: 1 });
     const w = await editionPage(weighted.slug);
     expect(w.text).toContain("Every entry is scored from 0 to 5 on (overall is weighted):");
-    expect([...w.body.querySelectorAll("ul.prose li")].map((li) => li.textContent)).toEqual([
-      "Theme (1.4×)",
-      "Mix (0.9×)",
-    ]);
+    expect([...w.body.querySelectorAll("ul.prose li")].map((li) => li.textContent)).toEqual(["Theme", "Mix"]);
   });
 
   it("drops the rules section and the schedule when there's nothing to show", async () => {

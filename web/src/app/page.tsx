@@ -693,6 +693,7 @@ function HeroFrame({
           </div>
         )}
         <div
+          data-home-hero-logo=""
           className={cn(
             "relative z-10 flex flex-col font-display",
             "[--col:calc(100vw-2rem)] md:[--col:calc(100vw-5rem)] lg:[--col:calc(100vw-var(--sidebar-width)-5rem)]",

@@ -136,9 +136,10 @@ describe("createEdition", () => {
 
   it("creates an archive edition with no rubric", async () => {
     await organizer();
-    await go(() => createEdition(form({ number: "1", theme: "Old", archive: "on" })));
+    await go(() => createEdition(form({ number: "1", theme: "Old", community: " Rat Cave ", archive: "on" })));
     const [edition] = await (await db()).select().from(schema.editions);
     expect(edition.isArchiveImport).toBe(true);
+    expect(edition.community).toBe("Rat Cave");
     expect(await (await db()).select().from(schema.criteria)).toEqual([]);
   });
 
@@ -166,6 +167,9 @@ describe("createEdition", () => {
     expect((await go(() => createEdition(form({ number: "3", theme: "x" })))).params.error).toBe(
       "Beatoff #3 already exists.",
     );
+    expect(
+      (await go(() => createEdition(form({ number: "9", theme: "x", community: "x".repeat(41) })))).params.error,
+    ).toBe("Community label is 40 characters max.");
   });
 });
 
@@ -186,6 +190,7 @@ describe("updateEdition", () => {
         e.id,
         form({
           theme: " New ",
+          community: " Rat Cave ",
           description: " About ",
           rules: " Rules ",
           posterUrl: " /posters/beatoff-7.jpg ",
@@ -203,6 +208,7 @@ describe("updateEdition", () => {
     const [saved] = await (await db()).select().from(schema.editions);
     expect(saved).toMatchObject({
       theme: "New",
+      community: "Rat Cave",
       description: "About",
       rules: "Rules",
       posterUrl: "/posters/beatoff-7.jpg",
@@ -272,6 +278,11 @@ describe("updateEdition", () => {
       path: page(e.id),
       hash: "settings",
       params: { error: "The theme can't be empty." },
+    });
+    expect(await go(() => updateEdition(e.id, form({ theme: "x", community: "x".repeat(41) })))).toEqual({
+      path: page(e.id),
+      hash: "settings",
+      params: { error: "Community label is 40 characters max." },
     });
     expect(
       await go(() => updateEdition(e.id, form({ theme: "x", posterUrl: "http://insecure.example/a.png" }))),

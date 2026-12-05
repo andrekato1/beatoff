@@ -4,8 +4,9 @@ import { getCurrentUser, isOrganizer } from "@/lib/auth";
 import { getCriteria, getEditionBySlug, getEditionEntries } from "@/lib/data";
 import { PHASE_LABEL, phaseAtLeast } from "@/lib/phase";
 import { editionSocialMetadata } from "@/lib/poster";
-import { formatWeight, hasCustomWeights } from "@/lib/results";
+import { hasCustomWeights } from "@/lib/results";
 import { AvatarStack } from "@/components/Avatar";
+import { CommunityBadge } from "@/components/CommunityBadge";
 import { EditionPoster } from "@/components/EditionPoster";
 import { Timeline } from "@/components/Timeline";
 import { Video } from "@/components/Video";
@@ -46,6 +47,7 @@ export default async function EditionPage({ params }: { params: Promise<{ slug: 
         <span className={edition.phase === "voting" || edition.phase === "submissions" ? "tag tag-live" : "tag"}>
           {PHASE_LABEL[edition.phase]}
         </span>
+        <CommunityBadge community={edition.community} />
       </p>
 
       <header className="relative overflow-hidden border-b border-foreground bg-background">
@@ -128,7 +130,6 @@ export default async function EditionPage({ params }: { params: Promise<{ slug: 
                     {criteria.map((c) => (
                       <li key={c.id}>
                         <b>{c.name}</b>
-                        {hasCustomWeights(criteria) && ` (${formatWeight(c.weight)})`}
                         {c.description && `: ${c.description}`}
                       </li>
                     ))}

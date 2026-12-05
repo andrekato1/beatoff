@@ -49,6 +49,7 @@ async function importEdition(db: DB, peopleCache: Map<string, string>, ed: Archi
       number: ed.number,
       slug: ed.slug,
       theme: ed.theme,
+      community: ed.community ?? null,
       description: ed.description,
       rules: ed.rules,
       posterUrl: ed.posterUrl ?? null,

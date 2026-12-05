@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { AvatarStack } from "@/components/Avatar";
 import { Video } from "@/components/Video";
-import { formatWeight, hasCustomWeights } from "@/lib/results";
 import { cn } from "@/lib/utils";
 import { thumbnailUrl } from "@/lib/youtube";
 import { saveComment, saveScore, submitBallot } from "@/app/editions/[slug]/vote/actions";
@@ -384,11 +383,6 @@ export function VotingSession({
                         <legend className="mb-2.5 flex w-full flex-col gap-0.5 p-0">
                           <span className="flex items-center gap-2 font-display text-sm tracking-wide uppercase">
                             <span>{c.name}</span>
-                            {hasCustomWeights(criteria) && (
-                              <span className="border border-foreground/40 px-1.5 py-0.5 font-mono text-[0.65rem] font-normal text-foreground/85">
-                                {formatWeight(c.weight)}
-                              </span>
-                            )}
                           </span>
                           {c.description && (
                             <span className="font-sans text-xs text-muted-foreground">{c.description}</span>

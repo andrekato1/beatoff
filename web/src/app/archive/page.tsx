@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CommunityBadge } from "@/components/CommunityBadge";
 import { PosterGallery } from "@/components/PosterGallery";
 import { getArchive, getEditionPosters } from "@/lib/data";
 import { formatMonthYear } from "@/lib/format";
@@ -58,8 +59,11 @@ export default async function ArchivePage() {
                     )}
                   </div>
                   <div>
-                    <p className="edition-meta">
-                      Beatoff #{edition.number}, {formatMonthYear(edition.resultsPublishedAt)}. {entryCount} entries
+                    <p className="edition-meta flex flex-wrap items-center gap-2">
+                      <span>
+                        Beatoff #{edition.number}, {formatMonthYear(edition.resultsPublishedAt)}. {entryCount} entries
+                      </span>
+                      <CommunityBadge community={edition.community} />
                     </p>
                     <p className="edition-theme">{edition.theme}</p>
                     {winners.length > 0 && (

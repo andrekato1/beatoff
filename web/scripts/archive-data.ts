@@ -30,6 +30,7 @@ export type ArchiveEditionInput = {
   number: number;
   slug: string;
   theme: string;
+  community?: string | null;
   description: string;
   rules: string;
   posterUrl?: string | null;
@@ -1843,6 +1844,1815 @@ export const ARCHIVE_EDITIONS: ArchiveEditionInput[] = [
           {
             author: null,
             body: "Really nice guitar playing, there was some effort on the singing and mixing too, nice work.",
+          },
+        ],
+      },
+    ],
+  },
+  // --- Rat Cave community archive editions (#5, #6, #7) ---
+  {
+    number: 5,
+    slug: "beatoff-5",
+    theme: "Sad Teto Slop",
+    community: "Rat Cave",
+    description:
+      "The first Rat Cave BeatOff — an unofficial community event inspired by JoseLuRu's Beat-Offs. Teams were assigned to write an original song on the wheel-picked theme “Sad Teto Slop”, with an optional second solo entry.",
+    rules:
+      "Make an original song matching the theme “Sad Teto Slop” with your assigned team (optional second solo submission allowed). No generative AI (lyrics or audio). Scored 0–5 across five equal-weight categories.",
+    announcedAt: "2025-12-20T18:00:00Z",
+    submissionsOpenAt: "2025-12-20T18:00:00Z",
+    submissionsCloseAt: "2026-01-11T22:00:00Z",
+    votingOpenAt: "2026-01-12T19:00:00Z",
+    votingCloseAt: "2026-01-17T23:59:00Z",
+    resultsPublishedAt: "2026-01-18T18:00:00Z",
+    criteria: [
+      {
+        name: "Originality",
+        description: "Creativity and uniqueness of the song.",
+        weight: 1,
+      },
+      {
+        name: "Composition",
+        description: "Melody, structure, and musical ideas.",
+        weight: 1,
+      },
+      {
+        name: "Theme execution",
+        description: "How well the song executes the theme.",
+        weight: 1,
+      },
+      {
+        name: "Production/Mix",
+        description: "How well the track is recorded, mixed and mastered.",
+        weight: 1,
+      },
+      {
+        name: "Overall Enjoyment",
+        description: "The final impression and replayability.",
+        weight: 1,
+      },
+    ],
+    entries: [
+      {
+        placement: 1,
+        title: "Sad Teto Sloppy",
+        teamName: "Erikk (DJ Slopper)",
+        members: ["Erikk"],
+        youtubeId: "d3zB8int5QY",
+        ytTitle: "\"Sad Teto Sloppy\" - Original Song by 'DJ Slopper' feat. Kasane Teto",
+        ytChannel: "Erikk",
+        embeddable: true,
+        notes: "Solo submission by Erikk as DJ Slopper.",
+        overall: 4.54,
+        scores: {
+          Originality: 4.77,
+          Composition: 4.46,
+          "Theme execution": 4.35,
+          "Production/Mix": 4.77,
+          "Overall Enjoyment": 4.54,
+        },
+        comments: [
+          {
+            author: null,
+            body: "Erih likes to pinch a lot",
+          },
+          {
+            author: null,
+            body: "Hella",
+          },
+          {
+            author: null,
+            body: "Lesgooo TetoSlop diss track! I’m waiting for the response. This fire",
+          },
+          {
+            author: null,
+            body: "It feels like a joke but hits just as hard as the others lol. Amazing song.",
+          },
+          {
+            author: null,
+            body: "Peak",
+          },
+          {
+            author: null,
+            body: "this is peak slop (cool guitar solo btw)",
+          },
+          {
+            author: null,
+            body: "DJ SLOPPA",
+          },
+          {
+            author: null,
+            body: "Yes",
+          },
+          {
+            author: null,
+            body: "very teto very slop DJ sloppy sweep",
+          },
+          {
+            author: null,
+            body: "Absolute cinema 💀🤞🤫💔😭🍪😔😩🍋🤧😛😇😭👿😈☝️\nBaka baka baka\nNani ga koko made anata o ugokasu no?\n(uugookaasuu noo)\nMichi naru sekai e tobitatsu\nKibou nose\nBaka baka baka\nHoka ni yaru koto madamada arun ja nai?\n(taakuusaann noo)\nNaite waratte okoru koto\nMakasete ne!\nWatashi no iro ni shite ageru",
+          },
+          {
+            author: null,
+            body: "DDDDDJ SLOPPA ON THE MIX",
+          },
+          {
+            author: null,
+            body: "why is it actually good, the guitar solo is crazy good slop",
+          },
+          {
+            author: null,
+            body: "Very nice song!",
+          },
+          {
+            author: null,
+            body: "Dj sloppa ftw",
+          },
+          {
+            author: null,
+            body: "Surprisingly a banger. It is lowkey well written. The theme feels off at first but the more i listen to it, it sound still somewhat sad i think (other than the last part). I will give this a 7/10",
+          },
+          {
+            author: null,
+            body: "man🐴",
+          },
+          {
+            author: null,
+            body: "talking teto ain't real:",
+          },
+          {
+            author: null,
+            body: "This one was a surprise among the other tetoslop songs",
+          },
+          {
+            author: null,
+            body: "amazing.",
+          },
+          {
+            author: null,
+            body: "fits the theme",
+          },
+          {
+            author: null,
+            body: "I really liked this as a joke song",
+          },
+          {
+            author: null,
+            body: "DJ SLOPPER ON THE BEAT",
+          },
+        ],
+      },
+      {
+        placement: 2,
+        title: "OUT OF TIME",
+        teamName: "Cheezee, venvn & Skuff 5T",
+        members: ["Cheezee", "venvn", "Skuff 5T"],
+        youtubeId: "_2WcoF2TkTY",
+        ytTitle: "OUT OF TIME (w/ @Cheezeeeee & @Skuff5T) ft. Kasane Teto",
+        ytChannel: "venvn",
+        embeddable: true,
+        notes:
+          "Team 1 · Composition, Mix/Master, Guitar & Drums: Cheezee · MV, Art, Lyrics & SynthV: venvn · Piano & Bass: Skuff 5T.",
+        overall: 4.5,
+        scores: {
+          Originality: 4.12,
+          Composition: 4.5,
+          "Theme execution": 4.42,
+          "Production/Mix": 4.5,
+          "Overall Enjoyment": 4.62,
+        },
+        comments: [
+          {
+            author: null,
+            body: "I'm sorry, I'll just say it, this is my favorite song from the competition. I only wish it was longer.",
+          },
+          {
+            author: null,
+            body: "Ngl The Epstien version is better, this mf Skuff always ruined the fun man, fuck that bitch ass",
+          },
+          {
+            author: null,
+            body: "Teto whisper into full voice is ear candy big dawg. Holy mix",
+          },
+          {
+            author: null,
+            body: "Short and sweet! Breathy teto is always a vibe",
+          },
+          {
+            author: null,
+            body: "Should’ve went for the Epstein version 🥀",
+          },
+          {
+            author: null,
+            body: "I enjoyed listening to this a lot. It totally encapsulated the theme and the the feel was really cool. Good job!",
+          },
+          {
+            author: null,
+            body: "Og lyrics better",
+          },
+          {
+            author: null,
+            body: "The vocals are either too breathy, or drowned, no inbetween",
+          },
+          {
+            author: null,
+            body: "I know skuff likes them longer so this must be a real shame to him",
+          },
+          {
+            author: null,
+            body: "Not long enough",
+          },
+          {
+            author: null,
+            body: "I love it but it’s just yorushika with Teto in it lowk 😭✌️Pretty breathy Teto voice and very relaxing (guitars are nice too)",
+          },
+          {
+            author: null,
+            body: "might be best vocal melody out of the bunch",
+          },
+          {
+            author: null,
+            body: "pretty clean western sounding pop, needs to be longer",
+          },
+          {
+            author: null,
+            body: "Could be longer like madihh",
+          },
+          {
+            author: null,
+            body: "Please make this peak longer 😭",
+          },
+          {
+            author: null,
+            body: "Its tuff, the chorus is nice but the verse its kinda bland. Overall i give 7.5/10",
+          },
+          {
+            author: null,
+            body: "Ronaldo and Messi .·´¯`(>▂<)´¯`·.",
+          },
+          {
+            author: null,
+            body: "Liked the vocal harmonies, very rich sounding. The drums need more work, but the other instruments are produced well.",
+          },
+          {
+            author: null,
+            body: "honestly IF skuff permitted the brainrot lyrics it would be 5 points for lyrics",
+          },
+          {
+            author: null,
+            body: "The lyrics on this hits hard, the guitars towards the end sound really nice. Very well mixed. I wish the song was longer...",
+          },
+          {
+            author: null,
+            body: "U guys should release goddamn",
+          },
+          {
+            author: null,
+            body: "Love this a lot. It sounds like something Yorushika would do (to some extent). Everything is on point",
+          },
+          {
+            author: null,
+            body: "very calming song",
+          },
+          {
+            author: null,
+            body: "too short imo but really cute music video",
+          },
+          {
+            author: null,
+            body: "certified banger and hood classic but needs to be longer",
+          },
+        ],
+      },
+      {
+        placement: 3,
+        title: "uhmmm uhhh",
+        teamName: "5 am decisions",
+        members: ["khalil", "kiwi 4T", "Omega"],
+        youtubeId: "HSeKqdWjk2Y",
+        ytTitle: 'VEVO - 5 am decisions (team 3): "uhmmm uhhh" (OFFICIAL MUSIC VIDEO)',
+        ytChannel: "itzumi",
+        embeddable: true,
+        notes:
+          "Team 3 · khalil (bass, drums, mix), kiwi 4T (lyrics, chords, mathrock section), Omega (lead guitar, piano, brass section).",
+        overall: 4.38,
+        scores: {
+          Originality: 4.04,
+          Composition: 4.46,
+          "Theme execution": 4.38,
+          "Production/Mix": 4.5,
+          "Overall Enjoyment": 4.35,
+        },
+        comments: [
+          {
+            author: null,
+            body: "Nice J-rock ballad type shi. Highkirkenuinely fw this.",
+          },
+          {
+            author: null,
+            body: "Holy solo and pinch big dawg",
+          },
+          {
+            author: null,
+            body: "hell ya on the choruses! they feels very anthemic",
+          },
+          {
+            author: null,
+            body: "Nice search history and browser, also fire",
+          },
+          {
+            author: null,
+            body: "Overall nice composition. No real complaints, instead it just felt like the only special or unique thing was the feel change near the ending.",
+          },
+          {
+            author: null,
+            body: "Horrible",
+          },
+          {
+            author: null,
+            body: "Could have better stereo separation on the guitars",
+          },
+          {
+            author: null,
+            body: "truly a masterpiece that has a little bit of everything (I had fun and loss sleep making this)",
+          },
+          {
+            author: null,
+            body: "The main vocal gets kinda lost in the mix at the higher energy parts (and not enough sax :( )",
+          },
+          {
+            author: null,
+            body: "Is this mygo inspired 😭 just say you couldn't pay an artists 💔\n\nSo I really liked the breathy vocals you gave Teto and that change up in 4:00 on the guitar vibe caught me off guard 😭",
+          },
+          {
+            author: null,
+            body: "Peak mv",
+          },
+          {
+            author: null,
+            body: "THE SAX IS THE SECRET WEAPON I NEED MORE SAX",
+          },
+          {
+            author: null,
+            body: "Very nice song!",
+          },
+          {
+            author: null,
+            body: "The math rock section was really nice but the transition to it could've been a bit better, and the sax part was pretty lacking in the melodic department it felt like it took spotlight and still remained in a supporting context.",
+          },
+          {
+            author: null,
+            body: "Very good. I liked the melody and the vibe of the song. Overall a solid 9/10",
+          },
+          {
+            author: null,
+            body: "wow",
+          },
+          {
+            author: null,
+            body: "Mix needs more work (outside of guitars, those sound fine)",
+          },
+          {
+            author: null,
+            body: "2 for originality cuz I know khalil be plagiarizing from something but EVERYTHING ELSE? ABSOLUTE PEAK",
+          },
+          {
+            author: null,
+            body: "The music video is funny. I took the time to listen to the properly mixed version and it's sounds decent, fuller and clearer.",
+          },
+          {
+            author: null,
+            body: "Loved it.",
+          },
+          {
+            author: null,
+            body: "super cool",
+          },
+          {
+            author: null,
+            body: "This is definitely my favorite song on this",
+          },
+          {
+            author: null,
+            body: "truly is one of the mvs of all time",
+          },
+        ],
+      },
+      {
+        placement: 3,
+        title: "Liar's Reason and Regret",
+        teamName: "Gintoki, Dragincody & Tonic",
+        members: ["Gintoki", "Dragincody", "Tonic"],
+        youtubeId: "BDnG99HBP1Q",
+        ytTitle: "Liar's Reason and Regret MV (feat. Kasane Teto & Hayden SV)",
+        ytChannel: "Jayden Elnas",
+        embeddable: true,
+        notes: "Team 4 · Gintoki, Dragincody & Tonic (feat. Kasane Teto & Hayden SV).",
+        overall: 4.38,
+        scores: {
+          Originality: 4.62,
+          Composition: 4.69,
+          "Theme execution": 3.81,
+          "Production/Mix": 4.31,
+          "Overall Enjoyment": 4.38,
+        },
+        comments: [
+          {
+            author: null,
+            body: "How can you guys be this cracked at playing!? Defo the most impressive performance wise out of all submissions imo!",
+          },
+          {
+            author: null,
+            body: "The lead tone could be a little less gain heavy to aid with clarity and reduce some muddiness, along with an uneven sound change going into each breakdown portion. Also seems like the lead could be a little tighter during the rolling diminished part before the 2nd chorus. Overall, sleep deprivation and 100% enough prep time created this. I don't like whoever played rhythm guitar. Bro sucks with that dumb blue tele and he should quit guitar",
+          },
+          {
+            author: null,
+            body: "Maybe MV needs more action, also fire",
+          },
+          {
+            author: null,
+            body: "Really cool song. I love the style and feel that was kept throughout the song on top of the random sounds layered throughout the song. It really makes it stand out uniquely. I really wish there was more harmony between Hayden and Teto but otherwise I really enjoyed it.",
+          },
+          {
+            author: null,
+            body: "Fuck team 4 theyre so bad so bad..\n\nFor real though drums cojldve been better, and chorus couldve had like an impact effect at the start bc it falls kind of flat for me. Thats my only complaint because holy fuck they killed it. Thank you for gracing us with this peak music, team 4. Thank you, thank you, thank you ⬆️⬇️⬆️⬇️\n\nIm rewriting drums for this. If they dont mind lol.",
+          },
+          {
+            author: null,
+            body: "Give cody more time to mix bro, this shi muddy as hell",
+          },
+          {
+            author: null,
+            body: "it gives an oral cigarettes feeling and is overall good but teto is a lot more angry than sad",
+          },
+          {
+            author: null,
+            body: "The 7 string gets a lil too mid heavy for me, not really really letting the riff hit as hard as i know it can. Now where's the spotify link I NEED to bump this daily (0/10)",
+          },
+          {
+            author: null,
+            body: "Okay so first of all mixing is really good here tonih 😭\n\nDid not expect metal guitar but I liked it.        I liked Teto’s singing but lowk I fw more with Hayden here. Drumming is peak here(I heard that mini amen break drumming you added for a moment)🙏\n\nAll will be revealed in due time 👆 we are Charlie Kirk gintoki 😔",
+          },
+          {
+            author: null,
+            body: "ts more like angry than sad idk",
+          },
+          {
+            author: null,
+            body: "super j rock vibe, has so much potential. give my man more time to mix",
+          },
+          {
+            author: null,
+            body: "Very nice song!",
+          },
+          {
+            author: null,
+            body: "Amazing execution and use of 2 utaus instead of just teto.",
+          },
+          {
+            author: null,
+            body: "I really enjoyed the 2 different voices. It kinda creates a back and forth and also a sort of narrative? The song is very creative and well written. Im not too sure about the theme. The other 3 had very sad and low energy songs so i'd say this one is not too accurate in terms of theme. Overall i give this a 8/10",
+          },
+          {
+            author: null,
+            body: "Anime Opening",
+          },
+          {
+            author: null,
+            body: "It has serious potential, but the mix... yeah...",
+          },
+          {
+            author: null,
+            body: "the two vocals being their counterparts is pretty damn sick ngl 😩🔥",
+          },
+          {
+            author: null,
+            body: "Absolute peak everything, but i don't think it fits the theme hence 1 on theme execution. The bassline goes crazy hard and instruments are stellar work. 3 for originality since I feel like I've heard of it from an anime opening before.",
+          },
+          {
+            author: null,
+            body: "Absolute banger from start to finish, extremely solid composition imho. Altough, it deserves a proper mix. tetoslop2026",
+          },
+          {
+            author: null,
+            body: "SO WELL MADE??",
+          },
+          {
+            author: null,
+            body: "I dislike some of the piano parts",
+          },
+          {
+            author: null,
+            body: "I didn't love this one personally but I can recognize that it's well put together",
+          },
+        ],
+      },
+      {
+        placement: 5,
+        title: "冷たい新年",
+        teamName: "Team 5",
+        members: ["kiaRAN", "Ruu1", "Lakken"],
+        youtubeId: "JA5Onu4vQl4",
+        ytTitle: "冷たい新年 / Team5 feat.重音テト",
+        ytChannel: "きあらん / kiaRAN",
+        embeddable: true,
+        notes: "Team 5 · Music: kiaRAN · Guitar & Strings: Ruu1 · Bass: Lakken.",
+        overall: 4.19,
+        scores: {
+          Originality: 3.81,
+          Composition: 4.38,
+          "Theme execution": 4.38,
+          "Production/Mix": 4.12,
+          "Overall Enjoyment": 4.19,
+        },
+        comments: [
+          {
+            author: null,
+            body: "The MV did not have to go this hard, I'm so wishing I learned how to edit rn. Goated song, it really felt like a typical J-rock ballad that would pop up in my recommended out of nowhere, (compliment).",
+          },
+          {
+            author: null,
+            body: "Pretty solid though that one ringing note in the solo is Anf. Teto is sad though so maybe the solo is her getting slimed out by the premium slopper.",
+          },
+          {
+            author: null,
+            body: "What a solid composition! Feels very classic, very much within the canon of this genre",
+          },
+          {
+            author: null,
+            body: "Who did this MV man, sheesh… This is fire",
+          },
+          {
+            author: null,
+            body: "Feels like an anime ed. I love this, overall it really feels like it fits the theme on the dot. My current gripe is not understanding the lyrics so it would've been cool to fit some translation lyrics on top of the MV if you had time. I feel like that would help connect me to the actual idea of the song rather than the feel.",
+          },
+          {
+            author: null,
+            body: "Chorus melody is boring to me, sorry. I can hear it being better with a few suspended chords and maybe some purposely off-key notes (idk how to explain here). Pretty awesome mv though",
+          },
+          {
+            author: null,
+            body: "Thank you john synthesizer V for the mix",
+          },
+          {
+            author: null,
+            body: "That solo lowk is the only thing holding this back for me :'(  (9/10)",
+          },
+          {
+            author: null,
+            body: "Christmas?  Everything’s pretty solid here so I have nothing to add (so much Teto used in this beatoff so I have Teto fatigue I liked the chill vibes though)",
+          },
+          {
+            author: null,
+            body: "should have done eurobeats",
+          },
+          {
+            author: null,
+            body: "very familiar jpop ballad sound with nice piano and strings. the vocals are probably best out of every song. Very good sense of melody and phrasing. the guitar solo....super slop tone.",
+          },
+          {
+            author: null,
+            body: "Very nice song!",
+          },
+          {
+            author: null,
+            body: "It's pretty good like the rest of the submissions but the guitar solo felt pretty lacking. The theme referencing Christmas is also just not my cup of tea. Amazing mv though",
+          },
+          {
+            author: null,
+            body: "I think the song is very nice. The song had a feel to it that matched the theme. I personally really loved the chorus but also the melody. It didn't feel very repetitive and bland. Overall i rate this a 9/10",
+          },
+          {
+            author: null,
+            body: "I enjoyed the composition. The drum mixing need some more work. The vocals IMO have to be more dynamic in terms of volume. Also please get that poor guitar checked, it's way too out of tune 🥀",
+          },
+          {
+            author: null,
+            body: "nice MV! :)",
+          },
+          {
+            author: null,
+            body: "Thank you John Synthesizer V for the mix. The theme execution is perfect. It's sad and a Christmas song.",
+          },
+          {
+            author: null,
+            body: "I like the vibes of this one, only complaint is the slightly out of tune lead guitar. Very slop song overrall, i also enjoyed it.",
+          },
+          {
+            author: null,
+            body: "Why ts so emotional 💔",
+          },
+          {
+            author: null,
+            body: "my favorite!",
+          },
+          {
+            author: null,
+            body: "THE KAZOO SOLO 😭😭😭😭😭😭",
+          },
+          {
+            author: null,
+            body: "I really liked the shitty guitar solo. it fit the song really well",
+          },
+        ],
+      },
+      {
+        placement: 6,
+        title: "Sighs of Sorrow",
+        teamName: "Erikk, Euphy & Amanita",
+        members: ["Erikk", "Euphy", "Amanita"],
+        youtubeId: "X3voqfyvcG4",
+        ytTitle: '"Sighs of Sorrow", (With @euphorium6 and @amanita2264) - Original Song ft. Kasane Teto',
+        ytChannel: "Erikk",
+        embeddable: true,
+        notes: "Team 6 · Erikk, Euphy & Amanita.",
+        overall: 4.15,
+        scores: {
+          Originality: 4.23,
+          Composition: 4.15,
+          "Theme execution": 4.31,
+          "Production/Mix": 4.08,
+          "Overall Enjoyment": 4.04,
+        },
+        comments: [
+          {
+            author: null,
+            body: "How is bro so good at gtr.",
+          },
+          {
+            author: null,
+            body: "Half time choruses are always a staple!",
+          },
+          {
+            author: null,
+            body: "Get Aimer to feature on this. This fire",
+          },
+          {
+            author: null,
+            body: "Great piece. Truly fits the theme and has an amazing feel behind it to back it up. No complaints to talk about. Maybe finding something more to make it feel that bit more special or unique to push it into greater heights.",
+          },
+          {
+            author: null,
+            body: "Best mix for me, though i think kick couldve sounded more realistic but i forgot to reply to erikk, so sorry oops.... Prechorus got an audible gasp out of me, gasssssss\n\nTHIS IS WHAT IM TALKING ABOUT WITH SUSPENDED CHORDS AND OUT OF KEY NOTES FOR TEAM 5 BTW, YES. YES. YES.\n\nAlso wtf chronostasis??\n\nThis wins for me, im sorry team 4. You can take 2nd place. But this is the best for me in all aspects aside originality (it IS a bit generic but most songs are and we are restricted by the theme, so..)",
+          },
+          {
+            author: null,
+            body: "Guitars are being too upfront",
+          },
+          {
+            author: null,
+            body: "The vocals piano breakdown at like 3 mins in should sit a bit higher than the piano. (I'm partially coping)",
+          },
+          {
+            author: null,
+            body: "Ok bro seishun complex riff really 😭\n\nReally chill vibes here (everything’s pretty solid and I liked the tetos vocals and piano)",
+          },
+          {
+            author: null,
+            body: "best guitar melody out of the bunch </3",
+          },
+          {
+            author: null,
+            body: "pretty nice instrumental and I noticed the chronostasis solo, peak. the vocal melody is just a bit odd on the phrasing in the chorus.",
+          },
+          {
+            author: null,
+            body: "Very nice song!",
+          },
+          {
+            author: null,
+            body: "I looked at a picture of her while listening to it for the first time and cried right from the start.",
+          },
+          {
+            author: null,
+            body: "Very nice song. Clearly a lot of time has been put into this. I love all the variety and the complexity of the background track. It followed the theme right. I personally feel the the lyrics is often overpowered by the bgm. I think the instruments should be toned down a tiny bit but definitely a solid song. I will give this a 9.5/10",
+          },
+          {
+            author: null,
+            body: "the face i made when that first guitar intro dropped... 😩😩 but srs the guitars go fuking ham",
+          },
+          {
+            author: null,
+            body: "It feels like a song from 2005-2012 vocaloid which I like, or maybe something Orangestar or Aqu3ra would make. I didn't feel the sadness and everything though. The composition was well done and everything.",
+          },
+          {
+            author: null,
+            body: "The lyrics are so tetoslop, the instrumental work towards the end before it calms down is very cool here too.",
+          },
+          {
+            author: null,
+            body: "TS SLAPS",
+          },
+          {
+            author: null,
+            body: "very cool guitar parts",
+          },
+          {
+            author: null,
+            body: "I like guitar solo's",
+          },
+        ],
+      },
+      {
+        placement: 7,
+        title: "From under the elm tree",
+        teamName: "country + sport",
+        members: ["AlnicoGC", "NauticalShrimp", "Domadla"],
+        youtubeId: "Yjj7vnWx1I8",
+        ytTitle: "country + sport - From under the elm tree (feat. Kasane Teto)",
+        ytChannel: "AlnicoGC",
+        embeddable: true,
+        notes: "Team 2 · AlnicoGC, NauticalShrimp & Domadla.",
+        overall: 4.12,
+        scores: {
+          Originality: 4.23,
+          Composition: 4.08,
+          "Theme execution": 4.35,
+          "Production/Mix": 3.81,
+          "Overall Enjoyment": 4.12,
+        },
+        comments: [
+          {
+            author: null,
+            body: "Nice work, the lyrics are very poetic, I like them.",
+          },
+          {
+            author: null,
+            body: "Shirh",
+          },
+          {
+            author: null,
+            body: "The developing chorus slap so damn hard! + the section after the 2nd chorus is baller",
+          },
+          {
+            author: null,
+            body: "Why is this fire",
+          },
+          {
+            author: null,
+            body: "I really enjoy the composition, instrumental wise was an amazing experience. The lyrics mainly in the verses felt really off or rushed both melody wise and lyric wise. The chorus fits much better into place however. I love the feel swaps and all. Really nice song.",
+          },
+          {
+            author: null,
+            body: "The transition to weird section at the end feels super off, it just sounds like new song starts playing in my playlist",
+          },
+          {
+            author: null,
+            body: "I feel that some syllables don't quite fall well under the tree, and the mixing is a bit weird but not bad. I like it.",
+          },
+          {
+            author: null,
+            body: "Okay, the vibrato that you guys gave to Teto was so satisfying especially the good timing. I like the guitars too and that heavenly section at the end section. \n\nTLDR: Those Teto vocals are beautiful",
+          },
+          {
+            author: null,
+            body: "i lowkey cried",
+          },
+          {
+            author: null,
+            body: "Very nice song.",
+          },
+          {
+            author: null,
+            body: "Preferred the mix of Dom on this one ngl, other than that it's still peak",
+          },
+          {
+            author: null,
+            body: "The song is nice, but some parts repeat themselves a little too much (the i'll keep waiting part before the solo). Overall i'd say a 6.5/10",
+          },
+          {
+            author: null,
+            body: "The lyrics need more rhythmic and melodic structure. The drums need more presence (messing with wider panning, stereo enhancer, chorus effect, reverb, delay, saturation, compression, EQ).",
+          },
+          {
+            author: null,
+            body: "The song structure and musical ideas are very interesting, i enjoyed listening to it",
+          },
+          {
+            author: null,
+            body: "It's really inspiring to me.",
+          },
+          {
+            author: null,
+            body: "very cool guitars",
+          },
+          {
+            author: null,
+            body: "I liked the mix domadla sent much more than the other one that was sent, that mix won this song over for me.",
+          },
+        ],
+      },
+      {
+        placement: 8,
+        title: "Teto Cake",
+        teamName: "JoJoe",
+        members: ["JoJoe"],
+        youtubeId: "Y7zcny5h-jo",
+        ytTitle: "Teto Cake (ft. Kasane Teto)",
+        ytChannel: "jojoe",
+        embeddable: true,
+        notes: "Team 7 · Solo submission by JoJoe.",
+        overall: 4.08,
+        scores: {
+          Originality: 4,
+          Composition: 4.08,
+          "Theme execution": 4.31,
+          "Production/Mix": 3.88,
+          "Overall Enjoyment": 4.12,
+        },
+        comments: [
+          {
+            author: null,
+            body: "It's very tetoslop but genuinely good. I think it really encompasses the theme perfectly.",
+          },
+          {
+            author: null,
+            body: "The vocals are a little low in the mix, feel a bit drowned out",
+          },
+          {
+            author: null,
+            body: "Not my typical style of production I enjoy but the song is a great vibe!",
+          },
+          {
+            author: null,
+            body: "Impressive for solo. This fire",
+          },
+          {
+            author: null,
+            body: "I like this piece a lot as it distinguishes itself a bit further from the other pieces while still holding it's own. I wish that the EPiano had more backing it up during the choruses and bigger parts to help match the drums and bass as it felt a bit separate from them.",
+          },
+          {
+            author: null,
+            body: "chill :)) i enjoyed it\n\n4 on composition cuz of the bg vocals. Reminds me of city pop kinda",
+          },
+          {
+            author: null,
+            body: "cleanest mix fr",
+          },
+          {
+            author: null,
+            body: "It's catchy and easy to listen",
+          },
+          {
+            author: null,
+            body: "1. I NEED MOREEEEEEEEE\n2. Insane this was a solo act, VERY nicely done\n3. the bass is a just a bit over powering than I think it should be on a song like this\n4. Seriously I NEED MOREEEEEEEEEEEEE",
+          },
+          {
+            author: null,
+            body: "So I really love the variety use of instruments and the piano here is so fluffy mixed with the soft vocals\n\nAlso bro why the fuh did you add random dude talking at the start 😭",
+          },
+          {
+            author: null,
+            body: "great work for one man actually",
+          },
+          {
+            author: null,
+            body: "nice job for 1 day, pretty clean mix. a bit repetitive",
+          },
+          {
+            author: null,
+            body: "Very nice song!",
+          },
+          {
+            author: null,
+            body: "It's really nice but compared to the rest of the submissions it's really lacking. Nice use of japanese though instead of English.",
+          },
+          {
+            author: null,
+            body: "Unlike the other songs, this one i think might be written by a single person. No matter the case i think its a nice song. It fit the theme and was somewhat interesting. Its not very long and doesn't stand out as much compared to the others. (suppose it was written by a solo artist) I rate the song a good 6.5/10",
+          },
+          {
+            author: null,
+            body: "chill asf cake 😎",
+          },
+          {
+            author: null,
+            body: "The lofi vibe is a good choice for the sad theme the event's going for.",
+          },
+          {
+            author: null,
+            body: "Very chill song, Such a vibe. i like it",
+          },
+          {
+            author: null,
+            body: "so cozyy",
+          },
+          {
+            author: null,
+            body: "Rhodes 🤤",
+          },
+          {
+            author: null,
+            body: "kinda forgettable...",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    number: 6,
+    slug: "beatoff-6",
+    theme: "Triumphant",
+    community: "Rat Cave",
+    description:
+      "The second Rat Cave BeatOff (“Beat Off Part 69”), challenging participants to write an original song on the theme “Triumphant”. Originally scored on a 0–10 scale with Theme Development weighted 3×, normalized here to the standard 0–5 scale.",
+    rules:
+      "Create an original track capturing the theme “Triumphant”. Theme Development carries a 3× weight multiplier (original 0–10 scores normalized to 0–5).",
+    announcedAt: "2026-02-08T18:00:00Z",
+    submissionsOpenAt: "2026-02-16T06:00:00Z",
+    submissionsCloseAt: "2026-03-14T04:59:00Z",
+    votingOpenAt: "2026-03-14T05:00:00Z",
+    votingCloseAt: "2026-03-21T05:00:00Z",
+    resultsPublishedAt: "2026-03-22T18:00:00Z",
+    criteria: [
+      {
+        name: "Creativity",
+        description: "Fresh musical ideas and originality.",
+        weight: 1,
+      },
+      {
+        name: "Composition",
+        description: "Arrangement, structure, and songwriting.",
+        weight: 1,
+      },
+      {
+        name: "Theme Development",
+        description: "How strongly the track expresses “Triumphant” (3× weight).",
+        weight: 3,
+      },
+      {
+        name: "Production",
+        description: "Recording quality, mixing, and mastering.",
+        weight: 1,
+      },
+      {
+        name: "Overall Enjoyment",
+        description: "Final impression and replayability.",
+        weight: 1,
+      },
+    ],
+    entries: [
+      {
+        placement: 1,
+        title: "REVELRY",
+        teamName: "Type Shit",
+        members: ["AzureP", "venvn", "Gintoki", "itzumi"],
+        youtubeId: "p_ZYtugvBWs",
+        ytTitle: "REVELRY ft. GUMI and Yi Xi",
+        ytChannel: "venvn",
+        embeddable: true,
+        notes:
+          "Composition, Mix/Master & Art: AzureP · MV, Lyrics & SynthV: venvn · Guitar: Gintoki · Research: itzumi (feat. GUMI & Yi Xi).",
+        overall: 3.82,
+        scores: {
+          Creativity: 4.31,
+          Composition: 4.45,
+          "Theme Development": 2.98,
+          Production: 4.63,
+          "Overall Enjoyment": 4.43,
+        },
+        comments: [
+          {
+            author: null,
+            body: "The MV was done very well and it also reflects how good the song is.",
+          },
+          {
+            author: null,
+            body: "It was hell to produce this song, but we made it",
+          },
+          {
+            author: null,
+            body: "this is not triumphant at all but its a banger",
+          },
+          {
+            author: null,
+            body: "cccexcdzfggsssdvgskkxkndkeknxbxbxhdkkkx skih 💔🥀",
+          },
+          {
+            author: null,
+            body: "Gintoki",
+          },
+          {
+            author: null,
+            body: "awesome tune! vocal is alittle lifeless and the esses are such are abit much but i love the inst track, i need to learn how yall on how to do all the cool noises typical in electronic vocaloid music",
+          },
+          {
+            author: null,
+            body: "high tempo banger!",
+          },
+          {
+            author: null,
+            body: "it feels more like betraying as the theme then triumph",
+          },
+          {
+            author: null,
+            body: "love the song but oh my god where did the triumph go 😭",
+          },
+          {
+            author: null,
+            body: "The mix is really good, and I felt that transitions could be better. No triumph theme at all that represented.",
+          },
+          {
+            author: null,
+            body: "lyrics too basic and don't rhyme that much",
+          },
+          {
+            author: null,
+            body: "Thank you John Synthesizer V for the mix",
+          },
+          {
+            author: null,
+            body: "Honestly, i really like this. The melody is so uplifting. Great job! I’ve already listened to it like four times.",
+          },
+          {
+            author: null,
+            body: "This feels like your J-rock ost that appears in a fight scene. Everything sounds good. Sounded like the character is winning the fight but to me, could sound more triumphant. I did come back and listen again so that’s a plus. Solid.",
+          },
+          {
+            author: null,
+            body: "9 because of kenshi yonezu vibes",
+          },
+          {
+            author: null,
+            body: "i like the tempo and electronic music combined with the guitar pacing with a lyric video, very home made which is a good thing.",
+          },
+          {
+            author: null,
+            body: "Guys I don't think killing skuff was part of the challenge 😭",
+          },
+          {
+            author: null,
+            body: "don't recommend listening to this while eating  💪10/10",
+          },
+          {
+            author: null,
+            body: "Ahh love it! Such catchy tune and arrangement production is top!",
+          },
+          {
+            author: null,
+            body: "holy mix on this one, gonna have to give it a 10 on the production\n\nso in terms of creativity, I LOVE the hook part of this song (left right down up) but I'll have to give a 7 because this style of music already has it's place, especially with the release cut piano and the switch up to a trap beat on the 2nd verse. It is though, executed very well, judging from the clean asf composition and arrangement on this song. I have to give an 8 though, because I feel like some the writing on some lines didn't feel like it fits(?) to the melody, if that makes any sense, such as the first 3 lines of the chorus. On the other hand, the 'come eat it up' part perfectly fits, and I absolutely dig that part!!\n\nalso I have to give a 3 to the theme development because I can't seem to grasp where the triumphant part of this song lies in lyrically and musically (sorry if I misinterpreted it 😭), I guess the chase for love toxically can make it up",
+          },
+        ],
+      },
+      {
+        placement: 2,
+        title: "Victory Graces the Heroes",
+        teamName: "Koyomi",
+        members: ["Koyomi"],
+        youtubeId: "I9kQZUqWL_Q",
+        ytTitle: "Victory Graces the Heroes",
+        ytChannel: "Koyomi",
+        embeddable: true,
+        notes: "Orchestral solo entry by Koyomi.",
+        overall: 3.77,
+        scores: {
+          Creativity: 3.58,
+          Composition: 3.62,
+          "Theme Development": 4.13,
+          Production: 3.46,
+          "Overall Enjoyment": 3.32,
+        },
+        comments: [
+          {
+            author: null,
+            body: "Someone put this on an actual production its so well done that it doesn't feel real.",
+          },
+          {
+            author: null,
+            body: "I felt that i was flying peak!",
+          },
+          {
+            author: null,
+            body: "Cinema",
+          },
+          {
+            author: null,
+            body: "drums lowk waytoodank but its fire",
+          },
+          {
+            author: null,
+            body: "I'm really more into fast paced songs, so I didn't not really vibing with, but I can clearly sense the triumph as the king befalls the kingdom stepping all over his enemies as the bishop strikes from the corner sniping my queen.",
+          },
+          {
+            author: null,
+            body: "Absolutely love the vibe. The way you build using the tension and release with diminished chords is dope. Good work",
+          },
+          {
+            author: null,
+            body: "cool song! the production unfortunately distracts me from the song atm. the panning is a little extreme and distracting, its currently feels less like a complete orchestra and more so multiple isolated sound sources being played (try less extreme panning and more group processing). and the distortion due to clipping at the section is very uncharacteristic of a orchestral tune (try reducing your base line volume so your peak dosnt need to clip/distort). besides the production side of things, I did enjoy the journey you tried taking us through!",
+          },
+          {
+            author: null,
+            body: "music is really nice, but it feels a bit rushed and somewhat similar to other war games in some parts, try adding some more melody to it ?",
+          },
+          {
+            author: null,
+            body: "4:50 onwards closing felt short",
+          },
+          {
+            author: null,
+            body: "A stronger melody can be used, and more variations in the instrument",
+          },
+          {
+            author: null,
+            body: "It was a nice piece, I like the motif in the coda. Nice work!",
+          },
+          {
+            author: null,
+            body: "Nice job",
+          },
+          {
+            author: null,
+            body: "All good. I like it. It's like in rpg's game when i heard this. And so calming. Great job!",
+          },
+          {
+            author: null,
+            body: "I see the vision. All the challenges the protagonist facing in the middle ish and the triumphant part at the end. Solid. Idk man. Maybe OST is what gives it an advantage to the others if we were to get a sense of triumph.",
+          },
+          {
+            author: null,
+            body: "the sound is like an anime about kings, queens, kingdom, medieval.",
+          },
+          {
+            author: null,
+            body: "i like war-themed orchestra, and a bit of fantasy flare with the flute as its theme and drums used as a cresendo at the final part.",
+          },
+          {
+            author: null,
+            body: "In the high energy parts, the mix ends up being right leaning. Something to give the right side a little more body would make it a better for replayability.",
+          },
+          {
+            author: null,
+            body: "Beethoven has reawakened 🔥😭",
+          },
+          {
+            author: null,
+            body: "Epic video game fight music! Very cinematic! 👏🔥",
+          },
+          {
+            author: null,
+            body: "yo so I'm not really versed in orchestral music so take my feedback with a grain of salt lol\n\nthis piece really encapsulates triumph so I'm giving that 10\n\nngl for the other ratings I don't have feedback so the ratings are based on the vibes I got, but I'll give the production a critique. I'm comparing this to rachmaninoff piano concerto 2 btw\n\nuhhh this piece was overall too dynamic for me, especially the low end, maybe using a multiband compressor would result in a better mix",
+          },
+        ],
+      },
+      {
+        placement: 3,
+        title: "模倣者",
+        teamName: "Scrambled",
+        members: ["Scrambled"],
+        youtubeId: "p9bAJXIs3zU",
+        ytTitle: "模倣者 - scrambled | Submission",
+        ytChannel: "Scrambled",
+        embeddable: true,
+        notes: "Solo entry by Scrambled (feat. Mai V2).",
+        overall: 3.67,
+        scores: {
+          Creativity: 3.73,
+          Composition: 3.96,
+          "Theme Development": 3.42,
+          Production: 3.73,
+          "Overall Enjoyment": 3.99,
+        },
+        comments: [
+          {
+            author: null,
+            body: "Definitely a anime op tv size would do this justice",
+          },
+          {
+            author: null,
+            body: "i really love the gtr solo omg!",
+          },
+          {
+            author: null,
+            body: "could be a bit more dynamic but i really like the sound",
+          },
+          {
+            author: null,
+            body: "Just like the last one this also feels more like an anime song. Specifically an anime song from a girl band anime like girl's band cry which may be the vision.",
+          },
+          {
+            author: null,
+            body: "Good job.",
+          },
+          {
+            author: null,
+            body: "classic jrock sound! the vocal tuning is abit lifeless but a overall solid!",
+          },
+          {
+            author: null,
+            body: "it sticks to the theme, but lack excitement ?",
+          },
+          {
+            author: null,
+            body: "i really like it!! even though it sticks to more of a theme of the acceptance phase of greiving, i still really like the lyrics, melody, and overall composition. not overly complicated and easy to listen to",
+          },
+          {
+            author: null,
+            body: "The structure is really good",
+          },
+          {
+            author: null,
+            body: "Is it just me or is the vocal a bit too loud?",
+          },
+          {
+            author: null,
+            body: "Oh wow, it's cool. Great job! It's really fit for anime's closing hahaha",
+          },
+          {
+            author: null,
+            body: "The guqin at the start is a way to start. Kind of feels like a J-pop track to dance to. I think I see the vision of it being triumph but I don’t feel like it’s triumphant enough. I would definitely bop to this track tho.",
+          },
+          {
+            author: null,
+            body: "This banger deserves an MV :fire:",
+          },
+          {
+            author: null,
+            body: "10/10 anime intro",
+          },
+          {
+            author: null,
+            body: "i love the heavy Japanese-inspired rock that i didn't know that was sung by a vocaloid and was not expecting a guitar solo in it.",
+          },
+          {
+            author: null,
+            body: "FLSTUDIO MAXXING!!!!!!!!!!",
+          },
+          {
+            author: null,
+            body: "sexy ahh submission",
+          },
+          {
+            author: null,
+            body: "okay yeah so this is my favorite submission, despite this one being one of the simpler ones, I fw this one HARD\n\nusing strings and a koto(?) in this song makes it unique in a style of music that's already done a million times. I know incorporating strings and koto to rock stuff isn't new, but I still dig it a lot in this song. I still have to give it a 7 though since I can't say these musical ideas are fresh.\n\ncomposition and arrangement is 9 for me, I absolutely love it. The only parts I say could be better is the bridge. I'm gonna be honest, that bridge part is straight HEAT, but the drum pattern could defo be better!! (give it a fill, ghost notes, or maybe something that's different from the rest of the song!). I want to give a 10 but it is still unpolished though (especially the MIDI strings hahaha)\n\nI don't understand japanese, so I'm going to be basing this off of the music, which you nailed! From the desc of your video it seems like you were aware of trying to make it triumphant, so I hope you wrote the lyrics with that intent :) GIVE ME A 9\n\nI think we can agree this still sounds a bit unpolished (production and mix-wise), but I still think it's very enjoyable and VERY listenable.\n\noverall I enjoyed this song very much, a 10 from me, it has potential",
+          },
+        ],
+      },
+      {
+        placement: 4,
+        title: "Normalcy",
+        teamName: "Team Halation",
+        members: ["AlnicoGC", "NauticalShrimp", "kiwi 4T", "Dragincody"],
+        youtubeId: "TWY-SyHN-4E",
+        ytTitle: "Normalcy ft. Hayden SV",
+        ytChannel: "Jayden Elnas",
+        embeddable: true,
+        notes: "Team Halation · AlnicoGC, NauticalShrimp, kiwi 4T & Dragincody (feat. Hayden SV).",
+        overall: 3.59,
+        scores: {
+          Creativity: 3.7,
+          Composition: 3.71,
+          "Theme Development": 3.42,
+          Production: 3.58,
+          "Overall Enjoyment": 3.87,
+        },
+        comments: [
+          {
+            author: null,
+            body: "Skuff carried the MV with the dancing",
+          },
+          {
+            author: null,
+            body: "The MV is peak. skuff world domination",
+          },
+          {
+            author: null,
+            body: "winner for best mv",
+          },
+          {
+            author: null,
+            body: "very funny skihh video, mix felt a bit muddy to me(?) and lacked a bit of loudness. Also it felt a bit more nostalgic to me instead of triumph, BUT I can hear the vision. It felt like an anime opening and anime openings are naturally triumphant, after all.",
+          },
+          {
+            author: null,
+            body: "Strings sat a little low in the mix. The guitars could have been balanced a little more.",
+          },
+          {
+            author: null,
+            body: "perfect song",
+          },
+          {
+            author: null,
+            body: "it's nice but still not too much about triumph",
+          },
+          {
+            author: null,
+            body: "skuff thank you for dancing on the job",
+          },
+          {
+            author: null,
+            body: "This was one was really funny. Lyrics could have been much better.  The instrumental is really good. Mixing and master needs some work to make it sound fuller.",
+          },
+          {
+            author: null,
+            body: "lyrics are idk",
+          },
+          {
+            author: null,
+            body: "Insane guitar solo, I like the coda. We becoming real with this one!",
+          },
+          {
+            author: null,
+            body: "Great job! I like this kind of song too. i like when the up tempo become down tempo, it so fit.",
+          },
+          {
+            author: null,
+            body: "Skuffy Wuffy. Ur dancing is so good it distracted me. Anyways, without the music video, sounded like the character is more suffering from success from the second half rather than feeling satisfied with winning",
+          },
+          {
+            author: null,
+            body: "Not criticise but i love the MV",
+          },
+          {
+            author: null,
+            body: "awesome overall, i like the lyrics",
+          },
+          {
+            author: null,
+            body: "j-pop rock inspired music, i like the guitar solo and the structure of drums and bass with the chorus expresses as the lyrics made. the video is memey and cute it looks like a home made video that edits it from Canvas.",
+          },
+          {
+            author: null,
+            body: "GUESS WHO'S BEING REAL!!!!!!!!!!!!!!!!!!!! 0/10",
+          },
+          {
+            author: null,
+            body: "I'd say this song has some pretty fresh musical ideas for my ears, I dig the slow bridge before the final chorus, gives the listener time to think about their life choices and if they have succumbed to normalcy (say that again?!?!)\n\nLove the writing here, absolutely fire lyrics which fits the theming. Although some lyrics could probably be rephrased/rewrote to make it fit(?) more nicely with the melody.\n\nFire production and mix, I'd have to say that clarity on each instruments could be better, but this is very much listenable.\n\nThis song isn't exactly my cup of tea style-wise, but it still absolutely slaps",
+          },
+        ],
+      },
+      {
+        placement: 5,
+        title: "Boulder",
+        teamName: "Aura, Domadla & Euphy",
+        members: ["Aura", "Domadla", "Euphy"],
+        youtubeId: "Z66lMXycEJ8",
+        ytTitle: "Boulder ft. Kasane Teto [Original Song]",
+        ytChannel: "Domadla",
+        embeddable: true,
+        notes:
+          "Lyrics & Melody: Aura · Guitar & Illustration: Euphy · Guitar, Arrangement & Mix: Domadla (feat. Kasane Teto SV).",
+        overall: 3.43,
+        scores: {
+          Creativity: 3.54,
+          Composition: 3.56,
+          "Theme Development": 3.34,
+          Production: 3.4,
+          "Overall Enjoyment": 3.46,
+        },
+        comments: [
+          {
+            author: null,
+            body: "Domadla pls dom me 😳",
+          },
+          {
+            author: null,
+            body: "Wow what a song! the guitars gonna make me buzz-----",
+          },
+          {
+            author: null,
+            body: "Feels like Asian Kung-fu Generation, specifically Re:Re, which I love. I do feel the triumph too. The mix also lacks some high frequencies(?) for me.",
+          },
+          {
+            author: null,
+            body: "fun jrock song! the parts seems abit isolated but it serves the song",
+          },
+          {
+            author: null,
+            body: "it's nice, lyrics are direct, but it can be presented in a more poetic way",
+          },
+          {
+            author: null,
+            body: "\"I'm not the best but I've got more heart than a prompt labeled as 'art'\", lmaooo, I love it. The DomAdla character arc has been a joy to watch, keep improving brother!!",
+          },
+          {
+            author: null,
+            body: "Woww cool. Great job! I love the melody, made me feel up-down haha.",
+          },
+          {
+            author: null,
+            body: "Very unique chords (idk, I’m just feeling something I haven’t heard from the others.). Solid solo riff. I feel like mix could be better and I think the sense of triumph needs to be heard more.",
+          },
+          {
+            author: null,
+            body: "strong vibes",
+          },
+          {
+            author: null,
+            body: "teto's pitch was a bit low and the lyric was centered around sisyphus and the boulder and reflecting on oneself. I didn't get struck with the message.",
+          },
+          {
+            author: null,
+            body: "I BETTER HEAR AURA VOCALS SOON",
+          },
+          {
+            author: null,
+            body: "we love the j-rock 🎸🎸",
+          },
+          {
+            author: null,
+            body: "so for this one, I'll have to give a 5 on creativity, because while it still is heat, I can't call most of this song having fresh ideas. That guitar solo lowk unique and bangin tho\n\nin terms of production and mixing, I would say it sounds cohesive, although there was too much high end for me and the mix wasn't thicc enough for my taste, needs some low mid warmth!\n\nLove the writing on this one, very relatable lyrics and on point with the theming.",
+          },
+        ],
+      },
+      {
+        placement: 6,
+        title: "elated",
+        teamName: "Elation",
+        members: ["Shionumi", "Ruu1"],
+        youtubeId: "aF-lb6GHii0",
+        ytTitle: "shionumi, ruu1 - elated (original song)",
+        ytChannel: "ruu1",
+        embeddable: true,
+        notes: "Shionumi & Ruu1.",
+        overall: 3.36,
+        scores: {
+          Creativity: 3.56,
+          Composition: 3.49,
+          "Theme Development": 3.22,
+          Production: 3.35,
+          "Overall Enjoyment": 3.45,
+        },
+        comments: [
+          {
+            author: null,
+            body: "Reminds me of a old time in my life, and looking forward to overcoming the days ahead",
+          },
+          {
+            author: null,
+            body: "i like the theme of it",
+          },
+          {
+            author: null,
+            body: "penis",
+          },
+          {
+            author: null,
+            body: "I love the porter robinson vibes with the piano. This one is peak, but it's not really triumphant though, I don't sense a feel of winning against someone, and the song feels a bit out of place with the drums and muddy with the mix on the snares in the middle.",
+          },
+          {
+            author: null,
+            body: "OMG AMEN BREAK, i love the amen break so much",
+          },
+          {
+            author: null,
+            body: "it sounds nice, could have a more diverse melody ?",
+          },
+          {
+            author: null,
+            body: "sooo fun especially in a competition thats usually dominated by j-rock influence. its like the soundtrack to an edit with clips of a bunch of things that bring up nostalgia. old roblox game type beat and i love it",
+          },
+          {
+            author: null,
+            body: "Im not the biggest fan of the kick, but otherwise i think this is as peak as possible",
+          },
+          {
+            author: null,
+            body: "Porter Robinson vibes, I like it!",
+          },
+          {
+            author: null,
+            body: "All good. I hope it has a lyric haha. Bcs the song is so fun to hear. Great job!",
+          },
+          {
+            author: null,
+            body: "Sounds more like a gacha game bop. I get where the triumphant sense is coming from but it’s feeling more as if I’m playing a gacha game rather than feeling triumph. I think the mix with the kick drum kind of overshadowed the melody. Still, solid work. I would bop to this.",
+          },
+          {
+            author: null,
+            body: "nice beat",
+          },
+          {
+            author: null,
+            body: "reminds me of a porter robinson song like what he did with the synths but it does lack something in there, i was expecting vocals and the bass from the build up didn't get me and it is simple",
+          },
+          {
+            author: null,
+            body: "It just takes me back to a simpler time",
+          },
+          {
+            author: null,
+            body: "insane headbop sesh at the last part!!!!!!",
+          },
+          {
+            author: null,
+            body: "this submission actually kinda goated \n\nit's probably just my poser ahh and the lack of edm in my personal listening discography, but this sounded pretty unique and fresh to me! The beginning reminds me of hopecore, it was executed very well! That drop was also a good surprise!\n\nsounds pretty matching with the theme here, love that it also gives off bittersweet at times.\n\nproduction and mixing here sounds cohesive, personally I would like a bit more stereo depth though, which for me this lacks (especially in the drops)",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    number: 7,
+    slug: "beatoff-7",
+    theme: "Longing",
+    community: "Rat Cave",
+    description:
+      "The third Rat Cave BeatOff — free-form teams of up to 4 people writing an original song on the theme “Longing”. Originally scored on a 0–7 scale with Theme Development weighted 1.4× (vs 0.9× for other categories), normalized here to the standard 0–5 scale.",
+    rules:
+      "Free-form teams of up to 4 people creating an original track on the theme “Longing”. Theme Development carries a 1.4× weight multiplier vs 0.9× for other criteria (original 0–7 scores normalized to 0–5).",
+    announcedAt: "2026-05-12T18:00:00Z",
+    submissionsOpenAt: "2026-05-19T06:00:00Z",
+    submissionsCloseAt: "2026-06-21T05:00:00Z",
+    votingOpenAt: "2026-06-21T06:00:00Z",
+    votingCloseAt: "2026-06-28T05:00:00Z",
+    resultsPublishedAt: "2026-06-29T18:00:00Z",
+    criteria: [
+      {
+        name: "Creativity",
+        description: "Fresh musical ideas and originality.",
+        weight: 0.9,
+      },
+      {
+        name: "Composition",
+        description: "Arrangement, structure, and songwriting.",
+        weight: 0.9,
+      },
+      {
+        name: "Theme Development",
+        description: "How strongly the track expresses “Longing” (1.4× weight).",
+        weight: 1.4,
+      },
+      {
+        name: "Production",
+        description: "Recording quality, mixing, and mastering.",
+        weight: 0.9,
+      },
+      {
+        name: "Overall Enjoyment",
+        description: "Final impression and replayability.",
+        weight: 0.9,
+      },
+    ],
+    entries: [
+      {
+        placement: 1,
+        title: "Will you know me?",
+        teamName: "Erikk",
+        members: ["Erikk"],
+        youtubeId: "Z_KzQP8JGAw",
+        ytTitle: "Will you know me?",
+        ytChannel: "Erikk",
+        embeddable: true,
+        notes: "Solo entry by Erikk.",
+        overall: 4.13,
+        scores: {
+          Creativity: 3.31,
+          Composition: 3.98,
+          "Theme Development": 4.64,
+          Production: 4.29,
+          "Overall Enjoyment": 4.14,
+        },
+        comments: [
+          {
+            author: null,
+            body: "generational, best mix in the whole contest",
+          },
+          {
+            author: null,
+            body: "The most longing song. Erik the goat always cooking",
+          },
+          {
+            author: null,
+            body: "Erikk cooked on this one the GOAT 🙏🙏🙏🙏🙏🙏🔥🔥🔥🔥🔥🔥🔥",
+          },
+          {
+            author: null,
+            body: "Very strong vocal performance and lovely melody! The guitars are distracting imo but love the overall vibe, def longing frfr",
+          },
+          {
+            author: null,
+            body: "I enjoyed this one a lot, the singing was very good and i liked the lyrics",
+          },
+          {
+            author: null,
+            body: "Really fun composition, hits that longing amazingly. I just feel like the first guitar solo placement feels like a slap on the face with how abrupt it shows up and hence feels almost like a time filler rather than an actual solo. It still sounds good nevertheless. A harmony line in that last chorus would go hard. GG DJ Longer",
+          },
+        ],
+      },
+      {
+        placement: 2,
+        title: "north star",
+        teamName: "Fih",
+        members: ["Aura", "NauticalShrimp", "Skuff 5T", "JoJoe"],
+        youtubeId: "SGQeRtQ0o_A",
+        ytTitle: "north star",
+        ytChannel: "aura",
+        embeddable: true,
+        notes:
+          "Vocals, Lyrics, Melody & Video: Aura · Composition, Mix & Backing Vocals: NauticalShrimp · Research/Support: Skuff 5T & JoJoe.",
+        overall: 3.95,
+        scores: {
+          Creativity: 4.34,
+          Composition: 4.05,
+          "Theme Development": 4.16,
+          Production: 3.09,
+          "Overall Enjoyment": 3.99,
+        },
+        comments: [
+          {
+            author: null,
+            body: "certified hood classic, the vocal harmonies felt like they were a little out of place in the mix though",
+          },
+          {
+            author: null,
+            body: "never stop shrimping",
+          },
+          {
+            author: null,
+            body: "I really like the time signature changes, especially between the main and backing vocals. A very unique sounding track to say the least.",
+          },
+          {
+            author: null,
+            body: "I PERSONALLY hate whoever wrote this",
+          },
+          {
+            author: null,
+            body: "Sick! I like the vocal melody decisions made! and the cool form sections are very sick! Drum mixing is abit dry but otherwise production is sweet!",
+          },
+          {
+            author: null,
+            body: "I really enjoyed this one, the midwest emo instrumental was pretty fire also i liked the singing and all the vocal effects you guys did, i  think some lyrics don't flow super well but it happens, definitely a cook",
+          },
+          {
+            author: null,
+            body: "call me biased but i like this one a lot 👍",
+          },
+          {
+            author: null,
+            body: "I told shrimpy poo, if you are Aura lemme know if you want it (it was mostly instrumental, I can't comment shit on vocals :P)",
+          },
+          {
+            author: null,
+            body: "My favorite composition of the whole bunch but I ain't even gonna sugarcoat it, the mix on the vocals could use some (a lot of) work.",
+          },
+          {
+            author: null,
+            body: "This entire song was excellently composed but its unfortunately hurt a lot by the production. I think this could easily be an amazing song with an improved mix",
+          },
+          {
+            author: null,
+            body: "skuff on research duty 🗣️",
+          },
+        ],
+      },
+      {
+        placement: 3,
+        title: "an episode long forgotten.",
+        teamName: "Ruu1",
+        members: ["Ruu1"],
+        youtubeId: "zFrxVpdS9Bw",
+        ytTitle: "an episode long forgotten.",
+        ytChannel: "ruu1",
+        embeddable: true,
+        notes: "Produced, composed & guitars by Ruu1 · Cello recorded by zos_music2468.",
+        overall: 3.71,
+        scores: {
+          Creativity: 3.67,
+          Composition: 3.83,
+          "Theme Development": 3.78,
+          Production: 3.42,
+          "Overall Enjoyment": 3.83,
+        },
+        comments: [
+          {
+            author: null,
+            body: "I guess with instrumentals it'll be a bit harder to capture the exact feeling of longing, as the theme is (imo) quite nuanced and open to interpretation, so it can be easy to just slip into a sadder feeling type song.",
+          },
+          {
+            author: null,
+            body: "Love the rock part coming from the subtle orchestral vibe of the song at the start.",
+          },
+          {
+            author: null,
+            body: "YOU GOT GOLD HERE PLZ FINISH IT",
+          },
+          {
+            author: null,
+            body: "super cool intro with the pno and strings! the 2 gtrs are pretty sick but are pretty in your face in a non musical way imo, esp with the right guitar having a peak at 3khz making the guitars seem unbalanced",
+          },
+          {
+            author: null,
+            body: "I think it's cool but goes on for way too long and with a purely instrumental piece like this not enough stuff happens to keep it interesting",
+          },
+          {
+            author: null,
+            body: "i will 100% be listening to this during my free time. you killed it bro",
+          },
+          {
+            author: null,
+            body: "I wish you played a little deeper into the piano and cello setup earlier. The heavy guitar section hit a little weirder and out of place. Drums otherwise felt a little heavy for me during the second verse specifically cymbals. Really cool arrangement, I hope I get to see a finished version soon.",
+          },
+          {
+            author: null,
+            body: "Great composition, captures the bittersweet feeling. Mix at the crescendo could have been better, I feel like som of the impact was lost.",
+          },
+          {
+            author: null,
+            body: "the glitchy synth was weird, good song",
+          },
+        ],
+      },
+      {
+        placement: 4,
+        title: "思いのトリコ (Omoi no Toriko)",
+        teamName: "Aver (Prawn Stars)",
+        members: ["AlnicoGC", "Xavier", "kiaRAN", "fizzypaste"],
+        youtubeId: "2HdbEBjpDX8",
+        ytTitle: "[Original Song] Aver - 思いのトリコ(Omoi no Toriko)",
+        ytChannel: "AlnicoGC",
+        embeddable: true,
+        notes: "Composition/Arrangement: AlnicoGC, fizzypaste & Xavier · Mix/Master: Xavier · SynthV Tuning: kiaRAN.",
+        overall: 3.7,
+        scores: {
+          Creativity: 3.19,
+          Composition: 4.18,
+          "Theme Development": 3.74,
+          Production: 3.84,
+          "Overall Enjoyment": 3.51,
+        },
+        comments: [
+          {
+            author: null,
+            body: "lowk wish the mix was a little fuller, strings couldve probably been a little more interesting in the voicings",
+          },
+          {
+            author: null,
+            body: "it reminds me of like the backing track on karaoke songs im sorry 💔🥀 but it's still hella good so it has high ratings from me since the quality and composition is on par with most japanese songs in this style.",
+          },
+          {
+            author: null,
+            body: "Hella good mix for a first time! Overall great part writing and great vibes!!! Melody isnt the most catchy but I love the harmony and arr",
+          },
+          {
+            author: null,
+            body: "For a slow song it was pretty cool to listen to, the mix could definitely be improved but it's still enjoyable to listen to, I liked the arrangement",
+          },
+          {
+            author: null,
+            body: "I'm better than shrimp",
+          },
+          {
+            author: null,
+            body: "Thank you for the mix John Synthesizer V",
+          },
+          {
+            author: null,
+            body: "love the part around 3:30, great song but uhhh it's kind of just a ballad so I don't really enjoy it. Overall great mix, composition, dont know about the lyrics, and everything else.",
+          },
+        ],
+      },
+      {
+        placement: 5,
+        title: "Another Rock Song",
+        teamName: "head-emptyP gang",
+        members: ["Omega", "Joffa", "Shionumi"],
+        youtubeId: "d-hbPZJkVqM",
+        ytTitle: "head-emptyP gang - Another Rock Song",
+        ytChannel: "Shionumi",
+        embeddable: true,
+        notes:
+          "Guitar & Drums: Omega · Bass & Mix/Master: Joffa · Piano, Composition, Art & Tuning: Shionumi (feat. Otomachi Una EN).",
+        overall: 3.11,
+        scores: {
+          Creativity: 3.13,
+          Composition: 3.51,
+          "Theme Development": 2.91,
+          Production: 2.8,
+          "Overall Enjoyment": 3.3,
+        },
+        comments: [
+          {
+            author: null,
+            body: "piano had too much reverb but everything else was a banger",
+          },
+          {
+            author: null,
+            body: "I feel like the lyrics were the only driver of the theme, and were then sung on top of a more familiar j-rock sound, so imo the theme wasn't captures by the music as a whole and was more there as an afterthought.",
+          },
+          {
+            author: null,
+            body: "Ts is hella good 🔥💔🥀🕊🔥🔥🔥🔥🔥🔥🙏🙏🙏🙏",
+          },
+          {
+            author: null,
+            body: "Love the freaky bass thing! Chorus hits pretty hard and is quite catchy! Production is abit distracting but otherwise its great",
+          },
+          {
+            author: null,
+            body: "I feel like the mix doesn't join anything together, Each section doesn't lead into the next and some parts felt undermixed. The guitar's didn't really hit for me, very harsh and a lot of the time take away from the other instruments/voice. Bass is really nice except the solo jumped out of nowhere and didn't really get context until the second verse. I kind of wish you played deeper into the piano rhythm at the intro, as it would make such an interesting song. Otherwise good job writing another rock song.",
+          },
+          {
+            author: null,
+            body: "Reminded me a bit of Tuyu, the breakdown was very creative but could have hit harder in my opinion. Maybe it would have if the bass played in it's lowest register.",
+          },
+          {
+            author: null,
+            body: "it sometimes feels like the left guitar is running away from the metronome, great bass, the piano sounds too midi but I love it overall",
+          },
+          {
+            author: null,
+            body: "Really like the bass tones",
           },
         ],
       },

@@ -168,7 +168,8 @@ describe("EntryPage", () => {
       source: "computed",
     });
     const w = await entryPage(weightedEntry.id);
-    expect(w.text).toContain("Theme(1.4×)");
+    expect(w.text).toContain("Theme");
+    expect(w.text).not.toContain("1.4×");
     expect(w.text).toContain("Notes only");
   });
 });

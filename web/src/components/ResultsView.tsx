@@ -2,10 +2,11 @@ import Link from "next/link";
 import type { Criterion } from "@/db/schema";
 import type { PublicComment, ResultRow } from "@/lib/data";
 import { formatDate } from "@/lib/format";
-import { categoryStandouts, formatWeight, hasCustomWeights, ordinal } from "@/lib/results";
+import { categoryStandouts, hasCustomWeights, ordinal } from "@/lib/results";
 import { formatRoles } from "@/lib/roles";
 import { score } from "@/lib/format";
 import { Avatar, AvatarStack } from "./Avatar";
+import { CommunityBadge } from "./CommunityBadge";
 import { EditionPoster } from "./EditionPoster";
 import { Video } from "./Video";
 
@@ -26,6 +27,7 @@ export function ResultsView({
   edition: {
     number: number;
     theme: string;
+    community?: string | null;
     resultsPublishedAt: Date | null;
     posterUrl?: string | null;
     posterTitle?: string | null;
@@ -71,8 +73,9 @@ export function ResultsView({
           aria-labelledby="results-title"
         >
           <div className="relative z-10 flex flex-col items-start gap-4 px-4 py-12 md:px-10 md:py-16 lg:max-w-[50%]">
-            <p className="results-kicker font-mono text-xs tracking-[0.2em] uppercase">
-              Beatoff #{edition.number} results
+            <p className="results-kicker flex flex-wrap items-center gap-2.5 font-mono text-xs tracking-[0.2em] uppercase">
+              <span>Beatoff #{edition.number} results</span>
+              <CommunityBadge community={edition.community} />
             </p>
             <h1 className="results-title m-0! text-left uppercase" id="results-title">
               {edition.theme}
@@ -93,7 +96,10 @@ export function ResultsView({
       ) : (
         <div className="wrap">
           <section className="results-head" aria-labelledby="results-title">
-            <p className="results-kicker">Beatoff #{edition.number} results</p>
+            <p className="results-kicker flex flex-wrap items-center justify-center gap-2.5">
+              <span>Beatoff #{edition.number} results</span>
+              <CommunityBadge community={edition.community} />
+            </p>
             <h1 className="results-title" id="results-title">
               {edition.theme}
             </h1>
@@ -204,7 +210,7 @@ export function ResultsView({
               <span>Place</span>
               <span>Entry</span>
               {criteria.map((c) => (
-                <span key={c.id}>{weighted ? `${c.name} (${formatWeight(c.weight)})` : c.name}</span>
+                <span key={c.id}>{c.name}</span>
               ))}
               <span>Overall</span>
               <span />

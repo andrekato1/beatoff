@@ -33,6 +33,7 @@ describe("exportDataset", () => {
       number: 2,
       slug: "beatoff-2",
       theme: "Duality",
+      community: "Rat Cave",
       isArchiveImport: true,
       posterUrl: "/posters/beatoff-2.jpg",
       posterTitle: "JamLuRu #2",
