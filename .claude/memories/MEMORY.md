@@ -43,6 +43,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 ## Facts
 
 - [fact-deploy-status.md](fact-deploy-status.md): Production is live at beatoff-ten.vercel.app (Vercel, Neon, Discord app); previews use a sample-data database
+- [fact-past-editions-imported.md](fact-past-editions-imported.md): Beatoff #1, #2 and Rat Cave #5 to #7 were imported into production by hand on 2026-12-13
 
 ## Decisions
 
@@ -71,7 +72,7 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 - [plan-v1-scope.md](plan-v1-scope.md): v1 (built): the full loop for one edition
 - [plan-next-polish.md](plan-next-polish.md): Next: results reveal, branding, Discord webhook, OG images
 - [plan-not-planned.md](plan-not-planned.md): Not planned: file uploads, other languages, blind voting
-- [plan-needed-from-owner.md](plan-needed-from-owner.md): Still needed from the owner: data from past editions and a domain name
+- [plan-needed-from-owner.md](plan-needed-from-owner.md): Still needed from the owner: a domain name
 
 ## Gotchas
 
@@ -82,7 +83,8 @@ The team's shared memory for Claude. Each entry is its own Markdown file in this
 ## Known gaps
 
 - [gap-no-uptime-alert.md](gap-no-uptime-alert.md): Nothing tells anyone when the live site is down
-- [gap-production-migration-not-run-on-neon.md](gap-production-migration-not-run-on-neon.md): The production migration step has never run against Neon; its first deploy is the real test
+- [gap-edition-numbers-shared-with-rat-cave.md](gap-edition-numbers-shared-with-rat-cave.md): Rat Cave #5 to #7 hold those numbers, so an official Beatoff #5 can't be created
+- [gap-results-date-has-no-year.md](gap-results-date-has-no-year.md): Results pages of past editions show the publish date without its year
 - [gap-results-preview-during-voting.md](gap-results-preview-during-voting.md): Organizers can see the running results while voting is open, which the voting spec forbids
 - [gap-audit-misses-rules-changes.md](gap-audit-misses-rules-changes.md): The audit log doesn't record changes to an edition's rules or brief
 - [gap-main-rules-not-enforced.md](gap-main-rules-not-enforced.md): GitHub doesn't enforce the rules on main; main-watch only flags afterwards
