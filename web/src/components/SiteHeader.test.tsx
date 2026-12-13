@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MARQUEE_KEY } from "@/lib/intro";
 import { SiteHeader } from "./SiteHeader";
 
 let mockPathname = "/";
@@ -38,6 +39,9 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   document.body.innerHTML = "";
+  delete document.documentElement.dataset.marquee;
+  delete document.documentElement.dataset.marqueeAnimate;
+  window.localStorage.removeItem(MARQUEE_KEY);
 });
 
 describe("SiteHeader", () => {
@@ -47,7 +51,7 @@ describe("SiteHeader", () => {
     document.body.appendChild(hero);
 
     const { container } = render(
-      <SiteHeader current={{ number: 4, slug: "beatoff-4" }} user={null} organizer={false} />,
+      <SiteHeader current={{ number: 4, slug: "beatoff-4", theme: "Midnight" }} user={null} organizer={false} />,
     );
     const brand = container.querySelector("[data-sidebar-brand]")!;
     expect(brand.getAttribute("data-visible")).toBe("false");
@@ -101,13 +105,14 @@ describe("SiteHeader", () => {
   it("toggles the mobile drawer menu for signed-out visitors and signed-in organizers and closes on Escape or backdrop", () => {
     mockPathname = "/archive";
     const { rerender } = render(
-      <SiteHeader current={{ number: 4, slug: "beatoff-4" }} user={null} organizer={false} />,
+      <SiteHeader current={{ number: 4, slug: "beatoff-4", theme: "Midnight" }} user={null} organizer={false} />,
     );
 
     expect(screen.queryByRole("navigation", { name: "Mobile menu" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
     const mobileNav = screen.getByRole("navigation", { name: "Mobile menu" });
     expect(mobileNav.textContent).toContain("Beatoff #4");
+    expect(mobileNav.textContent).toContain("Midnight");
     expect(mobileNav.textContent).toContain("Archive");
     expect(mobileNav.textContent).toContain("Sign in with Discord");
 
@@ -120,7 +125,7 @@ describe("SiteHeader", () => {
     // Signed-in organizer sees Organize, profile, and Sign out inside mobile menu.
     rerender(
       <SiteHeader
-        current={{ number: 4, slug: "beatoff-4" }}
+        current={{ number: 4, slug: "beatoff-4", theme: "Midnight" }}
         user={{ id: "u1", displayName: "Sam", discordId: "123", avatar: null }}
         organizer={true}
       />,
@@ -168,5 +173,31 @@ describe("SiteHeader", () => {
     expect(mockLenis.scrollTo).not.toHaveBeenCalled();
 
     scrollToSpy.mockRestore();
+  });
+
+  it("collapses and restores the vertical sidebar marquee persistently on click", () => {
+    const first = render(<SiteHeader current={null} user={null} organizer={false} />);
+    const toggle = screen.getByRole("button", { name: "Hide sidebar marquee" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
+    fireEvent.click(toggle);
+    expect(document.documentElement.dataset.marquee).toBe("collapsed");
+    expect(window.localStorage.getItem(MARQUEE_KEY)).toBe("1");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(toggle.getAttribute("aria-label")).toBe("Show sidebar marquee");
+    first.unmount();
+
+    // Persists collapsed state across remount/reload even when dataset isn't pre-set.
+    delete document.documentElement.dataset.marquee;
+    render(<SiteHeader current={null} user={null} organizer={false} />);
+    const restored = screen.getByRole("button", { name: "Show sidebar marquee" });
+    expect(restored.getAttribute("aria-expanded")).toBe("false");
+    expect(document.documentElement.dataset.marquee).toBe("collapsed");
+
+    // Clicking again restores the marquee.
+    fireEvent.click(restored);
+    expect(document.documentElement.dataset.marquee).toBeUndefined();
+    expect(window.localStorage.getItem(MARQUEE_KEY)).toBeNull();
+    expect(restored.getAttribute("aria-expanded")).toBe("true");
   });
 });

@@ -290,7 +290,7 @@ export async function getEditionPosters(): Promise<EditionPosterItem[]> {
     }));
 }
 
-/** Active entries from published editions (for the home page video feed), excluding an optional current edition. */
+/** Active, embeddable entries from published editions (for the home page video feed), excluding an optional current edition. */
 export async function getPastEntries(excludeEditionId?: string): Promise<ReelEntry[]> {
   const published = (await listEditions()).filter((e) => e.phase === "results" && e.id !== excludeEditionId);
   if (published.length === 0) return [];
@@ -300,7 +300,13 @@ export async function getPastEntries(excludeEditionId?: string): Promise<ReelEnt
     .select({ entry: schema.entries, placement: schema.results.placement })
     .from(schema.entries)
     .leftJoin(schema.results, eq(schema.results.entryId, schema.entries.id))
-    .where(and(inArray(schema.entries.editionId, [...byId.keys()]), eq(schema.entries.status, "active")))
+    .where(
+      and(
+        inArray(schema.entries.editionId, [...byId.keys()]),
+        eq(schema.entries.status, "active"),
+        eq(schema.entries.embeddable, true),
+      ),
+    )
     .orderBy(asc(schema.entries.createdAt));
 
   const withTeams = await attachMembers(rows.map((r) => r.entry));

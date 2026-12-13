@@ -5,15 +5,16 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useLenis } from "lenis/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Avatar } from "@/components/Avatar";
 import { BrandMark } from "@/components/BrandMark";
 import { Marquee } from "@/components/Marquee";
 import { NavLink } from "@/components/NavLink";
+import { MARQUEE_KEY } from "@/lib/intro";
 import { cn } from "@/lib/utils";
 
 export interface SiteHeaderProps {
-  current: { number: number; slug: string } | null;
+  current: { number: number; slug: string; theme: string } | null;
   user: {
     id: string;
     displayName: string;
@@ -25,6 +26,18 @@ export interface SiteHeaderProps {
 
 const navLink = "font-display text-base tracking-wide uppercase no-underline transition-colors hover:text-primary";
 const navLinkActive = "text-primary underline decoration-primary decoration-2 underline-offset-4";
+const editionLink = "group flex min-w-0 flex-col gap-1.5 no-underline transition-colors hover:text-primary";
+const editionLinkActive =
+  "text-primary [&_[data-edition-primary]]:underline [&_[data-edition-primary]]:decoration-primary [&_[data-edition-primary]]:decoration-2 [&_[data-edition-primary]]:underline-offset-4 [&_[data-edition-secondary]]:text-foreground";
+
+const marqueeListeners = new Set<() => void>();
+const subscribeMarquee = (listener: () => void) => {
+  marqueeListeners.add(listener);
+  return () => marqueeListeners.delete(listener);
+};
+const getMarqueeSnapshot = () =>
+  document.documentElement.dataset.marquee === "collapsed" || window.localStorage.getItem(MARQUEE_KEY) === "1";
+const getMarqueeServerSnapshot = () => false;
 
 /**
  * Fixed site header: top bar with an expandable drawer on mobile (`< lg`), and a fixed right
@@ -36,8 +49,17 @@ export function SiteHeader({ current, user, organizer }: SiteHeaderProps) {
   const isHome = pathname === "/";
   const [heroLogoVisible, setHeroLogoVisible] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const marqueeCollapsed = useSyncExternalStore(subscribeMarquee, getMarqueeSnapshot, getMarqueeServerSnapshot);
 
   const showBrand = !isHome || !heroLogoVisible;
+
+  useEffect(() => {
+    if (marqueeCollapsed) {
+      document.documentElement.dataset.marquee = "collapsed";
+    } else {
+      delete document.documentElement.dataset.marquee;
+    }
+  }, [marqueeCollapsed]);
 
   useEffect(() => {
     if (!isHome) return;
@@ -78,6 +100,17 @@ export function SiteHeader({ current, user, organizer }: SiteHeaderProps) {
   }, [menuOpen]);
 
   const closeMenu = () => setMenuOpen(false);
+  const toggleMarquee = () => {
+    document.documentElement.dataset.marqueeAnimate = "1";
+    if (marqueeCollapsed) {
+      delete document.documentElement.dataset.marquee;
+      window.localStorage.removeItem(MARQUEE_KEY);
+    } else {
+      document.documentElement.dataset.marquee = "collapsed";
+      window.localStorage.setItem(MARQUEE_KEY, "1");
+    }
+    marqueeListeners.forEach((l) => l());
+  };
   const handleBrandClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     closeMenu();
     if (!isHome) return;
@@ -91,7 +124,10 @@ export function SiteHeader({ current, user, organizer }: SiteHeaderProps) {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-40 flex h-14 border-b border-foreground bg-background lg:inset-x-auto lg:right-0 lg:h-svh lg:w-(--sidebar-width) lg:border-b-0 lg:border-l">
+      <header
+        data-site-header=""
+        className="fixed inset-x-0 top-0 z-40 flex h-14 border-b border-foreground bg-background lg:inset-x-auto lg:right-0 lg:h-svh lg:w-(--sidebar-width) lg:border-b-0 lg:border-l"
+      >
         {/* Mobile top bar (< lg): uncluttered logo on the left, compact action + drawer toggle on the right. */}
         <div className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 lg:hidden">
           <Link
@@ -175,8 +211,16 @@ export function SiteHeader({ current, user, organizer }: SiteHeaderProps) {
           <nav className="flex flex-1 flex-col items-stretch gap-3" aria-label="Main">
             <p className="font-mono text-[0.65rem] tracking-[0.3em] text-muted-foreground uppercase">Menu</p>
             {current && (
-              <NavLink className={navLink} activeClassName={navLinkActive} href={`/editions/${current.slug}`}>
-                Beatoff #{current.number}
+              <NavLink className={editionLink} activeClassName={editionLinkActive} href={`/editions/${current.slug}`}>
+                <span data-edition-primary="" className="font-display text-base leading-tight tracking-wide uppercase">
+                  {current.theme}
+                </span>{" "}
+                <span
+                  data-edition-secondary=""
+                  className="truncate font-mono text-[0.7rem] tracking-wider text-muted-foreground uppercase transition-colors group-hover:text-foreground"
+                >
+                  Beatoff #{current.number}
+                </span>
               </NavLink>
             )}
             <NavLink className={navLink} activeClassName={navLinkActive} href="/archive">
@@ -218,15 +262,34 @@ export function SiteHeader({ current, user, organizer }: SiteHeaderProps) {
           </nav>
         </div>
 
-        {/* The name stacked down the edge, alternating filled and outlined. */}
-        <Marquee
-          vertical
-          separator={false}
-          duration={24}
-          items={["BEATOFF", "BEATOFF"]}
-          itemClassName={(i) => (i % 2 ? "text-outline" : "")}
-          className="hidden w-14 shrink-0 border-l border-foreground font-display text-[2.75rem] leading-none lg:flex"
-        />
+        {/* Clickable full-height vertical marquee edge track: collapses smoothly into a slim right-edge rail. */}
+        <button
+          type="button"
+          data-marquee-toggle=""
+          aria-expanded={!marqueeCollapsed}
+          aria-label={marqueeCollapsed ? "Show sidebar marquee" : "Hide sidebar marquee"}
+          title={marqueeCollapsed ? "Show BEATOFF marquee" : "Hide BEATOFF marquee"}
+          onClick={toggleMarquee}
+          className="group relative hidden h-full w-14 shrink-0 cursor-pointer overflow-hidden border-l border-foreground bg-background p-0 text-foreground transition-[background-color,border-color] duration-200 ease-out hover:bg-primary/10 lg:flex"
+        >
+          <span data-marquee-content="" aria-hidden="true" className="flex h-full w-14 shrink-0">
+            <Marquee
+              vertical
+              separator={false}
+              duration={24}
+              items={["BEATOFF", "BEATOFF"]}
+              itemClassName={(i) => (i % 2 ? "text-outline" : "")}
+              className="flex h-full w-14 font-display text-[2.75rem] leading-none"
+            />
+          </span>
+          <span
+            data-marquee-rail=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0"
+          >
+            <span className="h-12 w-0.5 bg-foreground/50 transition-colors group-hover:bg-primary" />
+          </span>
+        </button>
       </header>
 
       {/* Mobile slide-down menu panel (< lg) */}
@@ -242,12 +305,23 @@ export function SiteHeader({ current, user, organizer }: SiteHeaderProps) {
             <div className="flex flex-col gap-3">
               {current && (
                 <NavLink
-                  className={navLink}
-                  activeClassName={navLinkActive}
+                  className={editionLink}
+                  activeClassName={editionLinkActive}
                   href={`/editions/${current.slug}`}
                   onClick={closeMenu}
                 >
-                  Beatoff #{current.number}
+                  <span
+                    data-edition-primary=""
+                    className="font-display text-base leading-tight tracking-wide uppercase"
+                  >
+                    {current.theme}
+                  </span>{" "}
+                  <span
+                    data-edition-secondary=""
+                    className="truncate font-mono text-[0.7rem] tracking-wider text-muted-foreground uppercase transition-colors group-hover:text-foreground"
+                  >
+                    Beatoff #{current.number}
+                  </span>
                 </NavLink>
               )}
               <NavLink className={navLink} activeClassName={navLinkActive} href="/archive" onClick={closeMenu}>
