@@ -40,10 +40,10 @@ describe("RootLayout", () => {
   });
 
   it("links the current edition and the signed-in member", async () => {
-    await makeEdition("voting", { number: 7, slug: "beatoff-7" });
+    await makeEdition("voting", { number: 7, slug: "beatoff-7", theme: "Last Stand" });
     await signIn(await makeUser({ displayName: "Kaede" }));
     const { getByRole, queryByRole } = await renderPage(RootLayout({ children: page }));
-    expect(getByRole("link", { name: "Beatoff #7" }).getAttribute("href")).toBe("/editions/beatoff-7");
+    expect(getByRole("link", { name: "Last Stand Beatoff #7" }).getAttribute("href")).toBe("/editions/beatoff-7");
     expect(getByRole("link", { name: "Kaede" }).getAttribute("href")).toBe("/me");
     expect(getByRole("button", { name: "Sign out" }).closest("form")!.getAttribute("action")).toBe("/auth/signout");
     expect(queryByRole("link", { name: "Organize" })).toBeNull();

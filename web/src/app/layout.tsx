@@ -44,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </Script>
         <Providers>
           <SiteHeader
-            current={current ? { number: current.number, slug: current.slug } : null}
+            current={current ? { number: current.number, slug: current.slug, theme: current.theme } : null}
             user={
               user
                 ? { id: user.id, displayName: user.displayName, discordId: user.discordId, avatar: user.avatar }
@@ -55,7 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
           <PageTransition />
 
-          <div className="flex min-h-svh flex-col pt-14 lg:pt-0 lg:pr-(--sidebar-width)">
+          <div data-site-shell="" className="flex min-h-svh flex-col pt-14 lg:pt-0 lg:pr-(--sidebar-width)">
             <div className="flex-1">{children}</div>
 
             <footer className="mt-auto border-t border-foreground">

@@ -311,6 +311,7 @@ describe("getPastEntries", () => {
 
     const first = await makeEntry(done.id, { title: "Track 1", teamName: "Alpha" });
     const unranked = await makeEntry(done.id, { title: "Track 2", teamName: "Beta" });
+    await makeEntry(done.id, { title: "Private Track", embeddable: false });
     await makeEntry(done.id, { status: "hidden" });
     await makeEntry(live.id, { title: "Live Track" });
 

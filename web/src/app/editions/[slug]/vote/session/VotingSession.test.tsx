@@ -98,6 +98,8 @@ describe("VotingSession", () => {
     await pick("Song B", "Mix", 5);
     await pick("Song B", "Vibe", 3);
 
+    const main = screen.getByRole("main", { name: "Full-screen voting session" });
+    expect(main.hasAttribute("data-lenis-prevent")).toBe(true);
     const submitButtons = screen.getAllByRole("button", { name: "Submit ballot" }) as HTMLButtonElement[];
     expect(submitButtons.every((b) => !b.disabled)).toBe(true);
     await act(async () => {

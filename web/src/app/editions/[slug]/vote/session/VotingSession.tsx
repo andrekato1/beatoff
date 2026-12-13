@@ -136,6 +136,7 @@ export function VotingSession({
   return (
     <main
       aria-label="Full-screen voting session"
+      data-lenis-prevent=""
       className="fixed inset-0 z-50 flex h-svh w-screen flex-col overflow-hidden overscroll-contain bg-background"
     >
       {/* Minimal top bar: entry drawer trigger on the left, submit & exit on the right, thin progress bar below. */}
@@ -376,11 +377,11 @@ export function VotingSession({
                 </div>
 
                 {/* Right column: scoring rubric (0-5) + optional comment + Previous/Next controls. */}
-                <div className="no-scrollbar relative z-10 flex min-h-0 flex-col justify-between gap-6 border-t border-foreground/40 bg-background/88 p-4 backdrop-blur-xs md:p-6 lg:overflow-y-auto lg:border-t-0 lg:border-l">
-                  <div className="flex flex-col gap-5">
+                <div className="relative z-10 flex min-h-0 flex-col justify-between gap-5 border-t border-foreground/40 bg-background/88 p-4 backdrop-blur-xs md:p-6 lg:overflow-y-auto lg:border-t-0 lg:border-l">
+                  <div className="flex flex-col gap-4">
                     {criteria.map((c) => (
                       <fieldset className="m-0 border-0 p-0" key={c.id}>
-                        <legend className="mb-2.5 flex w-full flex-col gap-0.5 p-0">
+                        <legend className="mb-2 flex w-full flex-col gap-0.5 p-0">
                           <span className="flex items-center gap-2 font-display text-sm tracking-wide uppercase">
                             <span>{c.name}</span>
                           </span>
@@ -392,7 +393,7 @@ export function VotingSession({
                           {[0, 1, 2, 3, 4, 5].map((v) => (
                             <label
                               key={v}
-                              className="relative flex h-12 cursor-pointer items-center justify-center border border-foreground/40 bg-background font-display text-lg transition-colors hover:border-foreground hover:bg-foreground/10 has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+                              className="relative flex h-10 cursor-pointer items-center justify-center border border-foreground/40 bg-background font-display text-base transition-colors hover:border-foreground hover:bg-foreground/10 has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
                             >
                               <input
                                 type="radio"
@@ -417,7 +418,7 @@ export function VotingSession({
                         Comment for the team (optional)
                       </label>
                       <textarea
-                        className="min-h-24 w-full resize-y border border-foreground/40 bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                        className="min-h-20 w-full resize-y border border-foreground/40 bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                         id={`c-${e.id}`}
                         maxLength={1000}
                         value={comments[e.id]?.body ?? ""}

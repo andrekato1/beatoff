@@ -92,6 +92,45 @@
   --sidebar-width: 18rem;
 }
 
+/* Collapsible vertical marquee edge rail on desktop (lg+): shrinks sidebar smoothly to a slim clickable edge track. */
+html[data-marquee="collapsed"] {
+  --sidebar-width: 15.25rem;
+}
+html[data-marquee-animate="1"] [data-site-shell] {
+  transition: padding-right 300ms ease-out;
+}
+html[data-marquee-animate="1"] [data-site-header] {
+  transition: width 300ms ease-out;
+}
+html[data-marquee-animate="1"] [data-marquee-toggle] {
+  transition:
+    width 300ms ease-out,
+    background-color 200ms ease-out,
+    border-color 200ms ease-out;
+}
+html[data-marquee-animate="1"] [data-marquee-content],
+html[data-marquee-animate="1"] [data-marquee-rail] {
+  transition: opacity 250ms ease-out;
+}
+html[data-marquee="collapsed"] [data-marquee-toggle] {
+  width: 0.75rem;
+  border-color: oklch(1 0 0 / 35%);
+}
+html[data-marquee="collapsed"] [data-marquee-toggle]:hover,
+html[data-marquee="collapsed"] [data-marquee-toggle]:focus-visible {
+  border-color: var(--primary);
+  background-color: oklch(0.67 0.242 311.09 / 22%);
+}
+html[data-marquee="collapsed"] [data-marquee-content] {
+  opacity: 0;
+}
+html[data-marquee="collapsed"] [data-marquee-content] .animate-marquee-y {
+  animation-play-state: paused;
+}
+html[data-marquee="collapsed"] [data-marquee-rail] {
+  opacity: 1;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
