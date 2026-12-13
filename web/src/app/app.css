@@ -258,17 +258,19 @@ html {
 }
 .members li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 10px 14px;
   padding: 12px 0;
   border-bottom: 1px solid var(--rig);
 }
 .members .avatar {
   --size: 36px;
   --avatar-ring: transparent;
+  flex-shrink: 0;
 }
 .members .who {
-  flex: 1;
+  flex: 1 1 160px;
   min-width: 0;
 }
 .members .who b {
@@ -478,7 +480,9 @@ html {
   font-variant-numeric: tabular-nums;
 }
 .table-wrap {
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tag {
@@ -706,11 +710,19 @@ html {
 }
 
 .org-nav {
-  gap: 8px 24px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 8px 20px;
   border-bottom: 1px solid var(--rig);
   padding-bottom: 12px;
 }
+.org-nav::-webkit-scrollbar {
+  display: none;
+}
 .org-nav a {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding-bottom: 12px;
   margin-bottom: -13px;
   border-bottom: 2px solid transparent;
@@ -745,6 +757,7 @@ html {
   color: var(--gel);
 }
 .panel {
+  min-width: 0;
   border: 1px solid var(--spot);
   border-radius: 0;
   background: transparent;
@@ -817,6 +830,16 @@ html {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--house);
+}
+@media (max-width: 640px) {
+  .timeline li {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 16px 12px;
+  }
+  .timeline h3 {
+    font-size: 1.35rem;
+  }
 }
 
 .prose {
