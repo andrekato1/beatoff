@@ -1,0 +1,15 @@
+# Proposal: Mobile Responsiveness, Hero Poster Placement, and Touch Feed Fixes
+
+## Why
+Testing the live site on mobile viewports revealed several layout and interaction defects:
+1. The Results page "Every entry" scoreboard broke on narrow screens because inline `gridTemplateColumns` overrode the mobile media query, crushing track titles to `0px` and hiding per-category averages completely.
+2. On the Home hero, poster artwork on mobile sat awkwardly behind the countdown in the top logo band instead of filling the background of the second hero square (the active edition theme/CTA block), while desktop should preserve its existing top-right logo band placement.
+3. Touch swiping in the Home `#past` video feed (`PastReel`) scrolled visually to the next slide without switching the active YouTube player on mobile browsers where `scrollend` does not fire reliably after CSS scroll-snap deceleration, and partial drags returning to the same slide unnecessarily restarted the active iframe.
+4. A full-site mobile audit at `375px` uncovered additional layout collisions: `MAKE SOME NOISE!` clipping in the Home hero, overlapping labels and dates in `.timeline` schedules, active underline striking through wrapped `.org-nav` tabs, colliding name/role controls in `/organize/team`, mid-word breaks on `.undercard` lineup acts, and wide uncontained tables/JSON cells in `/organize/audit` and `/organize/export`.
+
+## What Changes
+- **Results scoreboard & lineup (`ResultsView.tsx`, `globals.css`):** Replace inline `gridTemplateColumns` with a `--score-cols` CSS custom property so mobile switches cleanly to a 4-column summary row (`36px minmax(0, 1fr) auto 18px`), render a mobile-only `Scores by category` breakdown inside expanded rows (1 column at `<= 480px`, 2 columns at `481–860px`), and fix `.undercard` responsive font sizing.
+- **Home hero poster & mobile layout (`page.tsx`):** Keep the desktop (`lg+`) poster in the top-right logo band unchanged; on mobile (`< lg`), move the poster into the full background of the second hero block (the edition theme/description/CTA panel) with a dark readability scrim, and tighten `MAKE SOME NOISE!` spacing so it never clips on `375px`.
+- **Touch feed playback stability (`PastReel.tsx`, `PastReel.test.tsx`):** Always schedule a `150ms` debounced scroll-settle fallback on touch/coarse pointers alongside `scrollend`, skip reloading/remounting when a partial drag settles back on the current slide, add `inView` hysteresis (`>= 0.6` enter / `< 0.25` exit) so slight drags never restart playback, and keep touch overflow unlocked (`overflow-y-auto lg:overflow-y-hidden`).
+- **Site-wide mobile layout fixes (`app.css`, `organize/audit/page.tsx`, `organize/export/page.tsx`):** Stack `.timeline li` on `<= 640px`, keep `.org-nav` single-row horizontally scrollable, wrap `.members li` cleanly on `/organize/team`, add `min-width: 0` on `.panel`, touch-scrolling on `.table-wrap`, `break-all` on audit JSON cells, and `whitespace-nowrap` on export download buttons.
+- **Zero database migrations.**

@@ -242,15 +242,15 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
-  // Track full focus (>= 75% visible) to control muted autoplay, and initial snap alignment.
+  // Track focus with hysteresis (>= 60% enters, < 25% exits) so slight mobile drags never restart the active video.
   useEffect(() => {
     const el = sectionRef.current!;
     const io = new IntersectionObserver(
       ([entry]) => {
-        setInView(entry.intersectionRatio >= 0.75);
+        setInView((prev) => (entry.intersectionRatio >= 0.6 ? true : entry.intersectionRatio < 0.25 ? false : prev));
         setSnapped(isFeedSnapped(entry.boundingClientRect.top - getFeedHeaderOffset()));
       },
-      { threshold: [0, 0.75, 1] },
+      { threshold: [0, 0.25, 0.6, 1] },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -329,19 +329,20 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
       goTo(activeRef.current + dir);
     };
 
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
     const onTouchSettle = () => {
+      clearTimeout(settleTimer);
       const idx = findNearestSlide(wrapper, content);
+      // Returning to the same slide after a partial drag must never reload or restart its iframe.
+      if (idx === activeRef.current) return;
       activeRef.current = idx;
+      settledRef.current = idx;
       setActive(idx);
       setMountMuted(mutedRef.current);
       maybeLoadMore(idx);
-      if (idx !== settledRef.current) {
-        settledRef.current = idx;
-        announceSlide(idx);
-      }
+      announceSlide(idx);
     };
 
-    let settleTimer: ReturnType<typeof setTimeout> | undefined;
     const supportsScrollEnd = "onscrollend" in window;
     const onNativeScroll = () => {
       // When the pointer sits over a cross-origin YouTube iframe, wheel events bypass JS `onWheel`
@@ -354,10 +355,10 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
         goTo(activeRef.current + (delta > 0 ? 1 : -1));
         return;
       }
-      if (!supportsScrollEnd) {
-        clearTimeout(settleTimer);
-        settleTimer = setTimeout(onTouchSettle, 150);
-      }
+      // Always schedule a debounced settle on touch devices: some mobile browsers expose `onscrollend`
+      // without firing it reliably after CSS scroll-snap deceleration.
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(onTouchSettle, 150);
     };
 
     wrapper.addEventListener("wheel", onWheel, { passive: false });
@@ -455,7 +456,11 @@ export function PastReel({ initialEntries }: { initialEntries: ReelEntry[] }) {
           className={cn(
             REEL_HEIGHT,
             "no-scrollbar snap-y snap-mandatory touch-manipulation",
-            snapped ? (atStart ? "overflow-y-auto" : "overflow-y-auto overscroll-y-contain") : "overflow-y-hidden",
+            snapped
+              ? atStart
+                ? "overflow-y-auto"
+                : "overflow-y-auto overscroll-y-contain"
+              : "overflow-y-auto lg:overflow-y-hidden",
           )}
         >
           <div ref={contentRef} className="relative flex flex-col">

@@ -50,10 +50,10 @@ export default async function AuditPage() {
                   <td>
                     <code>{log.action}</code>
                   </td>
-                  <td className="muted small">
+                  <td className="muted small max-w-52 break-all">
                     <code>{summarize(log.before)}</code>
                   </td>
-                  <td className="small">
+                  <td className="small max-w-52 break-all">
                     <code>{summarize(log.after)}</code>
                   </td>
                 </tr>

@@ -206,7 +206,7 @@ export function ResultsView({
               )}
             </div>
 
-            <div className="scoreboard-head" aria-hidden="true" style={{ gridTemplateColumns: cols }}>
+            <div className="scoreboard-head" aria-hidden="true" style={{ "--score-cols": cols } as React.CSSProperties}>
               <span>Place</span>
               <span>Entry</span>
               {criteria.map((c) => (
@@ -225,7 +225,7 @@ export function ResultsView({
                 const entryTipId = `standout-entry-${r.id}`;
                 return (
                   <details key={r.id} className={`score-row${r.placement <= 3 ? " podium" : ""}`}>
-                    <summary style={{ gridTemplateColumns: cols }}>
+                    <summary style={{ "--score-cols": cols } as React.CSSProperties}>
                       <span className="sr-place">{r.placement}</span>
                       <span className="sr-entry">
                         <AvatarStack team={r.teamName} members={r.members} />
@@ -299,6 +299,26 @@ export function ResultsView({
                     <div className="sr-body">
                       <div>
                         <Video id={r.youtubeId} title={r.title} embeddable={r.embeddable} />
+                        {criteria.length > 0 && (
+                          <dl className="sr-mobile-scores" aria-label="Scores by category">
+                            {criteria.map((c) => {
+                              const isStandout = standoutCriteria.has(c.id);
+                              return (
+                                <div key={c.id} className="sr-mobile-score-item">
+                                  <dt>{c.name}</dt>
+                                  <dd className={isStandout ? "sr-standout-score" : undefined}>
+                                    {isStandout && (
+                                      <span className="sr-star" aria-hidden="true">
+                                        ★
+                                      </span>
+                                    )}
+                                    {score(r.criterionScores[c.id])}
+                                  </dd>
+                                </div>
+                              );
+                            })}
+                          </dl>
+                        )}
                         <p className="mt-3 mb-0">
                           <Link
                             href={`/entries/${r.id}`}

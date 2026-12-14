@@ -60,7 +60,7 @@ The system SHALL show voters' comments (and any imported archive comments) on ea
 - **THEN** those comments show on the results and entry pages with their recorded attribution or as Anonymous
 
 ### Requirement: Results page
-The system SHALL show published results as a showcase: podium, collapsed ranking rows with per-criterion scores (without exposing individual category weight multipliers publicly), criterion awards, playable entries, and poster header when set. The ranking table SHALL highlight each criterion's top score, lower-ranked standouts, and winning overall score with a star, underline and tooltip.
+The system SHALL show published results as a responsive showcase: podium, collapsed ranking rows with per-criterion scores (without exposing weight multipliers publicly), criterion awards, playable entries, and poster header when set. The ranking table SHALL highlight category standouts and the winning overall score with a star, underline and tooltip, and show per-criterion averages inside expanded rows on mobile.
 
 #### Scenario: Visitor opens results
 - **WHEN** anyone opens a published edition's results
@@ -73,6 +73,10 @@ The system SHALL show published results as a showcase: podium, collapsed ranking
 #### Scenario: Winning overall score in the ranking table
 - **WHEN** an edition has a ranked winner with an overall score
 - **THEN** the winner's overall score in the ranking table is underlined with a star and a winner tooltip
+
+#### Scenario: Mobile visitor opens results
+- **WHEN** a visitor opens a published edition's results on a narrow mobile viewport (such as 375px wide)
+- **THEN** the ranking summary rows stay cleanly legible without horizontal overflow, and expanding any row reveals the full per-criterion score breakdown with category standout stars
 
 ### Requirement: Team avatars in results
 The system SHALL show the Discord avatars of each team's members on the podium, in every ranking row and next to each member in the entry details. Unlinked name credits, and avatars that fail to load, SHALL fall back to Discord's default avatar.

@@ -69,8 +69,12 @@ export default async function ExportPage() {
                     <b>{item.title}</b>
                   </td>
                   <td className="muted">{item.detail}</td>
-                  <td className="num">
-                    <a className="btn btn-small" href={`/organize/export/download?dataset=${item.dataset}`} download>
+                  <td className="num whitespace-nowrap">
+                    <a
+                      className="btn btn-small whitespace-nowrap"
+                      href={`/organize/export/download?dataset=${item.dataset}`}
+                      download
+                    >
                       Download CSV
                     </a>
                   </td>
@@ -118,9 +122,9 @@ export default async function ExportPage() {
                       )}
                     </td>
                     <td className="num">{entryCounts.get(e.id) ?? 0}</td>
-                    <td className="num">
+                    <td className="num whitespace-nowrap">
                       <a
-                        className="btn btn-small"
+                        className="btn btn-small whitespace-nowrap"
                         href={`/organize/export/download?dataset=edition&editionId=${e.id}`}
                         download
                       >

@@ -447,25 +447,57 @@ describe("PastReel", () => {
     expect(screen.getByRole("group", { name: "See the full archive" })).toBeTruthy();
   });
 
-  it("settles touch swipes via scrollend and debounced scroll fallback", () => {
+  it("settles touch swipes reliably via scrollend and debounced scroll without restarting on a partial drag", () => {
     (window as { onscrollend?: unknown }).onscrollend = null;
+    vi.useFakeTimers();
     const entries = [makeReelEntry(1), makeReelEntry(2), makeReelEntry(3)];
-    const { unmount } = render(<PastReel initialEntries={entries} />);
+    const { container, unmount } = render(<PastReel initialEntries={entries} />);
     const wrapper = screen.getByRole("group", { name: "Past Beatoff videos" });
     layoutSlides(wrapper, 700);
-    Object.defineProperty(wrapper, "scrollTop", { value: 700, configurable: true, writable: true });
+    Object.defineProperty(wrapper, "scrollTop", { value: 0, configurable: true, writable: true });
 
+    // Enter viewport (>= 0.6) -> mounts muted iframe for Track 1; partial viewport dip (0.4) keeps it playing.
+    act(() => {
+      mocks.ioCallback?.([{ intersectionRatio: 0.8, boundingClientRect: { top: 0 } } as IntersectionObserverEntry]);
+    });
+    expect(container.querySelector("iframe")?.getAttribute("src")).toContain("mute=1");
+    act(() => {
+      mocks.ioCallback?.([{ intersectionRatio: 0.4, boundingClientRect: { top: 0 } } as IntersectionObserverEntry]);
+    });
+    expect(container.querySelector("iframe")).toBeTruthy();
+
+    // Unmute Track 1, then partially drag and snap back to slide 0 -> iframe src stays untouched (no restart).
+    fireEvent.click(screen.getByRole("button", { name: "Unmute video" }));
+    wrapper.scrollTop = 120;
+    fireEvent.scroll(wrapper);
+    wrapper.scrollTop = 0;
+    fireEvent(wrapper, new Event("scrollend"));
+    expect(container.querySelector("iframe")?.getAttribute("src")).toContain("mute=1");
+
+    // Swiping to slide 1 switches immediately via scrollend (stopping slide 0 and mounting slide 1).
+    wrapper.scrollTop = 700;
     fireEvent(wrapper, new Event("scrollend"));
     expect(screen.getByRole("status").textContent).toBe("Track 2 by Team 2, Beatoff #3");
-    // Same slide settled again does not re-announce.
-    fireEvent(wrapper, new Event("scrollend"));
+    expect(container.querySelector("iframe")?.getAttribute("title")).toBe("Track 2");
+
+    // Even when `onscrollend` exists on window, a touch scroll without scrollend still settles via debounce.
+    wrapper.scrollTop = 1400;
     fireEvent.scroll(wrapper);
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    expect(screen.getByRole("status").textContent).toBe("Track 3 by Team 3, Beatoff #3");
+
+    // Leaving viewport (< 0.25) unmounts the iframe cleanly.
+    act(() => {
+      mocks.ioCallback?.([{ intersectionRatio: 0.1, boundingClientRect: { top: 600 } } as IntersectionObserverEntry]);
+    });
+    expect(container.querySelector("iframe")).toBeNull();
     unmount();
     expect(mocks.destroy).toHaveBeenCalledTimes(1);
 
     // Fallback when scrollend is unsupported.
     delete (window as { onscrollend?: unknown }).onscrollend;
-    vi.useFakeTimers();
     const fallback = render(<PastReel initialEntries={entries} />);
     const w2 = screen.getByRole("group", { name: "Past Beatoff videos" });
     layoutSlides(w2, 700);

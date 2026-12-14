@@ -346,8 +346,20 @@ function Hero({ edition: e, stage }: { edition: EditionWithPhase; stage: StageDa
         )
       }
     >
-      <div className={cn(pad, "flex flex-col justify-center gap-6 border-foreground py-6 md:py-8 lg:border-r")}>
-        <div className="flex flex-col items-start gap-4">
+      <div
+        className={cn(
+          pad,
+          "relative flex flex-col justify-center gap-6 overflow-hidden border-foreground py-6 md:py-8 lg:border-r",
+        )}
+      >
+        {e.posterUrl && (
+          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden lg:hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={e.posterUrl} alt="" className="size-full object-cover object-[50%_22%] opacity-65" />
+            <div className="absolute inset-0 bg-gradient-to-t from-background/85 via-background/45 to-background/60" />
+          </div>
+        )}
+        <div className="relative z-10 flex flex-col items-start gap-4">
           <Reveal immediate y={12} className="flex flex-wrap items-center gap-4">
             <Tag>Beatoff #{e.number}</Tag>
             <span
@@ -371,7 +383,7 @@ function Hero({ edition: e, stage }: { edition: EditionWithPhase; stage: StageDa
           )}
         </div>
 
-        <Reveal immediate delay={0.4} className="flex flex-wrap gap-3">
+        <Reveal immediate delay={0.4} className="relative z-10 flex flex-wrap gap-3">
           {e.phase === "submissions" && (
             <Link data-action className={primaryAction} href={`/editions/${e.slug}/submit`}>
               Submit your entry
@@ -679,16 +691,11 @@ function HeroFrame({
         {posterUrl && (
           <div
             aria-hidden
-            className={cn(
-              "pointer-events-none absolute overflow-hidden",
-              aside
-                ? "inset-x-0 bottom-0 h-[44%] lg:inset-y-0 lg:right-0 lg:left-auto lg:h-auto lg:w-[58%]"
-                : "hidden lg:inset-y-0 lg:right-0 lg:block lg:w-[58%]",
-            )}
+            className="pointer-events-none absolute hidden overflow-hidden lg:inset-y-0 lg:right-0 lg:left-auto lg:block lg:w-[58%]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={posterUrl} alt="" className="size-full object-cover object-[28%_22%] opacity-85" />
-            <div className="absolute inset-0 bg-gradient-to-b from-background via-background/25 via-22% to-transparent lg:bg-gradient-to-r lg:from-background lg:via-background/30 lg:via-22% to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-background via-background/30 via-22% to-transparent" />
             <div className="absolute inset-0 bg-gradient-to-t from-background/45 via-transparent to-background/10" />
           </div>
         )}
@@ -703,12 +710,12 @@ function HeroFrame({
           )}
         >
           <RevealLetters text="BEAT" delay={0.05} />
-          <div className="flex items-end gap-6">
+          <div className="flex items-end gap-3 sm:gap-6">
             <RevealLetters text="OFF" delay={0.25} className="text-primary" />
             <ScriptWrite
               lines={["make some", "noise!"]}
               delay={0.65}
-              className="mb-[0.12em] -rotate-6 font-script text-[0.16em] leading-none text-pop"
+              className="mb-[0.12em] shrink-0 -rotate-6 font-script text-[0.13em] leading-none text-pop sm:text-[0.16em]"
             />
           </div>
         </div>
