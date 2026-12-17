@@ -1,16 +1,21 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getComments, getEditionById } from "@/lib/data";
+import { canPreviewResults } from "@/lib/phase";
 import { tallyEdition } from "@/lib/tally";
 import { ResultsView } from "@/components/ResultsView";
 
 export const metadata = { title: "Results preview" };
 
-/** Live results from the ballots so far. Only organizers reach this (see the organize layout). */
+/** The computed results, once voting has closed. Only organizers reach this (see the organize layout). */
 export default async function PreviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const edition = await getEditionById(id);
   if (!edition) notFound();
+  if (!canPreviewResults(edition.phase)) {
+    const msg = "Results stay hidden until voting closes, organizers included. Preview them then.";
+    redirect(`/organize/editions/${id}?error=${encodeURIComponent(msg)}#results`);
+  }
   const { ranked, awards, criteria, voterCount } = await tallyEdition(id);
   const comments = await getComments(ranked.map((r) => r.id));
 

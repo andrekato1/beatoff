@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { PHASE_LABEL, PHASE_ORDER, getPhase, phaseAtLeast, readDeadlines, validateDates } from "./phase";
+import {
+  PHASE_LABEL,
+  PHASE_ORDER,
+  canPreviewResults,
+  getPhase,
+  phaseAtLeast,
+  readDeadlines,
+  validateDates,
+} from "./phase";
 import {
   categoryStandouts,
   computeResults,
@@ -96,6 +104,13 @@ describe("phaseAtLeast", () => {
   });
   it("has a label for every phase", () => {
     expect(PHASE_ORDER.map((p) => PHASE_LABEL[p]).every(Boolean)).toBe(true);
+  });
+});
+
+describe("canPreviewResults", () => {
+  it("opens the results preview only once voting has closed", () => {
+    const allowed = PHASE_ORDER.filter(canPreviewResults);
+    expect(allowed).toEqual(["tallying", "results"]);
   });
 });
 

@@ -34,6 +34,9 @@ export function phaseAtLeast(phase: Phase, min: Phase) {
   return PHASE_ORDER.indexOf(phase) >= PHASE_ORDER.indexOf(min);
 }
 
+/** Whether organizers may preview the computed results: only once voting has closed, so nobody sees scores while it's open. */
+export const canPreviewResults = (phase: Phase) => phaseAtLeast(phase, "tallying");
+
 export const PHASE_LABEL: Record<Phase, string> = {
   draft: "Draft",
   announced: "Announced",
