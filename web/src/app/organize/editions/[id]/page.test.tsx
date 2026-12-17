@@ -75,11 +75,9 @@ describe("EditionAdminPage", () => {
     expect(section(body, "entries")!.textContent).toContain("No entries yet.");
     expect(section(body, "entries")!.querySelector("details")).toBeNull();
     const results = section(body, "results")!;
-    expect(results.textContent).toContain("Publishing opens once voting closes.");
-    expect(getByRole("link", { name: "Preview results" }).getAttribute("href")).toBe(
-      `/organize/editions/${e.id}/preview`,
-    );
-    expect((getByRole("button", { name: "Publish results" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(results.textContent).toContain("Nobody sees any scores while voting is open, organizers included.");
+    expect(results.querySelector('a[href$="/preview"]')).toBeNull();
+    expect(buttons(results)).toEqual([]);
     expect(section(body, "comments")!.textContent).toContain("No comments yet.");
     expect(section(body, "danger")).toBeNull();
   });
@@ -176,17 +174,21 @@ describe("EditionAdminPage", () => {
     expect(getByRole("link", { name: "Song A" }).getAttribute("href")).toBe(`/entries/${a.id}`);
   });
 
-  it.each<[Phase, string]>([
-    ["voting", "You can preview the running results at any time."],
-    ["tallying", "Voting is closed with 1 submitted ballot."],
-  ])("explains publishing while %s", async (phase, message) => {
+  it.each<[Phase, string, boolean]>([
+    ["voting", "Once voting closes, you can preview the results and publish them.", false],
+    ["tallying", "Voting is closed with 1 submitted ballot.", true],
+  ])("explains publishing while %s", async (phase, message, canPreview) => {
     const e = await makeEdition(phase);
     await makeBallot(e.id, (await makeUser()).id);
     await makeBallot(e.id, (await makeUser()).id, [], false);
-    const { body, getByRole, text } = await adminPage(e.id);
+    const { body, queryByRole, text } = await adminPage(e.id);
     expect(text).toContain("1 submitted ballot, 1 in progress");
-    expect(section(body, "results")!.textContent).toContain(message);
-    expect((getByRole("button", { name: "Publish results" }) as HTMLButtonElement).disabled).toBe(phase !== "tallying");
+    const results = section(body, "results")!;
+    expect(results.textContent).toContain(message);
+    expect(queryByRole("link", { name: "Preview results" })?.getAttribute("href") ?? null).toBe(
+      canPreview ? `/organize/editions/${e.id}/preview` : null,
+    );
+    expect(queryByRole("button", { name: "Publish results" }) !== null).toBe(canPreview);
   });
 
   it("counts several submitted ballots when voting has closed", async () => {

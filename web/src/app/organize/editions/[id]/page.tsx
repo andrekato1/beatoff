@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { findConflicts } from "@/lib/conflicts";
 import { getCriteria, getEditionById, getEditionEntries } from "@/lib/data";
 import { formatDate, toInputUtc } from "@/lib/format";
-import { PHASE_LABEL, phaseAtLeast } from "@/lib/phase";
+import { PHASE_LABEL, canPreviewResults, phaseAtLeast } from "@/lib/phase";
 import { formatWeight } from "@/lib/results";
 import { formatRoles, MEMBER_ROLES } from "@/lib/roles";
 import { watchUrl } from "@/lib/youtube";
@@ -651,20 +651,22 @@ export default async function EditionAdminPage({
         ) : (
           <div className="stack">
             <p className="muted small" style={{ margin: 0 }}>
-              {edition.phase === "tallying"
+              {canPreviewResults(edition.phase)
                 ? `Voting is closed with ${submitted} submitted ${submitted === 1 ? "ballot" : "ballots"}. Preview the results, then publish when you’re ready for the reveal.`
-                : "You can preview the running results at any time. Publishing opens once voting closes."}
+                : "Nobody sees any scores while voting is open, organizers included. Once voting closes, you can preview the results and publish them."}
             </p>
-            <div className="row">
-              <Link className="btn" href={`/organize/editions/${id}/preview`}>
-                Preview results
-              </Link>
-              <form action={publishResults.bind(null, id)}>
-                <button className="btn btn-primary" type="submit" disabled={edition.phase !== "tallying"}>
-                  Publish results
-                </button>
-              </form>
-            </div>
+            {canPreviewResults(edition.phase) && (
+              <div className="row">
+                <Link className="btn" href={`/organize/editions/${id}/preview`}>
+                  Preview results
+                </Link>
+                <form action={publishResults.bind(null, id)}>
+                  <button className="btn btn-primary" type="submit">
+                    Publish results
+                  </button>
+                </form>
+              </div>
+            )}
           </div>
         )}
       </section>
