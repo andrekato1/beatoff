@@ -16,6 +16,8 @@ import {
   isBallotComplete,
   ordinal,
   parseCriterionWeight,
+  parseManualScore,
+  weightedOverall,
 } from "./results";
 import { findConflicts } from "./conflicts";
 import { parseYouTubeId } from "./youtube";
@@ -343,5 +345,42 @@ describe("categoryStandouts", () => {
     const map = categoryStandouts(ranked, [criteria[0]]);
     expect(map.get("b")).toEqual([{ criterionId: "c1", criterionName: "Originality", score: 4.8 }]);
     expect(map.has("a")).toBe(false);
+  });
+});
+
+describe("parseManualScore", () => {
+  it("parses blank as null, rounds valid 0-5 scores to 2 decimals, and rejects out-of-range values", () => {
+    expect(parseManualScore(null)).toEqual({ ok: true, value: null });
+    expect(parseManualScore("   ")).toEqual({ ok: true, value: null });
+    expect(parseManualScore("0")).toEqual({ ok: true, value: 0 });
+    expect(parseManualScore("4.646")).toEqual({ ok: true, value: 4.65 });
+    expect(parseManualScore("5")).toEqual({ ok: true, value: 5 });
+    expect(parseManualScore("-0.1")).toEqual({ ok: false, error: "Scores must be between 0 and 5." });
+    expect(parseManualScore("5.01")).toEqual({ ok: false, error: "Scores must be between 0 and 5." });
+    expect(parseManualScore("nope")).toEqual({ ok: false, error: "Scores must be between 0 and 5." });
+  });
+});
+
+describe("weightedOverall", () => {
+  it("computes the rounded weighted average when every criterion is scored, and null otherwise", () => {
+    expect(weightedOverall([], {})).toBeNull();
+    expect(
+      weightedOverall(
+        [
+          { id: "c1", weight: 1 },
+          { id: "c2", weight: 2 },
+        ],
+        { c1: 4 },
+      ),
+    ).toBeNull();
+    expect(
+      weightedOverall(
+        [
+          { id: "c1", weight: 1 },
+          { id: "c2", weight: 2 },
+        ],
+        { c1: 3, c2: 4.5 },
+      ),
+    ).toBe(4);
   });
 });

@@ -33,6 +33,34 @@ export function parseCriterionWeight(
   return { ok: true, value: round2(n) };
 }
 
+/** Parses a manual score input (blank defaults to null; otherwise 0 to 5, rounded to 2 decimals). */
+export function parseManualScore(
+  raw: FormDataEntryValue | null,
+): { ok: true; value: number | null } | { ok: false; error: string } {
+  const text = raw === null ? "" : String(raw).trim();
+  if (!text) return { ok: true, value: null };
+  const n = Number(text);
+  if (!Number.isFinite(n) || n < 0 || n > 5) {
+    return { ok: false, error: "Scores must be between 0 and 5." };
+  }
+  return { ok: true, value: round2(n) };
+}
+
+/** Weighted average of an entry's criterion scores when every criterion has a score; otherwise null. */
+export function weightedOverall(
+  criteria: readonly { id: string; weight: number }[],
+  criterionScores: Readonly<Record<string, number>>,
+): number | null {
+  if (criteria.length === 0 || !criteria.every((c) => typeof criterionScores[c.id] === "number")) return null;
+  let weightedSum = 0;
+  let weightTotal = 0;
+  for (const c of criteria) {
+    weightedSum += criterionScores[c.id] * c.weight;
+    weightTotal += c.weight;
+  }
+  return round2(weightedSum / weightTotal);
+}
+
 /** Formats a positive criterion weight multiplier cleanly, e.g. `1.4×` or `2×`. */
 export const formatWeight = (weight: number) => `${Number(weight.toFixed(2))}×`;
 
