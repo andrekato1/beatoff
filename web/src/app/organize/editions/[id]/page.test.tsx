@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest";
 import type { Phase } from "@/lib/phase";
 import EditionAdminPage from "./page";
 
-const adminPage = (id: string, sp: { ok?: string; error?: string } = {}) =>
+const adminPage = (id: string, sp: { ok?: string; error?: string; undo?: string } = {}) =>
   renderPage(EditionAdminPage({ params: Promise.resolve({ id }), searchParams: Promise.resolve(sp) }));
 
 const section = (body: HTMLElement, id: string) => body.querySelector<HTMLElement>(`#${id}`);
@@ -40,7 +40,7 @@ describe("EditionAdminPage", () => {
       posterArtistUrl: "https://instagram.com/kienleese",
       exemptRoles: [],
     });
-    const { getByRole, queryByRole, body, text } = await adminPage(e.id, { ok: "Edition saved." });
+    const { getByRole, queryByRole, body, text } = await adminPage(e.id, { ok: "Edition saved.", undo: "audit-1" });
 
     expect(getByRole("heading", { level: 1 }).textContent).toBe("Beatoff #7: Rain");
     expect(body.querySelector(".hero-edition .tag")!.className).toBe("tag");
@@ -48,6 +48,7 @@ describe("EditionAdminPage", () => {
     expect(text).toContain("0 submitted ballots, 0 in progress");
     expect(queryByRole("link", { name: "View public page" })).toBeNull();
     expect(getByRole("status").textContent).toBe("Edition saved.");
+    expect(getByRole("button", { name: "Undo", hidden: true })).toBeTruthy();
 
     expect((getByRole("textbox", { name: "Theme" }) as HTMLInputElement).value).toBe("Rain");
     expect((getByRole("textbox", { name: "Brief" }) as HTMLTextAreaElement).value).toBe("Brief");
@@ -147,7 +148,7 @@ describe("EditionAdminPage", () => {
     ]);
   });
 
-  it("lists every entry with its team, status and link tools", async () => {
+  it("lists every entry with its team, credits manager, status and link tools", async () => {
     const e = await makeEdition("review");
     const a = await makeEntry(e.id, {
       title: "Song A",
@@ -155,7 +156,10 @@ describe("EditionAdminPage", () => {
       youtubeId: "dQw4w9WgXcQ",
       embeddable: false,
     });
-    await addMember(a.id, (await makePerson({ displayName: "Kaede" })).id, { roles: ["guitar", "mix"] });
+    const linkedUser = await makeUser({ username: "kaede_u" });
+    await addMember(a.id, (await makePerson({ displayName: "Kaede", userId: linkedUser.id })).id, {
+      roles: ["guitar", "mix"],
+    });
     await addMember(a.id, (await makePerson({ displayName: "Ruu" })).id);
     await makeEntry(e.id, { title: "Song B", status: "hidden" });
 
@@ -166,6 +170,8 @@ describe("EditionAdminPage", () => {
     expect(rows[0].textContent).toContain("Can’t embed");
     expect(rows[1].textContent).not.toContain("Can’t embed");
     expect(rows[0].querySelector(".muted.small")!.textContent).toBe("Kaede (guitar, mix), Ruu");
+    expect(getByRole("button", { name: "Remove Kaede from Song A" })).toBeTruthy();
+    expect(getByRole("button", { name: "Remove Ruu from Song A" })).toBeTruthy();
     expect((rows[0].querySelector('input[name="youtube"]') as HTMLInputElement).value).toBe(
       "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
     );
@@ -260,33 +266,51 @@ describe("EditionAdminPage", () => {
       expect(getByRole("button", { name: "Publish to the archive" })).toBeTruthy();
     });
 
-    it("takes placements and awards for past entries", async () => {
+    it("takes placements, scores and awards for past entries", async () => {
       const db = await testDb();
       const e = await makeEdition("draft", { isArchiveImport: true });
+      const mix = await makeCriterion(e.id, { name: "Mix", position: 0 });
       const ranked = await makeEntry(e.id, { title: "Ranked", teamName: "Team R" });
       await makeEntry(e.id, { title: "Unranked", teamName: "Team U" });
-      await db.insert(schema.results).values({ editionId: e.id, entryId: ranked.id, placement: 2, source: "manual" });
+      await db.insert(schema.results).values({
+        editionId: e.id,
+        entryId: ranked.id,
+        placement: 2,
+        overall: 4.13,
+        criterionScores: { [mix.id]: 4.29 },
+        source: "manual",
+      });
       const stray = await makeEntry((await makeEdition("draft")).id);
       await db.insert(schema.awards).values([
-        { editionId: e.id, entryId: ranked.id, label: "Best vibes" },
+        { editionId: e.id, entryId: ranked.id, label: "Best vibes", score: 4.64 },
         { editionId: e.id, entryId: stray.id, label: "Odd one" },
       ]);
 
       const { body, getByRole } = await adminPage(e.id);
       expect((section(body, "entries")!.querySelector("details") as HTMLDetailsElement).open).toBe(false);
       expect((getByRole("spinbutton", { name: "Placement of Ranked" }) as HTMLInputElement).value).toBe("2");
+      expect((getByRole("spinbutton", { name: "Overall score of Ranked" }) as HTMLInputElement).value).toBe("4.13");
+      expect((getByRole("spinbutton", { name: "Mix score of Ranked" }) as HTMLInputElement).value).toBe("4.29");
       expect((getByRole("spinbutton", { name: "Placement of Unranked" }) as HTMLInputElement).value).toBe("");
+      expect((getByRole("spinbutton", { name: "Overall score of Unranked" }) as HTMLInputElement).value).toBe("");
+      expect((getByRole("spinbutton", { name: "Mix score of Unranked" }) as HTMLInputElement).value).toBe("");
       const awardRows = [...section(body, "results")!.querySelectorAll("form")]
         .filter((f) => f.textContent!.includes("Remove"))
         .map((f) => f.querySelector("span")!.textContent);
-      expect(awardRows).toEqual(["Best vibes: Team R", "Odd one: "]);
+      expect(awardRows).toEqual(["Best vibes: Team R (4.64)", "Odd one: "]);
       expect(getByRole("combobox", { name: "Entry" }).getAttribute("placeholder")).toBe("Search an entry…");
+      expect(getByRole("combobox", { name: "Category (optional)" }).getAttribute("placeholder")).toBe("Custom award");
       expect(getByRole("button", { name: "Add award" })).toBeTruthy();
     });
 
     it("links to the published archive results", async () => {
       const e = await makeEdition("results", { isArchiveImport: true });
+      await makeEntry(e.id, { title: "No Rubric Song" });
       const { getByRole, queryByRole } = await adminPage(e.id);
+      expect(getByRole("spinbutton", { name: "Overall score of No Rubric Song" }).getAttribute("placeholder")).toBe(
+        "Optional",
+      );
+      expect(queryByRole("combobox", { name: "Category (optional)" })).toBeNull();
       expect(getByRole("link", { name: "View results page" }).getAttribute("href")).toBe(`/editions/${e.slug}/results`);
       expect(getByRole("button", { name: "Unpublish" })).toBeTruthy();
       expect(queryByRole("button", { name: "Publish to the archive" })).toBeNull();

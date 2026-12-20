@@ -11,20 +11,22 @@ import { getEditionById } from "@/lib/data";
 import { fromInputUtc } from "@/lib/format";
 import { type Deadlines, phaseAtLeast, readDeadlines, validateDates } from "@/lib/phase";
 import { parseHttpsUrl, parsePosterUrl } from "@/lib/poster";
-import { parseCriterionWeight } from "@/lib/results";
+import { parseCriterionWeight, parseManualScore, weightedOverall } from "@/lib/results";
 import { MEMBER_ROLES } from "@/lib/roles";
 import { tallyEdition } from "@/lib/tally";
 import { fetchVideoInfo, parseYouTubeId } from "@/lib/youtube";
 
 const editionPage = (id: string, section = "") => `/organize/editions/${id}${section ? `#${section}` : ""}`;
-const go = (path: string, kind: "ok" | "error", msg: string): never => {
+const go = (path: string, kind: "ok" | "error", msg: string, undoId?: string): never => {
   const [base, hash] = path.split("#");
-  redirect(`${base}?${kind}=${encodeURIComponent(msg)}${hash ? `#${hash}` : ""}`);
+  const qs = new URLSearchParams({ [kind]: msg });
+  if (undoId) qs.set("undo", undoId);
+  redirect(`${base}?${qs.toString()}${hash ? `#${hash}` : ""}`);
 };
 
-function done(editionId: string, msg: string, section = ""): never {
+function done(editionId: string, msg: string, section = "", undoId?: string): never {
   revalidatePath("/", "layout");
-  return go(editionPage(editionId, section), "ok", msg);
+  return go(editionPage(editionId, section), "ok", msg, undoId);
 }
 
 /* ---------------- editions ---------------- */
@@ -151,7 +153,7 @@ export async function updateEdition(editionId: string, fd: FormData) {
   const db = await getDb();
   await db.update(schema.editions).set(values).where(eq(schema.editions.id, editionId));
   const b = before!;
-  await audit(
+  const undoId = await audit(
     user.id,
     "edition.update",
     "edition",
@@ -159,6 +161,8 @@ export async function updateEdition(editionId: string, fd: FormData) {
     {
       theme: b.theme,
       community: b.community,
+      description: b.description,
+      rules: b.rules,
       posterUrl: b.posterUrl,
       posterTitle: b.posterTitle,
       posterArtist: b.posterArtist,
@@ -172,7 +176,7 @@ export async function updateEdition(editionId: string, fd: FormData) {
     },
     { ...dates, theme, community, posterUrl, posterTitle, posterArtist, posterArtistUrl, exemptRoles },
   );
-  done(editionId, "Edition saved.", "settings");
+  done(editionId, "Edition saved.", "settings", undoId);
 }
 
 /** Deletes an edition once the owner types its name to confirm. */
@@ -222,8 +226,8 @@ export async function addCriterion(editionId: string, fd: FormData) {
       weight,
     })
     .returning();
-  await audit(user.id, "criterion.add", "edition", editionId, null, { id: c.id, name, weight });
-  done(editionId, `Added “${name}”.`, "rubric");
+  const undoId = await audit(user.id, "criterion.add", "edition", editionId, null, { id: c.id, name, weight });
+  done(editionId, `Added “${name}”.`, "rubric", undoId);
 }
 
 /** Renames a rubric criterion and updates its description and weight. */
@@ -236,12 +240,23 @@ export async function updateCriterion(editionId: string, criterionId: string, fd
   if (!w.ok) go(editionPage(editionId, "rubric"), "error", w.error);
   const weight = (w as { ok: true; value: number }).value;
   const db = await getDb();
+  const [before] = await db
+    .select()
+    .from(schema.criteria)
+    .where(and(eq(schema.criteria.id, criterionId), eq(schema.criteria.editionId, editionId)));
   await db
     .update(schema.criteria)
     .set({ name, description: String(fd.get("description") ?? "").trim(), weight })
     .where(and(eq(schema.criteria.id, criterionId), eq(schema.criteria.editionId, editionId)));
-  await audit(user.id, "criterion.update", "edition", editionId, null, { id: criterionId, name, weight });
-  done(editionId, "Criterion saved.", "rubric");
+  const undoId = await audit(
+    user.id,
+    "criterion.update",
+    "edition",
+    editionId,
+    before ? { id: before.id, name: before.name, description: before.description, weight: before.weight } : null,
+    { id: criterionId, name, weight },
+  );
+  done(editionId, "Criterion saved.", "rubric", before ? undoId : undefined);
 }
 
 /** Removes a criterion from an edition's rubric. */
@@ -249,11 +264,26 @@ export async function removeCriterion(editionId: string, criterionId: string) {
   const user = await requireOrganizer();
   await assertRubricEditable(editionId);
   const db = await getDb();
-  await db
+  const [removed] = await db
     .delete(schema.criteria)
-    .where(and(eq(schema.criteria.id, criterionId), eq(schema.criteria.editionId, editionId)));
-  await audit(user.id, "criterion.remove", "edition", editionId, { id: criterionId });
-  done(editionId, "Criterion removed.", "rubric");
+    .where(and(eq(schema.criteria.id, criterionId), eq(schema.criteria.editionId, editionId)))
+    .returning();
+  const undoId = await audit(
+    user.id,
+    "criterion.remove",
+    "edition",
+    editionId,
+    removed
+      ? {
+          id: removed.id,
+          name: removed.name,
+          description: removed.description,
+          position: removed.position,
+          weight: removed.weight,
+        }
+      : { id: criterionId },
+  );
+  done(editionId, "Criterion removed.", "rubric", removed ? undoId : undefined);
 }
 
 /* ---------------- entries ---------------- */
@@ -280,8 +310,15 @@ export async function setEntryStatus(editionId: string, entryId: string, fd: For
     .update(schema.entries)
     .set({ status: status.data!, updatedAt: new Date() })
     .where(eq(schema.entries.id, entryId));
-  await audit(user.id, "entry.status", "entry", entryId, { status: before.status }, { status: status.data });
-  done(editionId, `“${before.title}” is now ${status.data}.`, "entries");
+  const undoId = await audit(
+    user.id,
+    "entry.status",
+    "entry",
+    entryId,
+    { status: before.status },
+    { status: status.data },
+  );
+  done(editionId, `“${before.title}” is now ${status.data}.`, "entries", undoId);
 }
 
 /** Replaces an entry's YouTube link and refreshes its video details. */
@@ -303,8 +340,106 @@ export async function fixEntryLink(editionId: string, entryId: string, fd: FormD
       updatedAt: new Date(),
     })
     .where(eq(schema.entries.id, entryId));
-  await audit(user.id, "entry.link", "entry", entryId, { youtubeId: before.youtubeId }, { youtubeId: id });
-  done(editionId, info.found ? "Link updated." : "Link updated, but YouTube can't find that video.", "entries");
+  const undoId = await audit(
+    user.id,
+    "entry.link",
+    "entry",
+    entryId,
+    {
+      youtubeId: before.youtubeId,
+      ytTitle: before.ytTitle,
+      ytChannel: before.ytChannel,
+      ytThumbnail: before.ytThumbnail,
+      embeddable: before.embeddable,
+    },
+    { youtubeId: id },
+  );
+  done(editionId, info.found ? "Link updated." : "Link updated, but YouTube can't find that video.", "entries", undoId);
+}
+
+/** Adds a credited person (existing or new name-only) to an entry, merging roles if already on it. */
+export async function addEntryCredit(editionId: string, entryId: string, fd: FormData) {
+  const user = await requireOrganizer();
+  const entry = await findEntry(editionId, entryId, "entries");
+  const back = editionPage(editionId, "entries");
+
+  const personId = String(fd.get("personId") ?? "").trim();
+  const name = String(fd.get("name") ?? "").trim();
+  if (!personId && !name) go(back, "error", "Pick a person or type a new name.");
+  if (personId && name) go(back, "error", "Pick an existing person or type a new name, not both.");
+
+  const roles = Array.from(
+    new Set(
+      fd
+        .getAll("roles")
+        .flatMap((v) => String(v).split(","))
+        .map((r) => r.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  );
+
+  const db = await getDb();
+  let person: typeof schema.people.$inferSelect;
+  if (personId) {
+    const [found] = await db.select().from(schema.people).where(eq(schema.people.id, personId));
+    if (!found) go(back, "error", "That person no longer exists.");
+    person = found!;
+  } else {
+    const [created] = await db.insert(schema.people).values({ displayName: name }).returning();
+    person = created;
+  }
+
+  const [existing] = await db
+    .select()
+    .from(schema.entryMembers)
+    .where(and(eq(schema.entryMembers.entryId, entryId), eq(schema.entryMembers.personId, person.id)));
+  if (existing) {
+    const merged = Array.from(new Set([...existing.roles, ...roles]));
+    await db.update(schema.entryMembers).set({ roles: merged }).where(eq(schema.entryMembers.id, existing.id));
+    const undoId = await audit(
+      user.id,
+      "entry.credit-update",
+      "entry",
+      entryId,
+      { membershipId: existing.id, personId: person.id, roles: existing.roles },
+      { personId: person.id, displayName: person.displayName, roles: merged },
+    );
+    done(editionId, `Updated credit for ${person.displayName} on “${entry.title}”.`, "entries", undoId);
+  }
+
+  const [inserted] = await db
+    .insert(schema.entryMembers)
+    .values({ entryId, personId: person.id, roles })
+    .returning({ id: schema.entryMembers.id });
+  const undoId = await audit(user.id, "entry.credit-add", "entry", entryId, null, {
+    membershipId: inserted.id,
+    personId: person.id,
+    displayName: person.displayName,
+    roles,
+  });
+  done(editionId, `Added ${person.displayName} to “${entry.title}”.`, "entries", undoId);
+}
+
+/** Removes a person credit from an entry. */
+export async function removeEntryCredit(editionId: string, entryId: string, membershipId: string) {
+  const user = await requireOrganizer();
+  const entry = await findEntry(editionId, entryId, "entries");
+  const db = await getDb();
+  const [removed] = await db
+    .delete(schema.entryMembers)
+    .where(and(eq(schema.entryMembers.id, membershipId), eq(schema.entryMembers.entryId, entryId)))
+    .returning({
+      id: schema.entryMembers.id,
+      personId: schema.entryMembers.personId,
+      roles: schema.entryMembers.roles,
+    });
+  if (!removed) go(editionPage(editionId, "entries"), "error", "That credit is no longer on this entry.");
+  const undoId = await audit(user.id, "entry.credit-remove", "entry", entryId, {
+    membershipId: removed!.id,
+    personId: removed!.personId,
+    roles: removed!.roles,
+  });
+  done(editionId, `Removed credit from “${entry.title}”.`, "entries", undoId);
 }
 
 /** Approves a membership that breaks the one-team rule, so it stops counting as a conflict. */
@@ -385,52 +520,134 @@ export async function addArchiveEntry(editionId: string, fd: FormData) {
   done(editionId, `Added “${title}”. Link the credits to Discord accounts under People.`, "entries");
 }
 
-/** Sets an entry's typed-in placement, or clears it when the field is empty. */
+/** Sets an entry's typed-in placement and optional scores, or clears the result when left empty. */
 export async function setManualPlacement(editionId: string, entryId: string, fd: FormData) {
   const user = await requireOrganizer();
   await findEntry(editionId, entryId, "results");
+  const back = editionPage(editionId, "results");
   const raw = String(fd.get("placement") ?? "").trim();
   const db = await getDb();
+  const editionCriteria = await db.select().from(schema.criteria).where(eq(schema.criteria.editionId, editionId));
+
+  const overallParsed = parseManualScore(fd.get("overall"));
+  if (!overallParsed.ok) go(back, "error", overallParsed.error);
+  const typedOverall = (overallParsed as { ok: true; value: number | null }).value;
+
+  const criterionScores: Record<string, number> = {};
+  for (const c of editionCriteria) {
+    const parsed = parseManualScore(fd.get(`score_${c.id}`));
+    if (!parsed.ok) go(back, "error", parsed.error);
+    const value = (parsed as { ok: true; value: number | null }).value;
+    if (value !== null) criterionScores[c.id] = value;
+  }
+
+  const [before] = await db
+    .select()
+    .from(schema.results)
+    .where(and(eq(schema.results.editionId, editionId), eq(schema.results.entryId, entryId)));
+  const beforeSnap = before
+    ? {
+        placement: before.placement,
+        overall: before.overall,
+        criterionScores: before.criterionScores,
+        source: before.source,
+      }
+    : null;
+
+  let undoId: string;
   if (!raw) {
+    if (typedOverall !== null || Object.keys(criterionScores).length > 0) {
+      go(back, "error", "Add a placement to save scores.");
+    }
     await db
       .delete(schema.results)
       .where(and(eq(schema.results.editionId, editionId), eq(schema.results.entryId, entryId)));
+    undoId = await audit(user.id, "archive.placement", "entry", entryId, beforeSnap, {
+      placement: null,
+      overall: null,
+      criterionScores: {},
+    });
   } else {
     const placement = Number(raw);
-    if (!Number.isInteger(placement) || placement < 1)
-      go(editionPage(editionId, "results"), "error", "Placement must be 1 or more.");
+    if (!Number.isInteger(placement) || placement < 1) go(back, "error", "Placement must be 1 or more.");
+    const overall = typedOverall ?? weightedOverall(editionCriteria, criterionScores);
     await db
       .insert(schema.results)
-      .values({ editionId, entryId, placement, source: "manual" })
+      .values({ editionId, entryId, placement, overall, criterionScores, source: "manual" })
       .onConflictDoUpdate({
         target: [schema.results.editionId, schema.results.entryId],
-        set: { placement, source: "manual" },
+        set: { placement, overall, criterionScores, source: "manual" },
       });
+    undoId = await audit(user.id, "archive.placement", "entry", entryId, beforeSnap, {
+      placement,
+      overall,
+      criterionScores,
+    });
   }
-  await audit(user.id, "archive.placement", "entry", entryId, null, { placement: raw || null });
-  done(editionId, "Placement saved.", "results");
+  done(editionId, "Results saved.", "results", undoId);
 }
 
-/** Adds a typed-in award to an entry. */
+/** Adds a typed-in award (with optional category and score) to an entry. */
 export async function addManualAward(editionId: string, fd: FormData) {
   const user = await requireOrganizer();
+  const back = editionPage(editionId, "results");
   const label = String(fd.get("label") ?? "").trim();
   const entryId = String(fd.get("entryId") ?? "");
-  if (!label || !entryId) go(editionPage(editionId, "results"), "error", "Pick an entry and name the award.");
+  if (!label || !entryId) go(back, "error", "Pick an entry and name the award.");
+  const scoreParsed = parseManualScore(fd.get("score"));
+  if (!scoreParsed.ok) go(back, "error", scoreParsed.error);
+  const score = (scoreParsed as { ok: true; value: number | null }).value;
   await findEntry(editionId, entryId, "results");
+
+  const rawCriterionId = String(fd.get("criterionId") ?? "").trim();
   const db = await getDb();
-  await db.insert(schema.awards).values({ editionId, entryId, label });
-  await audit(user.id, "archive.award", "edition", editionId, null, { label, entryId });
-  done(editionId, `Added “${label}”.`, "results");
+  if (rawCriterionId) {
+    const [criterion] = await db
+      .select({ id: schema.criteria.id })
+      .from(schema.criteria)
+      .where(and(eq(schema.criteria.id, rawCriterionId), eq(schema.criteria.editionId, editionId)));
+    if (!criterion) go(back, "error", "That criterion no longer exists.");
+  }
+  const criterionId = rawCriterionId || null;
+
+  const [award] = await db
+    .insert(schema.awards)
+    .values({ editionId, entryId, label, criterionId, score })
+    .returning({ id: schema.awards.id });
+  const undoId = await audit(user.id, "archive.award", "edition", editionId, null, {
+    id: award.id,
+    label,
+    entryId,
+    criterionId,
+    score,
+  });
+  done(editionId, `Added “${label}”.`, "results", undoId);
 }
 
 /** Removes an award from an edition. */
 export async function removeAward(editionId: string, awardId: string) {
   const user = await requireOrganizer();
   const db = await getDb();
-  await db.delete(schema.awards).where(and(eq(schema.awards.id, awardId), eq(schema.awards.editionId, editionId)));
-  await audit(user.id, "award.remove", "edition", editionId, { awardId });
-  done(editionId, "Award removed.", "results");
+  const [removed] = await db
+    .delete(schema.awards)
+    .where(and(eq(schema.awards.id, awardId), eq(schema.awards.editionId, editionId)))
+    .returning();
+  const undoId = await audit(
+    user.id,
+    "award.remove",
+    "edition",
+    editionId,
+    removed
+      ? {
+          id: removed.id,
+          entryId: removed.entryId,
+          label: removed.label,
+          criterionId: removed.criterionId,
+          score: removed.score,
+        }
+      : { awardId },
+  );
+  done(editionId, "Award removed.", "results", removed ? undoId : undefined);
 }
 
 /* ---------------- results ---------------- */
@@ -507,14 +724,275 @@ export async function setCommentHidden(editionId: string, ballotId: string, entr
   const user = await requireOrganizer();
   await findEntry(editionId, entryId, "comments");
   const db = await getDb();
-  const [comment] = await db
+  const [before] = await db
+    .select({ hiddenBy: schema.comments.hiddenBy })
+    .from(schema.comments)
+    .where(and(eq(schema.comments.ballotId, ballotId), eq(schema.comments.entryId, entryId)));
+  if (!before) go(editionPage(editionId, "comments"), "error", "That comment no longer exists.");
+  await db
     .update(schema.comments)
     .set({ hiddenBy: hide ? user.id : null })
-    .where(and(eq(schema.comments.ballotId, ballotId), eq(schema.comments.entryId, entryId)))
-    .returning({ entryId: schema.comments.entryId });
-  if (!comment) go(editionPage(editionId, "comments"), "error", "That comment no longer exists.");
-  await audit(user.id, hide ? "comment.hide" : "comment.show", "comment", `${ballotId}:${entryId}`);
-  done(editionId, hide ? "Comment hidden." : "Comment visible again.", "comments");
+    .where(and(eq(schema.comments.ballotId, ballotId), eq(schema.comments.entryId, entryId)));
+  const undoId = await audit(
+    user.id,
+    hide ? "comment.hide" : "comment.show",
+    "comment",
+    `${ballotId}:${entryId}`,
+    { hiddenBy: before!.hiddenBy },
+    { hiddenBy: hide ? user.id : null },
+  );
+  done(editionId, hide ? "Comment hidden." : "Comment visible again.", "comments", undoId);
+}
+
+/** Reverses a recent organizer change on this edition using its audit log snapshot. */
+export async function undoOrganizerAction(editionId: string, auditId: string) {
+  const user = await requireOrganizer();
+  const db = await getDb();
+  const [row] = await db.select().from(schema.auditLog).where(eq(schema.auditLog.id, auditId));
+  if (!row) go(editionPage(editionId), "error", "That change can no longer be undone.");
+
+  const [already] = await db
+    .select({ id: schema.auditLog.id })
+    .from(schema.auditLog)
+    .where(and(eq(schema.auditLog.action, "action.undo"), eq(schema.auditLog.targetId, auditId)));
+  if (already) go(editionPage(editionId), "error", "That change has already been undone.");
+
+  const refuse = (): never => go(editionPage(editionId), "error", "That change can no longer be undone.");
+  const toDate = (v: string | null) => (v ? new Date(v) : null);
+  let section = "";
+
+  switch (row!.action) {
+    case "edition.update": {
+      if (row!.targetId !== editionId) refuse();
+      const b = row!.before as {
+        theme: string;
+        community: string | null;
+        description: string;
+        rules: string;
+        posterUrl: string | null;
+        posterTitle: string | null;
+        posterArtist: string | null;
+        posterArtistUrl: string | null;
+        announcedAt: string | null;
+        submissionsOpenAt: string | null;
+        submissionsCloseAt: string | null;
+        votingOpenAt: string | null;
+        votingCloseAt: string | null;
+        exemptRoles: string[];
+      };
+      await db
+        .update(schema.editions)
+        .set({
+          theme: b.theme,
+          community: b.community,
+          description: b.description,
+          rules: b.rules,
+          posterUrl: b.posterUrl,
+          posterTitle: b.posterTitle,
+          posterArtist: b.posterArtist,
+          posterArtistUrl: b.posterArtistUrl,
+          announcedAt: toDate(b.announcedAt),
+          submissionsOpenAt: toDate(b.submissionsOpenAt),
+          submissionsCloseAt: toDate(b.submissionsCloseAt),
+          votingOpenAt: toDate(b.votingOpenAt),
+          votingCloseAt: toDate(b.votingCloseAt),
+          exemptRoles: b.exemptRoles,
+        })
+        .where(eq(schema.editions.id, editionId));
+      section = "settings";
+      break;
+    }
+    case "criterion.add": {
+      if (row!.targetId !== editionId) refuse();
+      await assertRubricEditable(editionId);
+      const a = row!.after as { id: string };
+      await db
+        .delete(schema.criteria)
+        .where(and(eq(schema.criteria.id, a.id), eq(schema.criteria.editionId, editionId)));
+      section = "rubric";
+      break;
+    }
+    case "criterion.update": {
+      if (row!.targetId !== editionId) refuse();
+      await assertRubricEditable(editionId);
+      const b = row!.before as { id: string; name: string; description: string; weight: number };
+      await db
+        .update(schema.criteria)
+        .set({ name: b.name, description: b.description, weight: b.weight })
+        .where(and(eq(schema.criteria.id, b.id), eq(schema.criteria.editionId, editionId)));
+      section = "rubric";
+      break;
+    }
+    case "criterion.remove": {
+      if (row!.targetId !== editionId) refuse();
+      await assertRubricEditable(editionId);
+      const b = row!.before as { id: string; name: string; description: string; position: number; weight: number };
+      await db
+        .insert(schema.criteria)
+        .values({
+          id: b.id,
+          editionId,
+          name: b.name,
+          description: b.description,
+          position: b.position,
+          weight: b.weight,
+        })
+        .onConflictDoNothing();
+      section = "rubric";
+      break;
+    }
+    case "entry.status": {
+      const entryId = row!.targetId!;
+      await findEntry(editionId, entryId, "entries");
+      const b = row!.before as { status: "active" | "hidden" | "disqualified" };
+      await db
+        .update(schema.entries)
+        .set({ status: b.status, updatedAt: new Date() })
+        .where(eq(schema.entries.id, entryId));
+      section = "entries";
+      break;
+    }
+    case "entry.link": {
+      const entryId = row!.targetId!;
+      await findEntry(editionId, entryId, "entries");
+      const b = row!.before as {
+        youtubeId: string;
+        ytTitle: string | null;
+        ytChannel: string | null;
+        ytThumbnail: string | null;
+        embeddable: boolean;
+      };
+      await db
+        .update(schema.entries)
+        .set({
+          youtubeId: b.youtubeId,
+          ytTitle: b.ytTitle,
+          ytChannel: b.ytChannel,
+          ytThumbnail: b.ytThumbnail,
+          embeddable: b.embeddable,
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.entries.id, entryId));
+      section = "entries";
+      break;
+    }
+    case "entry.credit-add": {
+      const entryId = row!.targetId!;
+      await findEntry(editionId, entryId, "entries");
+      const a = row!.after as { membershipId: string };
+      await db
+        .delete(schema.entryMembers)
+        .where(and(eq(schema.entryMembers.id, a.membershipId), eq(schema.entryMembers.entryId, entryId)));
+      section = "entries";
+      break;
+    }
+    case "entry.credit-update": {
+      const entryId = row!.targetId!;
+      await findEntry(editionId, entryId, "entries");
+      const b = row!.before as { membershipId: string; roles: string[] };
+      await db
+        .update(schema.entryMembers)
+        .set({ roles: b.roles })
+        .where(and(eq(schema.entryMembers.id, b.membershipId), eq(schema.entryMembers.entryId, entryId)));
+      section = "entries";
+      break;
+    }
+    case "entry.credit-remove": {
+      const entryId = row!.targetId!;
+      await findEntry(editionId, entryId, "entries");
+      const b = row!.before as { membershipId: string; personId: string; roles: string[] };
+      await db
+        .insert(schema.entryMembers)
+        .values({ id: b.membershipId, entryId, personId: b.personId, roles: b.roles })
+        .onConflictDoNothing();
+      section = "entries";
+      break;
+    }
+    case "archive.placement": {
+      const entryId = row!.targetId!;
+      await findEntry(editionId, entryId, "results");
+      if (row!.before === null) {
+        await db
+          .delete(schema.results)
+          .where(and(eq(schema.results.editionId, editionId), eq(schema.results.entryId, entryId)));
+      } else {
+        const b = row!.before as {
+          placement: number;
+          overall: number | null;
+          criterionScores: Record<string, number>;
+          source: "computed" | "manual";
+        };
+        await db
+          .insert(schema.results)
+          .values({
+            editionId,
+            entryId,
+            placement: b.placement,
+            overall: b.overall,
+            criterionScores: b.criterionScores,
+            source: b.source,
+          })
+          .onConflictDoUpdate({
+            target: [schema.results.editionId, schema.results.entryId],
+            set: {
+              placement: b.placement,
+              overall: b.overall,
+              criterionScores: b.criterionScores,
+              source: b.source,
+            },
+          });
+      }
+      section = "results";
+      break;
+    }
+    case "archive.award": {
+      if (row!.targetId !== editionId) refuse();
+      const a = row!.after as { id: string };
+      await db.delete(schema.awards).where(and(eq(schema.awards.id, a.id), eq(schema.awards.editionId, editionId)));
+      section = "results";
+      break;
+    }
+    case "award.remove": {
+      if (row!.targetId !== editionId) refuse();
+      const b = row!.before as {
+        id: string;
+        entryId: string;
+        label: string;
+        criterionId: string | null;
+        score: number | null;
+      };
+      await db
+        .insert(schema.awards)
+        .values({
+          id: b.id,
+          editionId,
+          entryId: b.entryId,
+          label: b.label,
+          criterionId: b.criterionId,
+          score: b.score,
+        })
+        .onConflictDoNothing();
+      section = "results";
+      break;
+    }
+    case "comment.hide":
+    case "comment.show": {
+      const [ballotId, entryId] = row!.targetId!.split(":");
+      await findEntry(editionId, entryId, "comments");
+      const b = row!.before as { hiddenBy: string | null };
+      await db
+        .update(schema.comments)
+        .set({ hiddenBy: b.hiddenBy })
+        .where(and(eq(schema.comments.ballotId, ballotId), eq(schema.comments.entryId, entryId)));
+      section = "comments";
+      break;
+    }
+    default:
+      refuse();
+  }
+
+  await audit(user.id, "action.undo", "audit", auditId, row!.after, row!.before);
+  done(editionId, "Change undone.", section);
 }
 
 /* ---------------- people ---------------- */

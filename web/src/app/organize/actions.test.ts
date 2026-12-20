@@ -19,6 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addArchiveEntry,
   addCriterion,
+  addEntryCredit,
   addManualAward,
   approveConflict,
   createEdition,
@@ -28,11 +29,13 @@ import {
   publishResults,
   removeAward,
   removeCriterion,
+  removeEntryCredit,
   renamePerson,
   setCommentHidden,
   setEntryStatus,
   setManualPlacement,
   setSiteRole,
+  undoOrganizerAction,
   unpublishResults,
   updateCriterion,
   updateEdition,
@@ -202,7 +205,11 @@ describe("updateEdition", () => {
         }),
       ),
     );
-    expect(res).toEqual({ path: page(e.id), hash: "settings", params: { ok: "Edition saved." } });
+    expect(res).toEqual({
+      path: page(e.id),
+      hash: "settings",
+      params: { ok: "Edition saved.", undo: expect.any(String) },
+    });
     expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
 
     const [saved] = await (await db()).select().from(schema.editions);
@@ -365,7 +372,11 @@ describe("rubric", () => {
     const e = await makeEdition("draft");
     await makeCriterion(e.id, { position: 0 });
     const res = await go(() => addCriterion(e.id, form({ name: " Groove ", description: " Feel ", weight: "1.5" })));
-    expect(res).toEqual({ path: page(e.id), hash: "rubric", params: { ok: "Added “Groove”." } });
+    expect(res).toEqual({
+      path: page(e.id),
+      hash: "rubric",
+      params: { ok: "Added “Groove”.", undo: expect.any(String) },
+    });
     const [, added] = await (await db()).select().from(schema.criteria).orderBy(asc(schema.criteria.position));
     expect(added).toMatchObject({ name: "Groove", description: "Feel", position: 1, weight: 1.5 });
     expect(await lastAudit()).toMatchObject({
@@ -439,7 +450,11 @@ describe("entries", () => {
     const e = await makeEdition("review");
     const entry = await makeEntry(e.id, { title: "Song" });
     const res = await go(() => setEntryStatus(e.id, entry.id, form({ status: "disqualified" })));
-    expect(res).toEqual({ path: page(e.id), hash: "entries", params: { ok: "“Song” is now disqualified." } });
+    expect(res).toEqual({
+      path: page(e.id),
+      hash: "entries",
+      params: { ok: "“Song” is now disqualified.", undo: expect.any(String) },
+    });
     const [saved] = await (await db()).select().from(schema.entries);
     expect(saved.status).toBe("disqualified");
     expect(await lastAudit()).toMatchObject({
@@ -549,6 +564,112 @@ describe("entries", () => {
     expect(untouched.conflictApprovedBy).toBeNull();
     expect(await auditRows()).toEqual([]);
   });
+
+  it("adds existing and new credits to an entry, merges duplicate roles, and removes credits", async () => {
+    await organizer();
+    const e = await makeEdition("results", { isArchiveImport: true });
+    const entry = await makeEntry(e.id, { title: "Sloppers" });
+    const existing = await makePerson({ displayName: "Xavier" });
+
+    // Add existing person with comma-separated roles (duplicates normalized).
+    expect(
+      await go(() => addEntryCredit(e.id, entry.id, form({ personId: existing.id, roles: "Guitar, mix, guitar" }))),
+    ).toEqual({
+      path: page(e.id),
+      hash: "entries",
+      params: { ok: "Added Xavier to “Sloppers”.", undo: expect.any(String) },
+    });
+
+    // Adding the same person again merges new roles instead of duplicating.
+    expect(
+      await go(() => addEntryCredit(e.id, entry.id, form({ personId: existing.id, roles: "mix, vocals" }))),
+    ).toEqual({
+      path: page(e.id),
+      hash: "entries",
+      params: { ok: "Updated credit for Xavier on “Sloppers”.", undo: expect.any(String) },
+    });
+
+    // Add a brand-new name-only credit without roles.
+    expect(await go(() => addEntryCredit(e.id, entry.id, form({ name: " New Guest " })))).toEqual({
+      path: page(e.id),
+      hash: "entries",
+      params: { ok: "Added New Guest to “Sloppers”.", undo: expect.any(String) },
+    });
+
+    const memberships = await (
+      await db()
+    )
+      .select({
+        id: schema.entryMembers.id,
+        name: schema.people.displayName,
+        roles: schema.entryMembers.roles,
+      })
+      .from(schema.entryMembers)
+      .innerJoin(schema.people, eq(schema.people.id, schema.entryMembers.personId))
+      .orderBy(asc(schema.people.displayName));
+    expect(memberships.map((m) => [m.name, m.roles])).toEqual([
+      ["New Guest", []],
+      ["Xavier", ["guitar", "mix", "vocals"]],
+    ]);
+
+    // Remove the guest credit.
+    expect(await go(() => removeEntryCredit(e.id, entry.id, memberships[0].id))).toEqual({
+      path: page(e.id),
+      hash: "entries",
+      params: { ok: "Removed credit from “Sloppers”.", undo: expect.any(String) },
+    });
+    expect(await (await db()).select().from(schema.entryMembers)).toHaveLength(1);
+    expect((await auditRows()).map((r) => r.action)).toEqual([
+      "entry.credit-add",
+      "entry.credit-update",
+      "entry.credit-add",
+      "entry.credit-remove",
+    ]);
+  });
+
+  it("refuses invalid credit inputs and missing or out-of-edition targets", async () => {
+    await organizer();
+    const e = await makeEdition("review");
+    const entry = await makeEntry(e.id);
+    const otherEntry = await makeEntry(e.id);
+    const otherMember = await addMember(otherEntry.id, (await makePerson()).id);
+    const elsewhere = await makeEntry((await makeEdition("review")).id);
+
+    expect(await go(() => addEntryCredit(e.id, "gone", form({ name: "A" })))).toEqual({
+      path: page(e.id),
+      hash: "entries",
+      params: { error: "That entry no longer exists." },
+    });
+    expect(await go(() => addEntryCredit(e.id, elsewhere.id, form({ name: "A" })))).toEqual({
+      path: page(e.id),
+      hash: "entries",
+      params: { error: "That entry no longer exists." },
+    });
+    expect((await go(() => addEntryCredit(e.id, entry.id, form()))).params.error).toBe(
+      "Pick a person or type a new name.",
+    );
+    expect((await go(() => addEntryCredit(e.id, entry.id, form({ personId: "p", name: "N" })))).params.error).toBe(
+      "Pick an existing person or type a new name, not both.",
+    );
+    expect((await go(() => addEntryCredit(e.id, entry.id, form({ personId: "gone" })))).params.error).toBe(
+      "That person no longer exists.",
+    );
+
+    expect(await go(() => removeEntryCredit(e.id, elsewhere.id, otherMember.id))).toEqual({
+      path: page(e.id),
+      hash: "entries",
+      params: { error: "That entry no longer exists." },
+    });
+    for (const mid of ["gone", otherMember.id]) {
+      expect(await go(() => removeEntryCredit(e.id, entry.id, mid))).toEqual({
+        path: page(e.id),
+        hash: "entries",
+        params: { error: "That credit is no longer on this entry." },
+      });
+    }
+    expect(await (await db()).select().from(schema.entryMembers)).toHaveLength(1);
+    expect(await auditRows()).toEqual([]);
+  });
 });
 
 describe("addArchiveEntry", () => {
@@ -647,36 +768,82 @@ describe("addArchiveEntry", () => {
 });
 
 describe("manual results", () => {
-  it("sets, changes and clears a placement", async () => {
+  it("sets, updates and clears placement and scores, auto-computing weighted overall when blank", async () => {
     await organizer();
     const e = await makeEdition("draft", { isArchiveImport: true });
+    const c1 = await makeCriterion(e.id, { name: "Creativity", weight: 1, position: 0 });
+    const c2 = await makeCriterion(e.id, { name: "Theme", weight: 2, position: 1 });
     const entry = await makeEntry(e.id);
-    const placement = async () => (await (await db()).select().from(schema.results)).map((r) => r.placement);
+    const saved = async () => await (await db()).select().from(schema.results);
 
     expect(await go(() => setManualPlacement(e.id, entry.id, form({ placement: "3" })))).toEqual({
       path: page(e.id),
       hash: "results",
-      params: { ok: "Placement saved." },
+      params: { ok: "Results saved.", undo: expect.any(String) },
     });
-    expect(await placement()).toEqual([3]);
-    await go(() => setManualPlacement(e.id, entry.id, form({ placement: " 1 " })));
-    expect(await placement()).toEqual([1]);
+    expect(await saved()).toEqual([
+      expect.objectContaining({ placement: 3, overall: null, criterionScores: {}, source: "manual" }),
+    ]);
+
+    // Filling every criterion leaves overall blank -> auto-computes weighted average (3*1 + 4.5*2) / 3 = 4.
+    await go(() =>
+      setManualPlacement(
+        e.id,
+        entry.id,
+        form({ placement: " 1 ", [`score_${c1.id}`]: "3", [`score_${c2.id}`]: "4.5" }),
+      ),
+    );
+    expect(await saved()).toEqual([
+      expect.objectContaining({
+        placement: 1,
+        overall: 4,
+        criterionScores: { [c1.id]: 3, [c2.id]: 4.5 },
+        source: "manual",
+      }),
+    ]);
+
+    // Typing an explicit overall preserves it even with partial criterion scores.
+    await go(() =>
+      setManualPlacement(e.id, entry.id, form({ placement: "2", overall: "4.13", [`score_${c1.id}`]: "3.31" })),
+    );
+    expect(await saved()).toEqual([
+      expect.objectContaining({ placement: 2, overall: 4.13, criterionScores: { [c1.id]: 3.31 } }),
+    ]);
+
+    // Clearing placement and scores removes the result row.
     await go(() => setManualPlacement(e.id, entry.id, form()));
-    expect(await placement()).toEqual([]);
+    expect(await saved()).toEqual([]);
     expect((await auditRows()).map((r) => r.after)).toEqual([
-      { placement: "3" },
-      { placement: "1" },
-      { placement: null },
+      { placement: 3, overall: null, criterionScores: {} },
+      { placement: 1, overall: 4, criterionScores: { [c1.id]: 3, [c2.id]: 4.5 } },
+      { placement: 2, overall: 4.13, criterionScores: { [c1.id]: 3.31 } },
+      { placement: null, overall: null, criterionScores: {} },
     ]);
   });
 
-  it("rejects bad placements", async () => {
+  it("rejects bad placements, invalid scores, and scores without a placement", async () => {
     await organizer();
     const e = await makeEdition("draft", { isArchiveImport: true });
+    const c = await makeCriterion(e.id, { name: "Mix" });
     const entry = await makeEntry(e.id);
     expect((await go(() => setManualPlacement(e.id, entry.id, form({ placement: "-1" })))).params.error).toBe(
       "Placement must be 1 or more.",
     );
+    expect(
+      (await go(() => setManualPlacement(e.id, entry.id, form({ placement: "1", overall: "6" })))).params.error,
+    ).toBe("Scores must be between 0 and 5.");
+    expect(
+      (await go(() => setManualPlacement(e.id, entry.id, form({ placement: "1", [`score_${c.id}`]: "-1" })))).params
+        .error,
+    ).toBe("Scores must be between 0 and 5.");
+    expect((await go(() => setManualPlacement(e.id, entry.id, form({ overall: "4" })))).params.error).toBe(
+      "Add a placement to save scores.",
+    );
+    expect((await go(() => setManualPlacement(e.id, entry.id, form({ [`score_${c.id}`]: "4" })))).params.error).toBe(
+      "Add a placement to save scores.",
+    );
+    expect(await (await db()).select().from(schema.results)).toEqual([]);
+    expect(await auditRows()).toEqual([]);
   });
 
   it("only places entries of this edition", async () => {
@@ -698,31 +865,59 @@ describe("manual results", () => {
     expect(await auditRows()).toEqual([]);
   });
 
-  it("adds and removes awards", async () => {
+  it("adds and removes awards with optional category and score", async () => {
     await organizer();
     const e = await makeEdition("draft", { isArchiveImport: true });
+    const c = await makeCriterion(e.id, { name: "Mix" });
     const entry = await makeEntry(e.id);
-    expect((await go(() => addManualAward(e.id, form({ label: " Best vibes ", entryId: entry.id })))).params.ok).toBe(
-      "Added “Best vibes”.",
-    );
+    expect(
+      (
+        await go(() =>
+          addManualAward(e.id, form({ label: " Best vibes ", entryId: entry.id, criterionId: c.id, score: "4.64" })),
+        )
+      ).params.ok,
+    ).toBe("Added “Best vibes”.");
     const [award] = await (await db()).select().from(schema.awards);
-    expect(award).toMatchObject({ editionId: e.id, entryId: entry.id, label: "Best vibes", criterionId: null });
+    expect(award).toMatchObject({
+      editionId: e.id,
+      entryId: entry.id,
+      label: "Best vibes",
+      criterionId: c.id,
+      score: 4.64,
+    });
+
+    // Awards without category or score work too.
+    await go(() => addManualAward(e.id, form({ label: "Crowd favorite", entryId: entry.id })));
+    const allAwards = await (await db()).select().from(schema.awards).orderBy(asc(schema.awards.label));
+    expect(allAwards[1]).toMatchObject({ label: "Crowd favorite", criterionId: null, score: null });
 
     // Awards from other editions are left alone.
     const otherEdition = await makeEdition("draft");
     await go(() => removeAward(otherEdition.id, award.id));
-    expect(await (await db()).select().from(schema.awards)).toHaveLength(1);
+    expect(await (await db()).select().from(schema.awards)).toHaveLength(2);
 
     expect((await go(() => removeAward(e.id, award.id))).params.ok).toBe("Award removed.");
-    expect(await (await db()).select().from(schema.awards)).toEqual([]);
+    expect(await (await db()).select().from(schema.awards)).toHaveLength(1);
   });
 
-  it("needs a label and an entry for an award", async () => {
+  it("validates award label, entry, score and criterion", async () => {
     await organizer();
     const e = await makeEdition("draft", { isArchiveImport: true });
+    const entry = await makeEntry(e.id);
+    const otherCrit = await makeCriterion((await makeEdition("draft", { isArchiveImport: true })).id);
     for (const fd of [form({ label: "x" }), form({ entryId: "e" }), form()]) {
       expect((await go(() => addManualAward(e.id, fd))).params.error).toBe("Pick an entry and name the award.");
     }
+    expect(
+      (await go(() => addManualAward(e.id, form({ label: "Best", entryId: entry.id, score: "9" })))).params.error,
+    ).toBe("Scores must be between 0 and 5.");
+    for (const criterionId of ["gone", otherCrit.id]) {
+      expect(
+        (await go(() => addManualAward(e.id, form({ label: "Best", entryId: entry.id, criterionId })))).params.error,
+      ).toBe("That criterion no longer exists.");
+    }
+    expect(await (await db()).select().from(schema.awards)).toEqual([]);
+    expect(await auditRows()).toEqual([]);
   });
 
   it("only gives awards to entries of this edition", async () => {
@@ -868,7 +1063,7 @@ describe("setCommentHidden", () => {
     expect(await go(() => setCommentHidden(e.id, ballot.id, entry.id, true))).toEqual({
       path: page(e.id),
       hash: "comments",
-      params: { ok: "Comment hidden." },
+      params: { ok: "Comment hidden.", undo: expect.any(String) },
     });
     expect(await hidden()).toBe(user.id);
     expect((await go(() => setCommentHidden(e.id, ballot.id, entry.id, false))).params.ok).toBe(
@@ -1047,5 +1242,163 @@ describe("setSiteRole", () => {
       "That account no longer exists.",
     );
     expect(await auditRows()).toEqual([]);
+  });
+});
+
+describe("undoOrganizerAction", () => {
+  it("undoes edition settings, rubric, entry, credit, result, award and comment changes", async () => {
+    await organizer();
+    const e = await makeEdition("draft", {
+      theme: "Original",
+      description: "Old brief",
+      rules: "Old rules",
+      isArchiveImport: true,
+      announcedAt: new Date("2026-01-01T00:00:00Z"),
+    });
+    const entry = await makeEntry(e.id, { title: "Song", youtubeId: "dQw4w9WgXcQ", status: "active" });
+    const person = await makePerson({ displayName: "Xavier" });
+
+    // 1. edition.update
+    const edRes = await go(() => updateEdition(e.id, form({ theme: "Changed", description: "New", rules: "New" })));
+    expect(await go(() => undoOrganizerAction(e.id, edRes.params.undo))).toEqual({
+      path: page(e.id),
+      hash: "settings",
+      params: { ok: "Change undone." },
+    });
+    expect((await (await db()).select().from(schema.editions).where(eq(schema.editions.id, e.id)))[0]).toMatchObject({
+      theme: "Original",
+      description: "Old brief",
+      rules: "Old rules",
+      announcedAt: new Date("2026-01-01T00:00:00Z"),
+    });
+
+    // 2. criterion.add -> undo deletes it
+    const addCritRes = await go(() => addCriterion(e.id, form({ name: "Mix", weight: "1.2" })));
+    await go(() => undoOrganizerAction(e.id, addCritRes.params.undo));
+    expect(await (await db()).select().from(schema.criteria)).toEqual([]);
+
+    // 3. criterion.update -> undo restores name/description/weight
+    const crit = await makeCriterion(e.id, { name: "Vibe", description: "Old desc", weight: 1 });
+    const updCritRes = await go(() =>
+      updateCriterion(e.id, crit.id, form({ name: "New Vibe", description: "New desc", weight: "2" })),
+    );
+    await go(() => undoOrganizerAction(e.id, updCritRes.params.undo));
+    expect((await (await db()).select().from(schema.criteria))[0]).toMatchObject({
+      name: "Vibe",
+      description: "Old desc",
+      weight: 1,
+    });
+
+    // 4. criterion.remove -> undo re-inserts it
+    const remCritRes = await go(() => removeCriterion(e.id, crit.id));
+    expect(await (await db()).select().from(schema.criteria)).toEqual([]);
+    await go(() => undoOrganizerAction(e.id, remCritRes.params.undo));
+    expect((await (await db()).select().from(schema.criteria))[0]).toMatchObject({ id: crit.id, name: "Vibe" });
+
+    // 5. entry.status
+    const stRes = await go(() => setEntryStatus(e.id, entry.id, form({ status: "hidden" })));
+    await go(() => undoOrganizerAction(e.id, stRes.params.undo));
+    expect((await (await db()).select().from(schema.entries))[0].status).toBe("active");
+
+    // 6. entry.link
+    stubOEmbed(200, { title: "New", author_name: "C", thumbnail_url: "https://img/n.jpg" });
+    const linkRes = await go(() => fixEntryLink(e.id, entry.id, form({ youtube: "aqz-KE-bpKQ" })));
+    await go(() => undoOrganizerAction(e.id, linkRes.params.undo));
+    expect((await (await db()).select().from(schema.entries))[0].youtubeId).toBe("dQw4w9WgXcQ");
+
+    // 7. entry.credit-add, entry.credit-update, entry.credit-remove
+    const addCrRes = await go(() => addEntryCredit(e.id, entry.id, form({ personId: person.id, roles: "guitar" })));
+    await go(() => undoOrganizerAction(e.id, addCrRes.params.undo));
+    expect(await (await db()).select().from(schema.entryMembers)).toEqual([]);
+
+    const member = await addMember(entry.id, person.id, { roles: ["guitar"] });
+    const updCrRes = await go(() => addEntryCredit(e.id, entry.id, form({ personId: person.id, roles: "vocals" })));
+    await go(() => undoOrganizerAction(e.id, updCrRes.params.undo));
+    expect((await (await db()).select().from(schema.entryMembers))[0].roles).toEqual(["guitar"]);
+
+    const remCrRes = await go(() => removeEntryCredit(e.id, entry.id, member.id));
+    expect(await (await db()).select().from(schema.entryMembers)).toEqual([]);
+    await go(() => undoOrganizerAction(e.id, remCrRes.params.undo));
+    expect((await (await db()).select().from(schema.entryMembers))[0]).toMatchObject({
+      id: member.id,
+      personId: person.id,
+      roles: ["guitar"],
+    });
+
+    // 8. archive.placement (from null -> undo deletes; from existing -> undo restores)
+    const pl1 = await go(() => setManualPlacement(e.id, entry.id, form({ placement: "1", overall: "4.5" })));
+    await go(() => undoOrganizerAction(e.id, pl1.params.undo));
+    expect(await (await db()).select().from(schema.results)).toEqual([]);
+
+    await go(() => setManualPlacement(e.id, entry.id, form({ placement: "2", overall: "3.9" })));
+    const pl2 = await go(() => setManualPlacement(e.id, entry.id, form({ placement: "1", overall: "4.8" })));
+    await go(() => undoOrganizerAction(e.id, pl2.params.undo));
+    expect((await (await db()).select().from(schema.results))[0]).toMatchObject({ placement: 2, overall: 3.9 });
+
+    // 9. archive.award & award.remove
+    const awAdd = await go(() => addManualAward(e.id, form({ label: "Best mix", entryId: entry.id, score: "4.5" })));
+    await go(() => undoOrganizerAction(e.id, awAdd.params.undo));
+    expect(await (await db()).select().from(schema.awards)).toEqual([]);
+
+    await go(() => addManualAward(e.id, form({ label: "Best mix", entryId: entry.id, score: "4.5" })));
+    const [award] = await (await db()).select().from(schema.awards);
+    const awRem = await go(() => removeAward(e.id, award.id));
+    await go(() => undoOrganizerAction(e.id, awRem.params.undo));
+    expect((await (await db()).select().from(schema.awards))[0]).toMatchObject({ id: award.id, score: 4.5 });
+
+    // 10. comment.hide / comment.show
+    const ballot = await makeBallot(e.id, (await makeUser()).id);
+    await (await db()).insert(schema.comments).values({ ballotId: ballot.id, entryId: entry.id, body: "Nice" });
+    const hideRes = await go(() => setCommentHidden(e.id, ballot.id, entry.id, true));
+    await go(() => undoOrganizerAction(e.id, hideRes.params.undo));
+    expect((await (await db()).select().from(schema.comments))[0].hiddenBy).toBeNull();
+  });
+
+  it("refuses missing, already-undone, non-reversible, and cross-edition audit rows", async () => {
+    await organizer();
+    const e1 = await makeEdition("draft", { isArchiveImport: true });
+    const e2 = await makeEdition("draft", { isArchiveImport: true });
+    const c2 = await makeCriterion(e2.id, { name: "Mix" });
+    const entry2 = await makeEntry(e2.id);
+
+    expect((await go(() => undoOrganizerAction(e1.id, "missing"))).params.error).toBe(
+      "That change can no longer be undone.",
+    );
+
+    // Already undone.
+    const ed1 = await go(() => updateEdition(e1.id, form({ theme: "New" })));
+    await go(() => undoOrganizerAction(e1.id, ed1.params.undo));
+    expect((await go(() => undoOrganizerAction(e1.id, ed1.params.undo))).params.error).toBe(
+      "That change has already been undone.",
+    );
+
+    // Cross-edition targets on edition-scoped actions.
+    const ed2 = await go(() => updateEdition(e2.id, form({ theme: "Other" })));
+    const critAdd2 = await go(() => addCriterion(e2.id, form({ name: "Vibe" })));
+    const critUpd2 = await go(() => updateCriterion(e2.id, c2.id, form({ name: "Mix 2" })));
+    const critRem2 = await go(() => removeCriterion(e2.id, c2.id));
+    const awAdd2 = await go(() => addManualAward(e2.id, form({ label: "Best", entryId: entry2.id })));
+    const [aw2] = await (await db()).select().from(schema.awards);
+    const awRem2 = await go(() => removeAward(e2.id, aw2.id));
+
+    for (const undoId of [
+      ed2.params.undo,
+      critAdd2.params.undo,
+      critUpd2.params.undo,
+      critRem2.params.undo,
+      awAdd2.params.undo,
+      awRem2.params.undo,
+    ]) {
+      expect((await go(() => undoOrganizerAction(e1.id, undoId))).params.error).toBe(
+        "That change can no longer be undone.",
+      );
+    }
+
+    // Non-reversible audit row (e.g. results.unpublish).
+    await go(() => unpublishResults(e1.id));
+    const unpubRow = (await auditRows()).find((r) => r.action === "results.unpublish")!;
+    expect((await go(() => undoOrganizerAction(e1.id, unpubRow.id))).params.error).toBe(
+      "That change can no longer be undone.",
+    );
   });
 });
